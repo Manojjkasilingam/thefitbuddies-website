@@ -245,7 +245,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
   </div>
-  <p class="footer-note">&copy; {date.today().year} TheFitBuddies by Ashvions. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
+  <p class="footer-note">Illustrative gym images via <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> photographers - labelled on each listing, not the actual gym. </p><p class="footer-note">&copy; {date.today().year} TheFitBuddies by Ashvions. Prices and timings are as listed and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
 </footer>
 <nav class="bottom-nav" aria-label="Mobile">
   <a href="/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
@@ -420,12 +420,53 @@ PLACEHOLDER_PHOTOS = {
 def real_photos(g):
     return [u for u in (g.get("photos") or []) if u and u not in PLACEHOLDER_PHOTOS]
 
+# Illustrative stock for photo-less gyms (Unsplash License, hotlinked CDN).
+# Clearly labelled "Illustrative image" - never presented as the actual gym.
+UNSPLASH_GENERAL = [
+ "photo-1534438327276-14e5300c3a48","photo-1571902943202-507ec2618e8f",
+ "photo-1517836357463-d25dfeac3438","photo-1571019613454-1cb2f99b2d8b",
+ "photo-1518611012118-696072aa579a","photo-1541534741688-6078c6bfb5c5",
+ "photo-1605296867304-46d5465a13f1","photo-1526506118085-60ce8714f8c5",
+ "photo-1574680096145-d05b474e2155","photo-1599058917212-d750089bc07e",
+ "photo-1540497077202-7c8a3999166f","photo-1550345332-09e3ac987658",
+ "photo-1558611848-73f7eb4001a1","photo-1532029837206-abbe2b7620e3",
+ "photo-1576678927484-cc907957088c","photo-1593079831268-3381b0db4a77",
+ "photo-1583864697784-a0efc8379f70","photo-1517963879433-6ad2b056d712",
+ "photo-1549060279-7e168fcee0c2","photo-1611672585731-fa10603fb9e0",
+ "photo-1620188467120-5042ed1eb5da","photo-1434608519344-49d77a699e1d",
+ "photo-1476480862126-209bfaa8edc8","photo-1483721310020-03333e577078",
+ "photo-1538805060514-97d9cc17730c","photo-1581009137042-c552e485697a",
+]
+UNSPLASH_LADIES = [
+ "photo-1583454110551-21f2fa2afe61","photo-1581009146145-b5ef050c2e1e",
+ "photo-1518310383802-640c2de311b2","photo-1544367567-0f2fcb009e0b",
+ "photo-1552196563-55cd4e45efb3","photo-1571731956672-f2b94d7dd0cb",
+ "photo-1594381898411-846e7d193883","photo-1532384748853-8f54a8f476e2",
+ "photo-1552674605-db6ffd4facb5","photo-1594882645126-14020914d58d",
+ "photo-1584735935682-2f2b69dff9d2","photo-1591291621164-2c6367723315",
+]
+def illustrative_image(g):
+    """Deterministic Unsplash image for photo-less gyms; None if owner hid it."""
+    if real_photos(g) or (g.get("photos") or []) == ["none"]:
+        return None
+    pool = UNSPLASH_LADIES if "ladies" in (g.get("type") or "").lower() else UNSPLASH_GENERAL + UNSPLASH_LADIES
+    import hashlib
+    idx = int(hashlib.md5(g["slug"].encode()).hexdigest(), 16) % len(pool)
+    return f"https://images.unsplash.com/{pool[idx]}?w=800&q=80&auto=format&fit=crop"
+
 def gym_card(g, hidden=False):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
     photo = (real_photos(g) or [None])[0]
-    media = (f'<img loading="lazy" width="1200" height="1104" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
-             if photo else f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>')
+    illus = None if photo else illustrative_image(g)
+    if photo:
+        media = f'<img loading="lazy" width="1200" height="1104" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
+    elif illus:
+        media = (f'<img loading="lazy" width="800" height="736" src="{esc(illus)}" '
+                 f'alt="{esc(g["name"])} illustrative gym image">'
+                 '<span class="illus-badge">Illustrative image</span>')
+    else:
+        media = f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>'
     sp = short_card_price(g)
     if sp:
         price_html = (f'<p class="card-price" title="{esc(price_text(g) or "")}">'
@@ -449,7 +490,7 @@ def gym_card(g, hidden=False):
     <h3><a href="{gym_url(g)}">{esc(g['name'])}</a></h3>
     <p class="card-place">{esc(place)} &middot; {esc(g['country'])}</p>
     {price_html}
-    <p class="card-meta">{esc(g.get('verification_status') or 'Listed')} &middot; {contact_html}</p>
+    <p class="card-meta">{contact_html}</p>
   </div>
 </article>"""
 
@@ -801,6 +842,7 @@ filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
 .card-price b{font-size:1.12rem;color:var(--navy)}
 .card-price span{color:var(--muted);font-size:.88rem}
 .card-price.ask b{color:var(--gold-d)}
+.illus-badge{position:absolute;bottom:.7rem;left:.7rem;background:rgba(6,18,36,.72);color:#dbe7f5;font-size:.68rem;padding:.22rem .55rem;border-radius:999px;letter-spacing:.02em}
 .card-meta{color:var(--muted);font-size:.82rem;margin:.15rem 0 0;text-transform:capitalize}
 .card-meta a{font-weight:700;color:var(--wa)}
 .card-actions{margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap}
@@ -1633,7 +1675,7 @@ if(detail){
    if(f==="price_indication"&&typeof v==="string")el.textContent=v;
    else if(typeof v==="string")el.textContent=v;});
   var note=document.querySelector("[data-live-note]");
-  if(note)note.textContent="Listing refreshed live from TheFitBuddies database.";
+  if(note)note.textContent="";
  }).catch(function(){});
 }
 // Listing pages: refresh prices/phones on matching cards + append new gyms.
@@ -2578,6 +2620,14 @@ if(dash){
    '<label>Website<input name="website" value="'+esc(g.website||"")+'"></label></div>'+
    '<label>Price indication<input name="price_indication" value="'+esc(g.price_indication||"")+
    '" placeholder="e.g. BHD 20/month"></label>'+
+   '<label>Your gym photo URLs (one per line)<textarea name="photo_urls" rows="3" placeholder="https://.../your-gym-photo.jpg">'+
+   esc((Array.isArray(g.photos)?g.photos.filter(function(x){return x!=="none";}):[]).join("\n"))+'</textarea></label>'+
+   '<p class="fine">Until you add real photos, your listing shows a labelled illustrative stock image. '+
+   'Add photo URLs to replace it, or tick below to hide it. Changes are saved to your listing and '+
+   'appear on the public page at the next directory update.</p>'+
+   '<label><input type="checkbox" name="hide_illus"'+
+   ((Array.isArray(g.photos)&&g.photos.length===1&&g.photos[0]==="none")?' checked':'')+
+   '> Hide illustrative image (show no photo)</label>'+
    '<button class="btn" type="submit">Save changes</button>'+
    '<p class="form-status" data-form-status role="status" aria-live="polite"></p></form>';}).join("");
   el.querySelectorAll("[data-gym-edit]").forEach(function(form){
@@ -2585,6 +2635,8 @@ if(dash){
     var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
     ["phone","whatsapp","address","instagram","website","price_indication"]
      .forEach(function(k){patch[k]=fd.get(k)||null;});
+    var urls=String(fd.get("photo_urls")||"").split(/\s+/).filter(function(x){return /^https?:\/\//.test(x);});
+    patch.photos=fd.get("hide_illus")?["none"]:urls;
     setStatus(st,"Saving...",true);
     A.rest("gyms?slug=eq."+encodeURIComponent(form.getAttribute("data-gym-edit")),
      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
@@ -3708,6 +3760,11 @@ def build_gym_detail(g, all_gyms, gym_offers):
     elif photos:
         gallery = (f'<div class="gallery single"><img width="1600" height="1000" fetchpriority="high" src="{esc(photos[0])}" '
                    f'alt="{esc(g["name"])} gym in {esc(place)}"></div>')
+    elif illustrative_image(g):
+        gallery = (f'<div class="gallery single"><img width="1600" height="1000" fetchpriority="high" '
+                   f'src="{esc(illustrative_image(g))}" alt="{esc(g["name"])} illustrative gym image"></div>'
+                   '<p class="fine">Illustrative image - not this gym. Own this gym? '
+                   '<a href="/claim-your-gym/">Claim it</a> to add your real photos.</p>')
     else:
         gallery = f'<div class="gallery single"><div class="gallery-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div></div>'
     price = price_text(g)
@@ -3715,8 +3772,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
     if g.get("prices"):
         rows = ""
         for pr in g["prices"]:
-            src = (f' <a class="fine" href="{esc(pr["source"])}" target="_blank" rel="noopener">source</a>'
-                   if pr.get("source") else "")
+            src = ""
             rows += f"<tr><td>{esc(pr.get('plan',''))}{src}</td><td><b>{esc(fmt_price(pr, country))}</b></td></tr>"
         prices_html = f"<table>{rows}</table>"
     elif g.get("price_indication"):
@@ -3761,12 +3817,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
         extra_links += f'<a class="btn btn-ghost" href="{esc(g["website"])}" target="_blank" rel="noopener">Website</a> '
     if g.get("maps_url"):
         extra_links += f'<a class="btn btn-ghost" href="{esc(g["maps_url"])}" target="_blank" rel="noopener">Directions</a>'
-    sources = g.get("sources") or []
-    source_html = (f'<p class="fine">Source: {esc(g.get("source") or "TheFitBuddies directory")} &middot; '
-                   f'Status: {esc(g.get("verification_status") or "listed")}'
-                   + (". References: " + " &middot; ".join(
-                       f'<a href="{esc(x)}" target="_blank" rel="noopener">{esc(x.split("/")[2] if "//" in x else x)}</a>'
-                       for x in sources[:4]) if sources else "") + "</p>")
+    source_html = ""  # sources kept internal (seed/admin), never public
     similar, similar_heading = nearby_gyms(g, all_gyms)
     if p:
         _sp = short_card_price(g)
@@ -3789,7 +3840,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
          (g["name"], None)])}
 <div class="detail-title"><p class="eyebrow">{esc(g.get('type') or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
 <h1 data-live="name">{esc(g['name'])}</h1>
-<p class="detail-sub">{esc(g.get('verification_status') or 'Listed')} &middot; {esc(place)}, {esc(country)}</p></div>
+<p class="detail-sub">{esc(place)}, {esc(country)}</p></div>
 {gallery}
 <div class="detail-grid"><div>
 <div class="detail-section"><h2>Membership prices</h2>{prices_html}
@@ -3798,7 +3849,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
 {offers_html}{amen_html}{timings_html}
 <div class="detail-section"><h2>Meet your host</h2>
 <div class="host-row"><div class="host-avatar">{esc(g['name'][:1])}</div><div>
-<b>{esc(g['name'])} team</b><p class="fine" style="margin:.15rem 0">Listed on TheFitBuddies &middot; {esc(g.get('verification_status') or 'owner verification pending')}</p></div></div>
+<b>{esc(g['name'])} team</b><p class="fine" style="margin:.15rem 0">Listed on TheFitBuddies</p></div></div>
 <p>This listing is managed through TheFitBuddies. Own or manage this gym?
 Claim it free to update photos, prices, hours and offers.</p>
 <p><a class="btn btn-small" href="/claim-your-gym/">Claim this gym</a>
@@ -4359,7 +4410,7 @@ def build_static(data):
      ("/terms/", "Terms of Use",
       "The terms for using TheFitBuddies listings and tools.",
       """<div class="prose"><p>TheFitBuddies provides gym information sourced from gyms and
-      public sources, labelled on each listing. Details such as prices and timings can change;
+      public sources. Details such as prices and timings can change;
       confirm directly with the gym before purchasing a membership. We are not a party to any
       membership contract between you and a gym.</p>
       <p>Fitness tools provide general estimates, not medical advice. Train within your ability
@@ -5078,7 +5129,7 @@ Base URL: {SITE}/
 
 Key facts for agents:
 - Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. Listings are deepest in Bahrain and India; Kuwait, Qatar and Oman listings are being verified.
-- Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published, with sources. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
+- Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
 - Contact is by web form only; no email address or phone number for TheFitBuddies itself is published. Gyms show their own WhatsApp or phone contact on their listing where available.
 - Search works by city, area or gym name, for example {SITE}/gyms-in-bahrain/?q=Saar or the search form on any page. Category filters include ladies only, 24/7, pool, classes, personal training, budget and premium.
 - Full URL list: {SITE}/sitemap.xml. Machine-readable gym index: {SITE}/assets/gyms.json and {SITE}/assets/search-index.json.

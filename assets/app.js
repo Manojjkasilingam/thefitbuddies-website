@@ -190,7 +190,7 @@ if(detail){
    if(f==="price_indication"&&typeof v==="string")el.textContent=v;
    else if(typeof v==="string")el.textContent=v;});
   var note=document.querySelector("[data-live-note]");
-  if(note)note.textContent="Listing refreshed live from TheFitBuddies database.";
+  if(note)note.textContent="";
  }).catch(function(){});
 }
 // Listing pages: refresh prices/phones on matching cards + append new gyms.

@@ -475,6 +475,14 @@ if(dash){
    '<label>Website<input name="website" value="'+esc(g.website||"")+'"></label></div>'+
    '<label>Price indication<input name="price_indication" value="'+esc(g.price_indication||"")+
    '" placeholder="e.g. BHD 20/month"></label>'+
+   '<label>Your gym photo URLs (one per line)<textarea name="photo_urls" rows="3" placeholder="https://.../your-gym-photo.jpg">'+
+   esc((Array.isArray(g.photos)?g.photos.filter(function(x){return x!=="none";}):[]).join("\n"))+'</textarea></label>'+
+   '<p class="fine">Until you add real photos, your listing shows a labelled illustrative stock image. '+
+   'Add photo URLs to replace it, or tick below to hide it. Changes are saved to your listing and '+
+   'appear on the public page at the next directory update.</p>'+
+   '<label><input type="checkbox" name="hide_illus"'+
+   ((Array.isArray(g.photos)&&g.photos.length===1&&g.photos[0]==="none")?' checked':'')+
+   '> Hide illustrative image (show no photo)</label>'+
    '<button class="btn" type="submit">Save changes</button>'+
    '<p class="form-status" data-form-status role="status" aria-live="polite"></p></form>';}).join("");
   el.querySelectorAll("[data-gym-edit]").forEach(function(form){
@@ -482,6 +490,8 @@ if(dash){
     var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
     ["phone","whatsapp","address","instagram","website","price_indication"]
      .forEach(function(k){patch[k]=fd.get(k)||null;});
+    var urls=String(fd.get("photo_urls")||"").split(/\s+/).filter(function(x){return /^https?:\/\//.test(x);});
+    patch.photos=fd.get("hide_illus")?["none"]:urls;
     setStatus(st,"Saving...",true);
     A.rest("gyms?slug=eq."+encodeURIComponent(form.getAttribute("data-gym-edit")),
      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
