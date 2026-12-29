@@ -1,0 +1,66 @@
+# TheFitBuddies
+
+> TheFitBuddies is a gym discovery directory for the GCC and India with 226 gyms, 47 supplement stores and 22 free fitness tools. Fitness is a habit woven into your DNA; the right company protects it. Gym owners can list and claim their gym free.
+
+Base URL: https://thefitbuddies.com/
+
+Key facts for agents:
+- Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. Listings are deepest in Bahrain and India; Kuwait, Qatar and Oman listings are being verified.
+- Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published, with sources. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
+- Contact is by web form only; no email address or phone number for TheFitBuddies itself is published. Gyms show their own WhatsApp or phone contact on their listing where available.
+- Search works by city, area or gym name, for example https://thefitbuddies.com/gyms-in-bahrain/?q=Saar or the search form on any page. Category filters include ladies only, 24/7, pool, classes, personal training, budget and premium.
+- Full URL list: https://thefitbuddies.com/sitemap.xml. Machine-readable gym index: https://thefitbuddies.com/assets/gyms.json and https://thefitbuddies.com/assets/search-index.json.
+
+## Find a gym
+- [Gyms in Bahrain](https://thefitbuddies.com/gyms-in-bahrain/): 120 gyms listed. Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom.
+- [Gyms in UAE](https://thefitbuddies.com/gyms-in-uae/): 12 gyms listed. Dubai first, Abu Dhabi and Sharjah next.
+- [Gyms in Saudi Arabia](https://thefitbuddies.com/gyms-in-saudi-arabia/): 12 gyms listed. Riyadh first, Jeddah, Dammam and Khobar next.
+- [Gyms in India](https://thefitbuddies.com/gyms-in-india/): 82 gyms listed. Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi.
+- [Gyms in Kuwait](https://thefitbuddies.com/gyms-in-kuwait/): 0 gyms listed. Kuwait City listings are being verified now.
+- [Gyms in Qatar](https://thefitbuddies.com/gyms-in-qatar/): 0 gyms listed. Doha listings are being verified now.
+- [Gyms in Oman](https://thefitbuddies.com/gyms-in-oman/): 0 gyms listed. Muscat listings are being verified now.
+- [Best gyms in Bahrain](https://thefitbuddies.com/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness.
+- [Ladies gyms in Bahrain](https://thefitbuddies.com/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections.
+- [Supplement stores in Bahrain](https://thefitbuddies.com/supplements-in-bahrain/): Protein, creatine, vitamins and equipment stores.
+
+## Gym owners
+- [List your gym free](https://thefitbuddies.com/list-your-gym/): Add a gym or supplement store listing free; verified via official phone, Instagram or email.
+- [Claim your gym](https://thefitbuddies.com/claim-your-gym/): Owners claim an existing listing to control prices, timings and photos; admin approval emails a one-time invite.
+- [Owner login](https://thefitbuddies.com/owner-login/): Invite-only sign-in for verified owners, protected by optional 2FA.
+- [Contact](https://thefitbuddies.com/contact/): Contact form; replies by email.
+
+## Free fitness tools
+- [Smart Fitness Tools](https://thefitbuddies.com/smart-fitness-tools/): All 22 free calculators and planners.
+- [BMI Calculator](https://thefitbuddies.com/bmi-calculator/): Body mass index and your healthy weight range.
+- [BMR Calculator](https://thefitbuddies.com/bmr-calculator/): Calories your body burns at complete rest.
+- [Body Fat Calculator](https://thefitbuddies.com/body-fat-calculator/): Estimate body fat % from tape measurements.
+- [TDEE & Macro Calculator](https://thefitbuddies.com/tdee-calculator/): Maintenance calories plus protein, carbs and fat targets.
+- [Protein Intake Calculator](https://thefitbuddies.com/protein-intake-calculator/): How much protein you need per day for your goal.
+- [Water Intake Calculator](https://thefitbuddies.com/water-intake-calculator/): Daily hydration target for Gulf heat and training.
+- [Meal Planner](https://thefitbuddies.com/meal-planner/): Split your calories and protein across the day's meals.
+- [Food Explorer](https://thefitbuddies.com/food-explorer/): Calories and protein for 40 everyday foods.
+- [Fat Loss Timeline Planner](https://thefitbuddies.com/fat-loss-timeline-planner/): How long your fat-loss goal will realistically take.
+- [Muscle Gain & Recomposition Planner](https://thefitbuddies.com/muscle-gain-planner/): Realistic muscle-gain expectations by experience level.
+- [Sleep Debt Calculator](https://thefitbuddies.com/sleep-debt-calculator/): See the sleep you owe your body each week.
+- [Intermittent Fasting Planner](https://thefitbuddies.com/intermittent-fasting-planner/): Plan your 16:8, 18:6 or 20:4 eating window.
+- [1RM Calculator](https://thefitbuddies.com/1rm-calculator/): Estimate your one-rep max and training loads.
+- [Workout Split Generator](https://thefitbuddies.com/workout-split-generator/): The right weekly split for your training days.
+- [Workout Exercise Builder](https://thefitbuddies.com/exercise-builder/): Build a session for any muscle group.
+- [Home Workout Planner](https://thefitbuddies.com/home-workout/): No-equipment sessions for any space and schedule.
+- [FitPulse Timer](https://thefitbuddies.com/fitpulse-timer/): TABATA, EMOM and AMRAP interval timer with beeps.
+- [Warm-Up & Recovery Planner](https://thefitbuddies.com/warm-up-recovery-planner/): Warm up properly and recover on purpose.
+- [Gym Readiness Test](https://thefitbuddies.com/gym-readiness-test/): Are you ready to join a gym? Answer honestly.
+- [Daily Fitness Ready Check](https://thefitbuddies.com/daily-fitness-ready-check/): Should you train hard today, go easy, or rest?
+- [FitQuest](https://thefitbuddies.com/fitquest/): A 14-day fitness quest. Tick off each day.
+- [Workout Consistency Tracker](https://thefitbuddies.com/workout-consistency-tracker/): Check in daily and protect your streak.
+
+## Company
+- [About us](https://thefitbuddies.com/about-us/): Why FitBuddies and how listings are verified.
+- [FAQ](https://thefitbuddies.com/faq/): Common questions from members and gym owners.
+- [Bahrain Fitness Trends](https://thefitbuddies.com/bahrain-fitness-trends/): Articles on training and nutrition.
+- [Privacy policy](https://thefitbuddies.com/privacy-policy/): How enquiry and claim data is handled.
+- [Terms](https://thefitbuddies.com/terms/): Terms of use for the directory and tools.
+
+## Optional
+- [Sitemap](https://thefitbuddies.com/sitemap.xml): Every indexable page.
+- [Gym index JSON](https://thefitbuddies.com/assets/gyms.json): Machine-readable list of gyms with place, price indication and URL.
