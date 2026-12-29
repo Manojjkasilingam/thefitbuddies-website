@@ -3,4 +3,5 @@ Allow: /
 Disallow: /admin/
 Disallow: /owner-dashboard/
 Disallow: /owner-login/
+Disallow: /area-rep/
 Sitemap: https://thefitbuddies.com/sitemap.xml
