@@ -47,6 +47,86 @@ function redirectByRole(){
  .catch(function(){location.href="/owner-dashboard/";});}
 window.TFBAuth={signIn:signIn,signUp:signUp,signOut:signOut,user:user,token:token,
  redirectByRole:redirectByRole};
+// ---- two-factor authentication (TOTP authenticator app)
+function jwtAal(tok){
+ try{var part=(tok||token()||"").split(".")[1];if(!part)return "aal1";
+  var b64=part.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4)b64+="=";
+  return JSON.parse(atob(b64)).aal||"aal1";}catch(e){return "aal1";}}
+function authReq(method,path,body){
+ return fetch(T.supabaseUrl+"/auth/v1/"+path,{method:method,
+  headers:{"apikey":T.supabaseKey,"Authorization":"Bearer "+token(),
+   "Content-Type":"application/json"},
+  body:body==null?undefined:JSON.stringify(body)})
+ .then(function(r){return r.json().catch(function(){return {};})
+  .then(function(j){
+   if(!r.ok)throw new Error(j.msg||j.message||j.error_description||j.error||("HTTP "+r.status));
+   return j;});});}
+function listFactors(){
+ // GET /auth/v1/factors is 405 on this project; factors ride on /user.
+ return authReq("GET","user").then(function(j){
+  var all=(j&&j.factors)||[];
+  return all.filter(function(f){return f.factor_type==="totp";});});}
+function verifiedFactor(factors){
+ return (factors||[]).filter(function(f){return f.status==="verified";})[0]||null;}
+function mfaVerify(factorId,code,attempt){
+ attempt=attempt||0;
+ return authReq("POST","factors/"+encodeURIComponent(factorId)+"/challenge",{})
+ .then(function(ch){
+  return authReq("POST","factors/"+encodeURIComponent(factorId)+"/verify",
+   {challenge_id:ch.id,code:String(code||"").replace(/\s/g,"")});})
+ .catch(function(e){
+  // Mobile networks can rotate IP between challenge and verify; Supabase
+  // rejects that pair, so re-challenge and retry a few times.
+  if(attempt<3&&/ip address mismatch/i.test(e.message||""))
+   return mfaVerify(factorId,code,attempt+1);
+  throw e;})
+ .then(function(j){
+  if(j&&j.access_token){
+   var sess=A.session()||{};
+   sess.access_token=j.access_token;
+   if(j.refresh_token)sess.refresh_token=j.refresh_token;
+   if(j.expires_in)sess.expires_in=j.expires_in;
+   if(j.user)sess.user=j.user;
+   A.setSession(sess);}
+  return j;});}
+var mfaMode=false;
+function showMfaChallenge(factorId){
+ var form=$("[data-login-form]");if(!form){redirectByRole();return;}
+ mfaMode=true;setPasswordMode=false;
+ form.innerHTML="<h3>Two-factor verification</h3>"+
+  '<p class="fine">Enter the 6-digit code from your authenticator app '+
+  "(Google Authenticator, Microsoft Authenticator, etc.).</p>"+
+  '<label>6-digit code<input name="mfa_code" inputmode="numeric" '+
+  'autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required '+
+  'placeholder="123456"></label>'+
+  '<button class="btn" type="submit">Verify &amp; continue</button> '+
+  '<button class="btn btn-ghost" type="button" data-mfa-cancel>Cancel</button>'+
+  '<p class="form-status" data-form-status></p>'+
+  '<p class="fine">Lost your authenticator? Contact the admin '+
+  "(manojj@ashvions.com) to reset two-factor authentication on your account.</p>";
+ var inp=$('[name="mfa_code"]',form);if(inp)inp.focus();
+ var cancel=$("[data-mfa-cancel]",form);
+ if(cancel)cancel.addEventListener("click",function(){
+  A.setSession(null);location.reload();});
+ form.onsubmit=function(ev){ev.preventDefault();
+  var st=$("[data-form-status]",form);
+  var code=inp?inp.value.trim():"";
+  if(!/^\d{6}$/.test(code)){setStatus(st,"Enter the 6-digit code.",false);return;}
+  setStatus(st,"Verifying code...",true);
+  mfaVerify(factorId,code).then(function(){
+   setStatus(st,"Verified. Opening your portal...",true);redirectByRole();})
+  .catch(function(e){
+   setStatus(st,"Code not accepted: "+e.message+
+    " Check the app code (it changes every 30 seconds) and try again.",false);});};}
+// After password / email-link sign-in: step up to AAL2 if a factor is enrolled.
+function mfaThenRedirect(){
+ if(jwtAal()==="aal2"){redirectByRole();return;}
+ listFactors().then(function(factors){
+  var f=verifiedFactor(factors);
+  if(f)showMfaChallenge(f.id);else redirectByRole();})
+ .catch(function(){redirectByRole();});}
+
 // Keep the session in memory too: some in-app email browsers block or drop
 // localStorage, which previously made a valid link look "expired" on submit.
 var memSession=null,_origSetSession=A.setSession,_origSession=A.session;
@@ -90,11 +170,12 @@ if(loginForm){
   setStatus(st,"You are signed in as "+user().email+". Go to your dashboard.",true);}
  loginForm.addEventListener("submit",function(ev){ev.preventDefault();
   var fd=new FormData(loginForm),st=$("[data-form-status]",loginForm);
+  if(mfaMode)return; // handled by showMfaChallenge's onsubmit
   if(setPasswordMode){submitSetPassword(fd,st);return;}
   setStatus(st,"Signing in...",true);
   signIn(fd.get("email"),fd.get("password"))
-  .then(function(){setStatus(st,"Signed in. Opening your portal...",true);
-   redirectByRole();})
+  .then(function(){setStatus(st,"Signed in. Checking two-factor...",true);
+   mfaThenRedirect();})
   .catch(function(e){setStatus(st,"Sign-in failed: "+e.message,false);});});
  var su=$("[data-signup-btn]",loginForm);
  if(su)su.addEventListener("click",function(){
@@ -155,8 +236,8 @@ function submitSetPassword(fd,st){
   var sess=A.session()||{};
   if(j&&j.id)sess.user=j;
   A.setSession(sess);
-  setStatus(st,"Password set. Opening your portal...",true);
-  redirectByRole();})
+  setStatus(st,"Password set. Checking two-factor...",true);
+  mfaThenRedirect();})
  .catch(function(e){
   setStatus(st,"Could not set password: "+e.message+
    " If the link has expired, request a new one via 'Forgot password?'.",false);});}
@@ -180,7 +261,7 @@ function showVerifyLink(tokenHash,type){
   .then(function(j){
    try{history.replaceState(null,"",location.pathname);}catch(e){}
    if(j&&j.access_token)A.setSession(j);
-   if(setPw)showSetPassword();else redirectByRole();})
+   if(setPw)showSetPassword();else mfaThenRedirect();})
   .catch(function(e){
    btn.disabled=false;
    loginStatus("That sign-in link has expired or was already used. "+
@@ -492,6 +573,111 @@ if(admin){
   }).catch(function(){});
  }
 }
+
+
+// ---- 2FA management (owner dashboard / admin / area rep)
+document.querySelectorAll("[data-2fa]").forEach(function(box){
+ if(!user()){box.innerHTML="";return;}
+ function recoveryCopy(){
+  return '<p class="fine">Lost your authenticator app? Contact the admin '+
+   "(manojj@ashvions.com). After verifying your identity the admin can reset "+
+   "two-factor authentication on your account from the Supabase dashboard, "+
+   "then you sign in with your password and enroll again.</p>";}
+ function codeRow(btnLabel){
+  return '<label>6-digit code<input name="mfa_code" inputmode="numeric" '+
+   'autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" '+
+   'placeholder="123456"></label>'+
+   '<button class="btn" type="button" data-2fa-action>'+btnLabel+"</button> "+
+   '<button class="btn btn-ghost" type="button" data-2fa-cancel>Cancel</button>'+
+   '<p class="form-status" data-2fa-status></p>';}
+ function status(msg,ok){setStatus($("[data-2fa-status]",box),msg,ok);}
+ function render(){
+  box.innerHTML='<div class="panel"><h3>Two-factor authentication (2FA)</h3>'+
+   '<p class="fine">Checking status...</p></div>';
+  listFactors().then(function(factors){
+   var f=verifiedFactor(factors);
+   var unverified=factors.filter(function(x){return x.status!=="verified";});
+   // Clean up abandoned enrollments so re-enrolling never hits name clashes.
+   unverified.forEach(function(x){
+    authReq("DELETE","factors/"+encodeURIComponent(x.id)).catch(function(){});});
+   if(f){
+    var stepped=jwtAal()==="aal2";
+    box.innerHTML='<div class="panel"><h3>Two-factor authentication (2FA)</h3>'+
+     '<p><b>Status: ON</b> - authenticator app enrolled'+
+     (stepped?" and verified for this session.":". This session has not entered a code yet.")+"</p>"+
+     (stepped?"":'<p class="fine">Enter a code to verify this session '+
+      "(required for admin approvals).</p>"+codeRow("Verify this session"))+
+     '<p><button class="btn btn-ghost" type="button" data-2fa-disable>'+
+     "Disable 2FA</button></p>"+
+     '<div data-2fa-extra></div>'+recoveryCopy()+
+     '<p class="form-status" data-2fa-status></p></div>';
+    var vb=$("[data-2fa-action]",box);
+    if(vb)vb.addEventListener("click",function(){
+     var code=$('[name="mfa_code"]',box).value.trim();
+     status("Verifying...",true);
+     mfaVerify(f.id,code).then(function(){render();})
+     .catch(function(e){status("Code not accepted: "+e.message,false);});});
+    var vc=$("[data-2fa-cancel]",box);
+    if(vc)vc.addEventListener("click",render);
+    $("[data-2fa-disable]",box).addEventListener("click",function(){
+     var extra=$("[data-2fa-extra]",box);
+     extra.innerHTML='<p class="fine">Enter a current authenticator code to '+
+      "confirm disabling 2FA. Your account will then rely on password only.</p>"+
+      codeRow("Confirm disable");
+     $("[data-2fa-cancel]",extra).addEventListener("click",render);
+     $("[data-2fa-action]",extra).addEventListener("click",function(){
+      var code=$('[name="mfa_code"]',extra).value.trim();
+      setStatus($("[data-2fa-status]",extra),"Verifying...",true);
+      mfaVerify(f.id,code)
+      .then(function(){return authReq("DELETE","factors/"+encodeURIComponent(f.id));})
+      .then(function(){render();})
+      .catch(function(e){
+       setStatus($("[data-2fa-status]",extra),
+        "Could not disable: "+e.message,false);});});});
+   }else{
+    box.innerHTML='<div class="panel"><h3>Two-factor authentication (2FA)</h3>'+
+     '<p><b>Status: OFF</b> - add an authenticator app (Google Authenticator, '+
+     "Microsoft Authenticator, Authy, etc.) so sign-in needs your password "+
+     "plus a 6-digit code.</p>"+
+     '<button class="btn" type="button" data-2fa-enable>Enable 2FA</button>'+
+     '<div data-2fa-extra></div>'+recoveryCopy()+
+     '<p class="form-status" data-2fa-status></p></div>';
+    $("[data-2fa-enable]",box).addEventListener("click",function(){
+     var extra=$("[data-2fa-extra]",box);
+     status("Creating enrollment...",true);
+     authReq("POST","factors",{factor_type:"totp",
+      friendly_name:"TheFitBuddies "+Math.floor(Date.now()/1000)})
+     .then(function(enr){
+      var totp=enr.totp||{};
+      extra.innerHTML='<p class="fine"><b>Step 1:</b> scan this QR code with '+
+       "your authenticator app.</p>"+
+       (totp.qr_code?'<p><img alt="2FA QR code" width="220" height="220" '+
+        'style="background:#fff;padding:8px;border-radius:12px" src="'+
+        esc(totp.qr_code)+'"></p>':"")+
+       '<p class="fine">Cannot scan? Enter this secret manually: <code>'+
+       esc(totp.secret||"")+"</code></p>"+
+       '<p class="fine"><b>Step 2:</b> enter the 6-digit code the app shows '+
+       "to finish enabling 2FA.</p>"+codeRow("Verify & enable 2FA");
+      status("",true);
+      var inp=$('[name="mfa_code"]',extra);if(inp)inp.focus();
+      $("[data-2fa-cancel]",extra).addEventListener("click",function(){
+       authReq("DELETE","factors/"+encodeURIComponent(enr.id))
+       .catch(function(){}).then(render);});
+      $("[data-2fa-action]",extra).addEventListener("click",function(){
+       var code=inp.value.trim();
+       setStatus($("[data-2fa-status]",extra),"Verifying...",true);
+       mfaVerify(enr.id,code).then(function(){render();})
+       .catch(function(e){
+        setStatus($("[data-2fa-status]",extra),
+         "Code not accepted: "+e.message+
+         " Use the current code from the app and try again.",false);});});})
+     .catch(function(e){status("Could not start enrollment: "+e.message,false);});});
+   }
+  }).catch(function(e){
+   box.innerHTML='<div class="panel"><h3>Two-factor authentication (2FA)</h3>'+
+    '<p class="fine">Could not load 2FA status: '+esc(e.message)+"</p></div>";});}
+ render();
+});
 
 // ---- area rep portal: show profile + gyms in assigned area
 var rep=$("[data-area-rep]");

@@ -98,6 +98,29 @@ async function handle(req: Request): Promise<Response> {
     return json(req, { error: "Admin access only" }, 403);
   }
 
+  // ---- 2FA enforcement: if the admin has a verified TOTP factor, this
+  // session must be AAL2 (password + authenticator code). Admins without a
+  // factor enrolled are not locked out; enrolling turns enforcement on.
+  let aal = "aal1";
+  try {
+    const part = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    aal = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "="))).aal || "aal1";
+  } catch { /* keep aal1 */ }
+  if (aal !== "aal2") {
+    const adminUser = await svcJson(`/auth/v1/admin/users/${enc(actor.id)}`)
+      .catch(() => null);
+    const factors = (adminUser && adminUser.factors) || [];
+    const hasTotp = factors.some((f: any) =>
+      f.factor_type === "totp" && f.status === "verified");
+    if (hasTotp) {
+      return json(req, {
+        error: "Two-factor verification required: sign out, sign in again " +
+          "and enter your authenticator code, then retry. Nothing was changed.",
+        code: "mfa_required",
+      }, 403);
+    }
+  }
+
   let body: any;
   try { body = await req.json(); } catch {
     return json(req, { error: "Invalid JSON" }, 400);
