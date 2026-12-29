@@ -59,7 +59,7 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
  var label=bar.querySelector("[data-geo-label]"),sel=bar.querySelector("[data-geo-select]");
  function apply(slug){
   var c=slug?COUNTRIES[slug]:null;
-  if(label)label.textContent=c?("Showing "+c.name+" \u2014 change"):"Showing highlights across all countries \u2014 change";
+  if(label)label.textContent=c?("Showing "+c.name):"Showing all countries";
   if(sel)sel.value=slug||"global";
   document.querySelectorAll("[data-geo-search]").forEach(function(f){
    f.action=c?("/gyms-in-"+slug+"/"):"/gyms-in-bahrain/";});
@@ -90,10 +90,17 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
   var best=document.querySelector("[data-geo-best]");
   if(best)best.classList.toggle("hidden",!!c&&slug!=="bahrain");
   var ah=document.querySelector("[data-areas-heading]");
-  if(ah)ah.textContent=c?("Popular areas in "+c.name):"Popular areas";
+  if(ah)ah.textContent=c?(slug==="india"?"Popular states & cities in India":("Popular areas in "+c.name)):"Popular areas";
   document.querySelectorAll("[data-areas-for]").forEach(function(el){
    el.classList.toggle("hidden",c?(el.getAttribute("data-areas-for")!==slug)
     :(el.getAttribute("data-areas-for")!=="bahrain"));});
+  document.querySelectorAll("[data-hv-for]").forEach(function(el){
+   el.classList.toggle("hidden",el.getAttribute("data-hv-for")!==(slug||"global"));});
+  var stat=document.querySelector("[data-geo-stat]");
+  if(stat&&sel){var opt=sel.options[sel.selectedIndex];
+   var n=opt?opt.getAttribute("data-count"):null;
+   if(n!==null){stat.querySelector("b").textContent=n;
+    stat.querySelector("span").textContent=c?("gyms in "+c.name):"gyms listed";}}
   bar.setAttribute("data-geo-applied",slug||"global");
  }
  window.TFBGeo={fromTimezone:fromTimezone,fromLanguage:fromLanguage,fromCode:fromCode,apply:apply};
@@ -122,7 +129,8 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
 var search=document.querySelector("[data-filter-search]"),
     typeSel=document.querySelector("[data-filter-type]"),
     count=document.querySelector("[data-result-count]"),
-    cards=[].slice.call(document.querySelectorAll("[data-search]"));
+    cards=[].slice.call(document.querySelectorAll("[data-search]"))
+     .filter(function(c){return !c.closest("[data-featured-grid]");});
 var activeCat="all",savedOnly=false;
 function savedSlugs(){try{return JSON.parse(localStorage.getItem("tfb_saved")||"[]");}catch(e){return[];}}
 function savedStores(){try{return JSON.parse(localStorage.getItem("tfb_saved_stores")||"[]");}catch(e){return[];}}

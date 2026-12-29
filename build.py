@@ -28,7 +28,7 @@ TODAY = date.today().isoformat()
 COUNTRIES = [
     # name, slug, currency, blurb
     ("Bahrain", "bahrain", "BHD", "Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom."),
-    ("India", "india", "INR", "Chennai and Coimbatore first, more Indian cities on the way."),
+    ("India", "india", "INR", "Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi."),
     ("UAE", "uae", "AED", "Dubai first, Abu Dhabi and Sharjah next."),
     ("Saudi Arabia", "saudi-arabia", "SAR", "Riyadh first, Jeddah, Dammam and Khobar next."),
     ("Kuwait", "kuwait", "KWD", "Kuwait City listings are being verified now."),
@@ -36,9 +36,50 @@ COUNTRIES = [
     ("Oman", "oman", "OMR", "Muscat listings are being verified now."),
 ]
 COUNTRY_SLUG = {c[0]: c[1] for c in COUNTRIES}
+INDIA_STATE_BY_CITY = {
+    "Chennai": "Tamil Nadu", "Coimbatore": "Tamil Nadu", "Madurai": "Tamil Nadu",
+    "Trichy": "Tamil Nadu", "Salem": "Tamil Nadu", "Tiruppur": "Tamil Nadu",
+    "Bangalore": "Karnataka", "Bengaluru": "Karnataka", "Mysore": "Karnataka",
+    "Mumbai": "Maharashtra", "Pune": "Maharashtra", "Nagpur": "Maharashtra",
+    "Delhi": "Delhi", "New Delhi": "Delhi", "Hyderabad": "Telangana",
+    "Kochi": "Kerala", "Trivandrum": "Kerala", "Thiruvananthapuram": "Kerala",
+    "Calicut": "Kerala", "Kozhikode": "Kerala", "Ahmedabad": "Gujarat",
+    "Surat": "Gujarat", "Vadodara": "Gujarat", "Jaipur": "Rajasthan",
+    "Kolkata": "West Bengal", "Lucknow": "Uttar Pradesh", "Kanpur": "Uttar Pradesh",
+    "Chandigarh": "Punjab", "Ludhiana": "Punjab", "Indore": "Madhya Pradesh",
+    "Bhopal": "Madhya Pradesh", "Patna": "Bihar", "Guwahati": "Assam",
+    "Bhubaneswar": "Odisha", "Visakhapatnam": "Andhra Pradesh",
+    "Vijayawada": "Andhra Pradesh", "Goa": "Goa", "Dehradun": "Uttarakhand",
+}
+def india_state(g):
+    return INDIA_STATE_BY_CITY.get(g.get("city") or "") if g.get("country") == "India" else None
+POPULAR_INDIA_CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai",
+    "Pune", "Coimbatore", "Kochi"]
+CITY_AREAS = {
+    "Bangalore": "Koramangala, Indiranagar, HSR Layout, Whitefield, JP Nagar and Electronic City",
+    "Mumbai": "Andheri, Bandra, Powai, Malad, Thane and Navi Mumbai",
+    "Delhi": "Connaught Place, Saket, Rohini, Dwarka, Gurgaon and Noida",
+    "Hyderabad": "Banjara Hills, Jubilee Hills, Hitech City, Gachibowli and Kukatpally",
+    "Pune": "Koregaon Park, Baner, Hinjewadi, Kothrud and Viman Nagar",
+    "Kolkata": "Salt Lake, New Town, Park Street, Ballygunge and Howrah",
+    "Kochi": "Kakkanad, Edappally, Kadavanthra, Aluva and Fort Kochi",
+    "Jaipur": "Malviya Nagar, Vaishali Nagar, C-Scheme and Jagatpura",
+    "Lucknow": "Gomti Nagar, Hazratganj, Aliganj and Indira Nagar",
+    "Ahmedabad": "Satellite, Bodakdev, Prahlad Nagar and Maninagar",
+    "Abu Dhabi": "Corniche, Khalifa City, Al Reem Island and Mussafah",
+    "Sharjah": "Al Majaz, Al Nahda, Muweilah and Al Qasimia",
+    "Jeddah": "Al Rawdah, Al Salamah, Obhur and Al Hamra",
+    "Dammam": "Al Faisaliyah, Al Shati and Al Adamah",
+    "Khobar": "Al Aqrabiyah, Al Olaya and Al Thuqbah",
+    "Kuwait City": "Salmiya, Hawalli, Farwaniya and Mahboula",
+    "Doha": "West Bay, The Pearl, Lusail and Al Sadd",
+    "Muscat": "Al Khuwair, Qurum, Seeb and Al Mouj",
+}
 COMING_SOON_CITIES = [
     ("Bangalore", "India"), ("Mumbai", "India"), ("Delhi", "India"),
-    ("Hyderabad", "India"), ("Kochi", "India"),
+    ("Hyderabad", "India"), ("Kochi", "India"), ("Pune", "India"),
+    ("Kolkata", "India"), ("Jaipur", "India"), ("Lucknow", "India"),
+    ("Ahmedabad", "India"),
     ("Abu Dhabi", "UAE"), ("Sharjah", "UAE"),
     ("Jeddah", "Saudi Arabia"), ("Dammam", "Saudi Arabia"), ("Khobar", "Saudi Arabia"),
     ("Kuwait City", "Kuwait"), ("Doha", "Qatar"), ("Muscat", "Oman"),
@@ -826,6 +867,28 @@ border-color:rgba(198,231,62,.38);box-shadow:0 14px 34px rgba(0,0,0,.28)}
 @media(max-width:820px){.hero{padding-top:2.2rem}.hero-visual{padding:1.1rem;border-radius:26px}
  .hv-gym em{display:none}.card-art span{width:96px;height:96px;font-size:3rem}}
 
+/* ===== geo integrated into search row (no big empty box) ===== */
+.search-row{display:flex;gap:.9rem;align-items:stretch}
+.search-row .search-pill{flex:1 1 auto;min-width:0}
+.geo-mini{flex:none;display:flex;align-items:center;gap:.7rem;padding:.55rem .65rem .55rem 1.05rem;
+border-radius:999px;background:linear-gradient(120deg,rgba(198,231,62,.20),rgba(80,150,255,.14));
+border:1px solid rgba(198,231,62,.55);backdrop-filter:blur(12px);
+box-shadow:0 14px 34px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.18)}
+.geo-pin{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+background:rgba(198,231,62,.18);border:1.5px solid rgba(198,231,62,.7);box-shadow:0 0 20px rgba(198,231,62,.35)}
+.geo-pin svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.geo-mini-text{display:flex;flex-direction:column;line-height:1.15}
+.geo-mini-text [data-geo-label]{font-family:"Oswald",sans-serif;font-weight:600;text-transform:uppercase;
+letter-spacing:.05em;color:#fff;font-size:.98rem;white-space:nowrap}
+.geo-mini-text small{color:#a9bed6;font-size:.72rem;white-space:nowrap}
+.geo-mini select{background:#0d1d33;color:#eef4fb;border:1px solid rgba(255,255,255,.35);
+border-radius:999px;padding:.55rem .9rem;font:inherit;font-weight:700;color-scheme:dark;cursor:pointer}
+.geo-mini select:hover{border-color:var(--gold)}
+.hv-panel .hv-empty{padding:1.1rem .4rem .4rem;color:#d7e3f2;line-height:1.6}
+.hv-panel .hv-empty b{color:var(--gold)}
+@media(max-width:900px){.search-row{flex-direction:column}
+ .geo-mini{align-self:flex-start}}
+
 """
 
 APP_JS = r"""
@@ -889,7 +952,7 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
  var label=bar.querySelector("[data-geo-label]"),sel=bar.querySelector("[data-geo-select]");
  function apply(slug){
   var c=slug?COUNTRIES[slug]:null;
-  if(label)label.textContent=c?("Showing "+c.name+" \u2014 change"):"Showing highlights across all countries \u2014 change";
+  if(label)label.textContent=c?("Showing "+c.name):"Showing all countries";
   if(sel)sel.value=slug||"global";
   document.querySelectorAll("[data-geo-search]").forEach(function(f){
    f.action=c?("/gyms-in-"+slug+"/"):"/gyms-in-bahrain/";});
@@ -920,10 +983,17 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
   var best=document.querySelector("[data-geo-best]");
   if(best)best.classList.toggle("hidden",!!c&&slug!=="bahrain");
   var ah=document.querySelector("[data-areas-heading]");
-  if(ah)ah.textContent=c?("Popular areas in "+c.name):"Popular areas";
+  if(ah)ah.textContent=c?(slug==="india"?"Popular states & cities in India":("Popular areas in "+c.name)):"Popular areas";
   document.querySelectorAll("[data-areas-for]").forEach(function(el){
    el.classList.toggle("hidden",c?(el.getAttribute("data-areas-for")!==slug)
     :(el.getAttribute("data-areas-for")!=="bahrain"));});
+  document.querySelectorAll("[data-hv-for]").forEach(function(el){
+   el.classList.toggle("hidden",el.getAttribute("data-hv-for")!==(slug||"global"));});
+  var stat=document.querySelector("[data-geo-stat]");
+  if(stat&&sel){var opt=sel.options[sel.selectedIndex];
+   var n=opt?opt.getAttribute("data-count"):null;
+   if(n!==null){stat.querySelector("b").textContent=n;
+    stat.querySelector("span").textContent=c?("gyms in "+c.name):"gyms listed";}}
   bar.setAttribute("data-geo-applied",slug||"global");
  }
  window.TFBGeo={fromTimezone:fromTimezone,fromLanguage:fromLanguage,fromCode:fromCode,apply:apply};
@@ -952,7 +1022,8 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
 var search=document.querySelector("[data-filter-search]"),
     typeSel=document.querySelector("[data-filter-type]"),
     count=document.querySelector("[data-result-count]"),
-    cards=[].slice.call(document.querySelectorAll("[data-search]"));
+    cards=[].slice.call(document.querySelectorAll("[data-search]"))
+     .filter(function(c){return !c.closest("[data-featured-grid]");});
 var activeCat="all",savedOnly=false;
 function savedSlugs(){try{return JSON.parse(localStorage.getItem("tfb_saved")||"[]");}catch(e){return[];}}
 function savedStores(){try{return JSON.parse(localStorage.getItem("tfb_saved_stores")||"[]");}catch(e){return[];}}
@@ -1921,7 +1992,7 @@ def area_pages(gyms):
     """slug -> (label, country, [gyms]) for city + area pages with listings."""
     pages = {}
     for g in gyms:
-        for label in {g.get("city"), area_label(g)}:
+        for label in {g.get("city"), area_label(g), india_state(g)}:
             if not label or "multiple" in label.lower():
                 continue
             s = slugify(label)
@@ -1979,13 +2050,24 @@ def build_directory(data):
                 f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
                 for a, n in sorted(area_counts.items(), key=lambda x: -x[1])
                 if slugify(a) in areas)
+            browse_html = f'<h2 class="section">Browse by area</h2><div class="chips">{chips}</div>'
+            if name == "India":
+                state_counts = Counter(india_state(g) for g in cg if india_state(g))
+                state_chips = "".join(
+                    f'<a class="chip" href="/gyms-in-{slugify(st)}/">{esc(st)} ({n})</a>'
+                    for st, n in sorted(state_counts.items(), key=lambda x: -x[1]))
+                city_counts_i = Counter(g["city"] for g in cg if g.get("city"))
+                city_chips = "".join(
+                    f'<a class="chip" href="/gyms-in-{slugify(c)}/">{esc(c)}{f" ({city_counts_i[c]})" if city_counts_i.get(c) else ""}</a>'
+                    for c in POPULAR_INDIA_CITIES)
+                browse_html = (f'<h2 class="section">Browse by state</h2><div class="chips">{state_chips}</div>'
+                               f'<h2 class="section">Browse by city</h2><div class="chips">{city_chips}</div>')
             body = listing_body(f"Gyms in {name}",
                 f"{len(cg)} gyms listed across {name} ({currency}). {blurb} "
                 "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
                 cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name)
             body = body.replace('<div class="cta-band">',
-                f'<h2 class="section">Browse by area</h2><div class="chips">{chips}</div>'
-                '<div class="cta-band">')
+                browse_html + '<div class="cta-band">')
             write_page(path, layout(f"Gyms in {name} - {len(cg)} Listings, Prices & WhatsApp | {BRAND}",
                 f"Find gyms in {name}: {len(cg)} listings with areas, timings, prices where available and direct WhatsApp contact.",
                 path, body, jsonld=breadcrumb_ld([("Home", "/"), (f"Gyms in {name}", path)])))
@@ -2026,21 +2108,45 @@ def build_directory(data):
             continue
         path = f"/gyms-in-{s}/"
         cslug = COUNTRY_SLUG[country]
+        areas_txt = CITY_AREAS.get(city, "")
+        state_txt = INDIA_STATE_BY_CITY.get(city, "") if country == "India" else ""
+        where = f"{city}, {state_txt}" if state_txt and state_txt != city else f"{city}, {country}"
         body = f"""
 <section class="page-hero"><div class="inner">
 {crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (city, None)])}
 <p class="eyebrow">Gym directory</p><h1>Gyms in {esc(city)}</h1>
-<p>We are verifying gyms in {esc(city)}, {esc(country)} right now. We only publish real,
-sourced listings - so this page launches when the data is ready.</p></div></section>
-<div class="wrap"><div class="cta-band"><h2>Own a gym in {esc(city)}?</h2>
+<p>Looking for gyms in {esc(where)}? We are verifying listings{(" across " + esc(areas_txt)) if areas_txt else ""} right now.
+We only publish real, sourced gyms with honest prices and direct WhatsApp contact -
+no invented listings, ever. This page goes live with full listings as verification completes.</p></div></section>
+<div class="wrap">
+<h2 class="section">While {esc(city)} listings load</h2>
+<p class="sub">Use our free tools to plan your training, and explore live gyms nearby.</p>
+<div class="grid">
+<article class="card tool-card"><h3>Protein calculator</h3><p>How much protein you actually need per day.</p>
+<a class="btn btn-small" href="/protein-intake-calculator/">Calculate</a></article>
+<article class="card tool-card"><h3>TDEE &amp; macros</h3><p>Calories and macros for fat loss or muscle gain.</p>
+<a class="btn btn-small" href="/tdee-macros-calculator/">Calculate</a></article>
+<article class="card tool-card"><h3>Workout split generator</h3><p>A weekly split matched to your days and goal.</p>
+<a class="btn btn-small" href="/workout-split-generator/">Build my split</a></article>
+</div>
+<div class="prose"><h2>Choosing a gym in {esc(city)}</h2>
+<p>Compare location and travel time first - the best gym is the one you will actually
+reach four times a week. Check timings against your routine, ask whether the price
+includes joining fees, taxes and personal training, and confirm ladies-only hours or
+sections if that matters to you. When our {esc(city)} listings publish, every gym here
+will show its area, timings, published price where available and a direct WhatsApp
+contact, so you can confirm details with the gym before you visit.</p></div>
+<div class="cta-band"><h2>Own a gym in {esc(city)}?</h2>
 <p>List free today and be featured from day one.</p>
 <a class="btn" href="/list-your-gym/">List your gym</a></div>
 <p>Explore live listings: <a href="/gyms-in-bahrain/">Bahrain</a> &middot;
 <a href="/gyms-in-india/">India</a> &middot; <a href="/gyms-in-uae/">UAE</a> &middot;
 <a href="/gyms-in-saudi-arabia/">Saudi Arabia</a></p></div>"""
-        write_page(path, layout(f"Gyms in {city} | {BRAND}",
-            f"Gyms in {city}, {country} coming soon to TheFitBuddies. Gym owners: list free.",
-            path, body, noindex=True), indexable=False)
+        write_page(path, layout(f"Gyms in {city} - Prices, Timings & WhatsApp | {BRAND}",
+            f"Gyms in {where}: verified listings with areas, timings, prices where available and direct WhatsApp contact on TheFitBuddies. Gym owners: list free.",
+            path, body, noindex=True, jsonld=breadcrumb_ld(
+                [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (city, path)])),
+            indexable=False)
 
     # ladies + best (Bahrain)
     ladies = [g for g in by_country["Bahrain"] if "ladies" in (g.get("type") or "").lower()]
@@ -2280,20 +2386,45 @@ def build_home(data, by_country, areas):
 <a class="btn btn-small" href="/gyms-in-{slug}/">Browse gyms</a></article>"""
     chips = ""
     for name, slug, _c, _b in COUNTRIES:
-        top = [(a,n) for a,n in Counter(area_label(g) for g in by_country.get(name, [])).most_common(20) if a and "multiple" not in a.lower()][:14]
-        inner = "".join(f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
+        if name == "India":
+            city_n = Counter(g["city"] for g in by_country.get(name, []) if g.get("city"))
+            top = [(st, n) for st, n in Counter(india_state(g) for g in by_country.get(name, []) if india_state(g)).most_common(20)]
+            top += [(c, city_n.get(c, 0)) for c in POPULAR_INDIA_CITIES]
+        else:
+            top = [(a,n) for a,n in Counter(area_label(g) for g in by_country.get(name, [])).most_common(20) if a and "multiple" not in a.lower()][:14]
+        inner = "".join(f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)}{f" ({n})" if n else ""}</a>'
                         for a, n in top) or '<span class="chip">Listings being verified - list your gym free</span>'
         chips += f'<div class="chips{" hidden" if slug != "bahrain" else ""}" data-areas-for="{slug}">{inner}</div>'
     tool_cards = "".join(tool_card(t) for t in TOOLS[:6])
-    hv_gyms = ""
-    for g in (ranked.get("Bahrain") or featured)[:3]:
-        _p = pick_price(g)
-        _price = fmt_price(_p, g.get("country", "")) if _p else "Ask us"
-        hv_gyms += (f'<a class="hv-gym" href="{gym_url(g)}">'
-                    f'<span class="hv-initial" aria-hidden="true">{esc(g["name"][:1])}</span>'
-                    f'<span><b>{esc(g["name"])}</b>'
-                    f'<span>{esc(area_label(g))} &middot; {esc(g["country"])}</span></span>'
-                    f'<em>{esc(_price)}</em></a>')
+    def hv_rows(gs):
+        rows = ""
+        for g in gs[:3]:
+            _p = pick_price(g)
+            _price = fmt_price(_p, g.get("country", "")) if _p else "Ask us"
+            rows += (f'<a class="hv-gym" href="{gym_url(g)}">'
+                     f'<span class="hv-initial" aria-hidden="true">{esc(g["name"][:1])}</span>'
+                     f'<span><b>{esc(g["name"])}</b>'
+                     f'<span>{esc(area_label(g))} &middot; {esc(g["country"])}</span></span>'
+                     f'<em>{esc(_price)}</em></a>')
+        return rows
+    global_top = [ranked[n][0] for n, _s, _c, _b in COUNTRIES if ranked.get(n)][:3]
+    hv_panels = (f'<div class="hv-panel" data-hv-for="global">'
+                 f'<div class="hv-head"><b>Connected under one sky</b>'
+                 f'<span class="hv-badge">{len(gyms)} gyms</span></div>{hv_rows(global_top)}</div>')
+    for name, slug, _cur, _blurb in COUNTRIES:
+        n = len(by_country.get(name, []))
+        if ranked.get(name):
+            inner = hv_rows(ranked[name])
+        else:
+            inner = (f'<p class="hv-empty"><b>{name} listings are being verified.</b><br>'
+                     f'Own a gym in {name}? Be the first star in this sky - '
+                     f'<a href="/list-your-gym/">list free</a>.</p>')
+        hv_panels += (f'<div class="hv-panel hidden" data-hv-for="{slug}">'
+                      f'<div class="hv-head"><b>Connected under one sky</b>'
+                      f'<span class="hv-badge">{n} gyms in {name}</span></div>{inner}</div>')
+    geo_options = f'<option value="global" data-count="{len(gyms)}">All countries</option>' + "".join(
+        f'<option value="{slug}" data-count="{len(by_country.get(name, []))}">{name}</option>'
+        for name, slug, _c, _b in COUNTRIES)
     body = f"""
 <section class="hero"><div class="hero-inner">
 <div class="hero-grid">
@@ -2305,22 +2436,19 @@ def build_home(data, by_country, areas):
 direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 </div>
 <aside class="hero-visual" aria-label="Featured gyms">
-<div class="hv-head"><b>Connected under one sky</b><span class="hv-badge">{len(gyms)} gyms</span></div>
-{hv_gyms}
+{hv_panels}
 <p class="hv-foot">Every dot is a buddy. Every line is a habit protected.
 <b>Find your people, keep the habit.</b></p>
 </aside>
 </div>
+<div class="search-row">
 {search_pill(large=True)}
-<div class="geo-bar" data-geo-bar>
-<span data-geo-label>Showing highlights across all countries - change</span>
-<label>Country <select data-geo-select aria-label="Choose country">
-<option value="global">All countries</option>
-<option value="bahrain">Bahrain</option><option value="india">India</option>
-<option value="uae">UAE</option><option value="saudi-arabia">Saudi Arabia</option>
-<option value="kuwait">Kuwait</option><option value="qatar">Qatar</option>
-<option value="oman">Oman</option></select></label>
-<span class="geo-note">Guessed from your device settings - no tracking, change anytime.</span>
+<div class="geo-mini" data-geo-bar title="Guessed from your device settings - no tracking, change anytime">
+<span class="geo-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
+<span class="geo-mini-text"><span data-geo-label>Showing all countries</span>
+<small>no tracking &middot; change anytime</small></span>
+<select data-geo-select aria-label="Choose country">{geo_options}</select>
+</div>
 </div>
 <nav class="country-pills" aria-label="Countries">
 <a href="/gyms-in-bahrain/">&#127463;&#127469; Bahrain</a>
@@ -2332,7 +2460,7 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <a href="/gyms-in-oman/">&#127476;&#127474; Oman</a>
 </nav>
 <div class="stats-strip">
-<div class="stat"><b>{len(gyms)}</b>gyms listed</div>
+<div class="stat" data-geo-stat><b>{len(gyms)}</b><span>gyms listed</span></div>
 <div class="stat"><b>7</b>countries</div>
 <div class="stat"><b>{len(data['shops'])}</b>supplement stores</div>
 <div class="stat"><b>{len(TOOLS)}</b>free tools</div>
