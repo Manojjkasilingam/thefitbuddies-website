@@ -1884,6 +1884,21 @@ function listFactors(){
   return all.filter(function(f){return f.factor_type==="totp";});});}
 function verifiedFactor(factors){
  return (factors||[]).filter(function(f){return f.status==="verified";})[0]||null;}
+function qrDataUri(qr){
+ // Supabase returns totp.qr_code as a raw SVG data URI
+ // (data:image/svg+xml;utf-8,<svg ... fill="#000">). Used directly as an
+ // <img src>, the '#' starts a fragment and truncates the SVG, so the QR
+ // renders as a broken image. Re-encode the SVG payload properly.
+ qr=String(qr||"").trim();if(!qr)return "";
+ if(/^data:image\/(png|jpeg|gif);base64,/i.test(qr))return qr;
+ var svg=qr;
+ var m=qr.match(/^data:image\/svg\+xml[^,]*,([\s\S]*)$/i);
+ if(m){svg=m[1];
+  if(/;base64,/i.test(qr.slice(0,qr.indexOf(","))))return qr;
+  // Payload may already be percent-encoded; decode once if it is.
+  if(svg.indexOf("<")===-1){try{svg=decodeURIComponent(svg);}catch(e){}}}
+ if(svg.indexOf("<")===-1)return qr;
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}
 function mfaVerify(factorId,code,attempt){
  attempt=attempt||0;
  return authReq("POST","factors/"+encodeURIComponent(factorId)+"/challenge",{})
@@ -2466,13 +2481,18 @@ document.querySelectorAll("[data-2fa]").forEach(function(box){
       var totp=enr.totp||{};
       extra.innerHTML='<p class="fine"><b>Step 1:</b> scan this QR code with '+
        "your authenticator app.</p>"+
-       (totp.qr_code?'<p><img alt="2FA QR code" width="220" height="220" '+
-        'style="background:#fff;padding:8px;border-radius:12px" src="'+
-        esc(totp.qr_code)+'"></p>':"")+
+       (totp.qr_code?'<p data-2fa-qr></p>':"")+
        '<p class="fine">Cannot scan? Enter this secret manually: <code>'+
        esc(totp.secret||"")+"</code></p>"+
        '<p class="fine"><b>Step 2:</b> enter the 6-digit code the app shows '+
        "to finish enabling 2FA.</p>"+codeRow("Verify & enable 2FA");
+      if(totp.qr_code){
+       // Set src via DOM (not innerHTML) with a properly encoded data URI.
+       var qrImg=document.createElement("img");
+       qrImg.alt="2FA QR code";qrImg.width=220;qrImg.height=220;
+       qrImg.style.cssText="background:#fff;padding:8px;border-radius:12px";
+       qrImg.src=qrDataUri(totp.qr_code);
+       $("[data-2fa-qr]",extra).appendChild(qrImg);}
       status("",true);
       var inp=$('[name="mfa_code"]',extra);if(inp)inp.focus();
       $("[data-2fa-cancel]",extra).addEventListener("click",function(){
@@ -3920,7 +3940,7 @@ def portal_page(path, title, desc, inner, noindex=False):
 <section class="page-hero"><div class="inner">{crumbs([("Home", "/"), (title, None)])}
 <p class="eyebrow">TheFitBuddies portal</p><h1>{esc(title)}</h1><p>{esc(desc)}</p></div></section>
 <div class="wrap">{inner}</div>
-<style>.pw-wrap{{position:relative;display:block}}.pw-wrap input{{padding-right:3.1rem!important}}.pw-eye{{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:.5rem;color:#44546a;line-height:0}}.pw-eye svg{{width:22px;height:22px;display:block}}</style><script src="/assets/portal.js?v=20261229d"></script>"""
+<style>.pw-wrap{{position:relative;display:block}}.pw-wrap input{{padding-right:3.1rem!important}}.pw-eye{{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:.5rem;color:#44546a;line-height:0}}.pw-eye svg{{width:22px;height:22px;display:block}}</style><script src="/assets/portal.js?v=20261229e"></script>"""
     write_page(path, layout(f"{title} | {BRAND}", desc, path, body, noindex=noindex),
                indexable=not noindex)
 
