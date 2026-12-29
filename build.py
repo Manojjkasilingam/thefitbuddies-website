@@ -1812,7 +1812,18 @@ window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
 PORTAL_JS = r"""
 (function(){
 "use strict";
+function initPortal(){
 var T=window.TFB||{},A=window.TFBApi;
+if(!A){A={
+ session:function(){try{return JSON.parse(localStorage.getItem("tfb_session")||"null");}catch(e){return null;}},
+ setSession:function(s){if(s)localStorage.setItem("tfb_session",JSON.stringify(s));
+  else localStorage.removeItem("tfb_session");},
+ rest:function(path,opts){opts=opts||{};var tok=opts.token;delete opts.token;
+  opts.headers=Object.assign({"apikey":T.supabaseKey,
+   "Authorization":"Bearer "+(tok||T.supabaseKey),
+   "Content-Type":"application/json"},opts.headers||{});
+  return fetch(T.supabaseUrl+"/rest/v1/"+path,opts);}};
+ window.TFBApi=A;}
 function $(s,r){return (r||document).querySelector(s);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -1834,20 +1845,35 @@ function signUp(email,password){
  return authPost("signup",{email:email,password:password}).then(function(j){
   if(j.access_token)A.setSession(j);return j;});}
 function signOut(){A.setSession(null);location.href="/owner-login/";}
-window.TFBAuth={signIn:signIn,signUp:signUp,signOut:signOut,user:user,token:token};
+function roleHome(role){
+ if(role==="admin")return "/admin/";
+ if(role==="area_rep")return "/area-rep/";
+ return "/owner-dashboard/";}
+function redirectByRole(){
+ var u=user();
+ if(!u||!u.id){location.href="/owner-dashboard/";return;}
+ A.rest("profiles?id=eq."+encodeURIComponent(u.id)+"&select=role",{token:token()})
+ .then(function(r){return r.ok?r.json():[];})
+ .then(function(rows){location.href=roleHome(rows&&rows[0]&&rows[0].role);})
+ .catch(function(){location.href="/owner-dashboard/";});}
+window.TFBAuth={signIn:signIn,signUp:signUp,signOut:signOut,user:user,token:token,
+ redirectByRole:redirectByRole};
 document.querySelectorAll("[data-signout]").forEach(function(b){
  b.addEventListener("click",signOut);});
 
 // ---- login / signup form
 var loginForm=$("[data-login-form]");
+var setPasswordMode=false;
 if(loginForm){
  if(user()){var st=$("[data-form-status]",loginForm);
   setStatus(st,"You are signed in as "+user().email+". Go to your dashboard.",true);}
  loginForm.addEventListener("submit",function(ev){ev.preventDefault();
   var fd=new FormData(loginForm),st=$("[data-form-status]",loginForm);
+  if(setPasswordMode){submitSetPassword(fd,st);return;}
   setStatus(st,"Signing in...",true);
   signIn(fd.get("email"),fd.get("password"))
-  .then(function(){location.href="/owner-dashboard/";})
+  .then(function(){setStatus(st,"Signed in. Opening your portal...",true);
+   redirectByRole();})
   .catch(function(e){setStatus(st,"Sign-in failed: "+e.message,false);});});
  var su=$("[data-signup-btn]",loginForm);
  if(su)su.addEventListener("click",function(){
@@ -1855,9 +1881,141 @@ if(loginForm){
   if(!fd.get("email")||!fd.get("password")){setStatus(st,"Enter email and password first.",false);return;}
   setStatus(st,"Creating account...",true);
   signUp(fd.get("email"),fd.get("password")).then(function(j){
-   if(j.access_token)location.href="/owner-dashboard/";
+   if(j.access_token)redirectByRole();
    else setStatus(st,"Account created. Check your email to confirm, then sign in.",true);
   }).catch(function(e){setStatus(st,"Sign-up failed: "+e.message,false);});});
+}
+
+// ---- Supabase auth email links (invite / recovery / signup / magiclink)
+// Links land as /owner-login/#access_token=...&refresh_token=...&type=invite
+// (or #error=...&error_description=... when expired/invalid).
+function stripHash(){
+ try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+function loginStatus(msg,ok){
+ if(loginForm)setStatus($("[data-form-status]",loginForm),msg,ok);}
+function showSetPassword(){
+ if(!loginForm)return;
+ setPasswordMode=true;
+ var u=user();
+ loginForm.innerHTML="<h3>Set your password</h3>"+
+  (u&&u.email?'<p class="fine">Signed in as '+esc(u.email)+
+   ". Choose a password to finish setting up your account.</p>":"")+
+  '<label>New password<input name="new_password" type="password" required '+
+  'minlength="6" autocomplete="new-password"></label>'+
+  '<label>Confirm password<input name="confirm_password" type="password" '+
+  'required minlength="6" autocomplete="new-password"></label>'+
+  '<p class="fine">At least 6 characters - a longer password (10+ characters) '+
+  "is strongly recommended.</p>"+
+  '<button class="btn" type="submit">Set password &amp; continue</button>'+
+  '<p class="form-status" data-form-status></p>';
+ var first=$('[name="new_password"]',loginForm);
+ if(first)first.focus();}
+function submitSetPassword(fd,st){
+ var pw=fd.get("new_password")||"",cf=fd.get("confirm_password")||"";
+ if(pw.length<6){
+  setStatus(st,"Password must be at least 6 characters (10+ recommended).",false);
+  return;}
+ if(pw!==cf){setStatus(st,"Passwords do not match. Please re-enter them.",false);return;}
+ if(!token()){
+  setStatus(st,"Your sign-in link session has expired. Request a new link "+
+   "with 'Forgot password?' after signing in page reload.",false);return;}
+ setStatus(st,"Setting your password...",true);
+ fetch(T.supabaseUrl+"/auth/v1/user",{method:"PUT",
+  headers:{"apikey":T.supabaseKey,"Authorization":"Bearer "+token(),
+   "Content-Type":"application/json"},
+  body:JSON.stringify({password:pw})})
+ .then(function(r){return r.json().catch(function(){return {};})
+  .then(function(j){
+   if(!r.ok)throw new Error(j.msg||j.message||j.error_description||
+    ("HTTP "+r.status));
+   return j;});})
+ .then(function(j){
+  var sess=A.session()||{};
+  if(j&&j.id)sess.user=j;
+  A.setSession(sess);
+  setStatus(st,"Password set. Opening your portal...",true);
+  redirectByRole();})
+ .catch(function(e){
+  setStatus(st,"Could not set password: "+e.message+
+   " If the link has expired, request a new one via 'Forgot password?'.",false);});}
+function handleAuthLink(){
+ var hash=location.hash?location.hash.slice(1):"";
+ var params=new URLSearchParams(location.search);
+ if(hash){
+  var hp=new URLSearchParams(hash);
+  var err=hp.get("error"),errDesc=hp.get("error_description");
+  var accessToken=hp.get("access_token"),refreshToken=hp.get("refresh_token");
+  var type=hp.get("type")||"";
+  if(err||errDesc){
+   stripHash();
+   var msg="That sign-in link has expired or is invalid. Enter your email "+
+    "below and use 'Forgot password?' to request a new link."+
+    (errDesc?" ("+errDesc.replace(/\+/g," ")+")":"");
+   if(loginForm)loginStatus(msg,false);
+   else location.replace("/owner-login/?auth_error=1");
+   return;}
+  if(accessToken){
+   // Remove tokens from the URL immediately, before any network call.
+   stripHash();
+   if(loginForm)loginStatus("Verifying your link...",true);
+   fetch(T.supabaseUrl+"/auth/v1/user",{method:"GET",
+    headers:{"apikey":T.supabaseKey,
+     "Authorization":"Bearer "+accessToken}})
+   .then(function(r){return r.json().catch(function(){return {};})
+    .then(function(j){
+     if(!r.ok||!j||!j.id)throw new Error(
+      (j&&(j.msg||j.message||j.error_description))||("HTTP "+r.status));
+     return j;});})
+   .then(function(u){
+    A.setSession({access_token:accessToken,refresh_token:refreshToken,
+     token_type:hp.get("token_type")||"bearer",
+     expires_in:hp.get("expires_in")?Number(hp.get("expires_in")):null,
+     user:u});
+    if(loginForm)showSetPassword();
+    else location.replace("/owner-login/?setpw=1");})
+   .catch(function(){
+    if(loginForm)loginStatus("That sign-in link has expired or is invalid. "+
+     "Enter your email below and use 'Forgot password?' to request a new link.",
+     false);
+    else location.replace("/owner-login/?auth_error=1");});
+   return;}
+ }
+ if(loginForm&&params.get("setpw")==="1"&&user()){
+  try{history.replaceState(null,"",location.pathname);}catch(e){}
+  showSetPassword();return;}
+ if(loginForm&&params.get("auth_error")){
+  try{history.replaceState(null,"",location.pathname);}catch(e){}
+  loginStatus("That sign-in link has expired or is invalid. Enter your email "+
+   "below and use 'Forgot password?' to request a new link.",false);}
+}
+handleAuthLink();
+
+// ---- forgot password (on the login form)
+if(loginForm&&!setPasswordMode&&!$("[data-forgot-password]",loginForm)){
+ var fp=document.createElement("p");
+ fp.className="fine";
+ fp.innerHTML='<a href="#" data-forgot-password>Forgot password?</a>';
+ var statusEl=$("[data-form-status]",loginForm);
+ if(statusEl)loginForm.insertBefore(fp,statusEl);else loginForm.appendChild(fp);
+ $("[data-forgot-password]",loginForm).addEventListener("click",function(ev){
+  ev.preventDefault();
+  var emailInput=$('[name="email"]',loginForm);
+  var email=emailInput?emailInput.value.trim():"";
+  var st=$("[data-form-status]",loginForm);
+  if(!email){
+   setStatus(st,"Enter your email above first, then tap 'Forgot password?'.",false);
+   if(emailInput)emailInput.focus();
+   return;}
+  setStatus(st,"Sending password reset email...",true);
+  authPost("recover?redirect_to="+
+   encodeURIComponent("https://thefitbuddies.com/owner-login/"),
+   {email:email})
+  .then(function(){})
+  .catch(function(){})
+  .then(function(){
+   setStatus(st,"Check your email - if an account exists for "+email+
+    ", we have sent a link to set a new password. The link expires in 1 hour.",
+    true);});});
 }
 
 // ---- claim form -> claims table
@@ -2050,6 +2208,10 @@ if(rep){
   }).catch(function(){});
  }
 }
+}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",initPortal);
+else initPortal();
 })();
 """
 
