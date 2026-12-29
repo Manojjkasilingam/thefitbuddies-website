@@ -80,7 +80,7 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
   if(c&&shown===0){var n=0;cards.forEach(function(card){
    var ok=n<12;if(ok)n++;card.classList.toggle("hidden",!ok);});}
   var h=document.querySelector("[data-featured-heading]");
-  if(h)h.textContent=c?("Featured gyms in "+c.name):"Highlights across Bahrain, India & the GCC";
+  if(h)h.textContent=c?("Featured gyms in "+c.name):"Highlights across the GCC & India";
   var sub=document.querySelector("[data-featured-sub]");
   if(sub)sub.textContent=c?("Top listings near you in "+c.name+" - prices, timings and contact details up front. No invented ratings, ever.")
    :"Our most complete listings across countries - prices, timings and contact details up front. No invented ratings, ever.";

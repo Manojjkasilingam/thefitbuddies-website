@@ -25,9 +25,9 @@ TODAY = date.today().isoformat()
 COUNTRIES = [
     # name, slug, currency, blurb
     ("Bahrain", "bahrain", "BHD", "Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom."),
-    ("India", "india", "INR", "Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi."),
     ("UAE", "uae", "AED", "Dubai first, Abu Dhabi and Sharjah next."),
     ("Saudi Arabia", "saudi-arabia", "SAR", "Riyadh first, Jeddah, Dammam and Khobar next."),
+    ("India", "india", "INR", "Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi."),
     ("Kuwait", "kuwait", "KWD", "Kuwait City listings are being verified now."),
     ("Qatar", "qatar", "QAR", "Doha listings are being verified now."),
     ("Oman", "oman", "OMR", "Muscat listings are being verified now."),
@@ -116,10 +116,10 @@ def write_file(rel, content):
 
 # ---------------------------------------------------------------- layout
 NAV = [
-    ("Gyms in Bahrain", "/gyms-in-bahrain/"),
-    ("India", "/gyms-in-india/"),
+    ("Bahrain", "/gyms-in-bahrain/"),
     ("UAE", "/gyms-in-uae/"),
     ("Saudi", "/gyms-in-saudi-arabia/"),
+    ("India", "/gyms-in-india/"),
     ("Supplement Stores", "/supplements-in-bahrain/"),
     ("Smart Tools", "/smart-fitness-tools/"),
     ("Blog", "/bahrain-fitness-trends/"),
@@ -215,7 +215,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
 <footer class="site-footer">
   <div class="footer-grid">
     <div>{logo_html()}
-    <p>Gym discovery and free smart fitness tools for Bahrain, the GCC and India. An Ashvions initiative.</p>
+    <p>Gym discovery and free smart fitness tools for the GCC and India. An Ashvions initiative.</p>
     <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p></div>
     <div><h4>Find a gym</h4>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
@@ -1320,7 +1320,7 @@ if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("
   if(c&&shown===0){var n=0;cards.forEach(function(card){
    var ok=n<12;if(ok)n++;card.classList.toggle("hidden",!ok);});}
   var h=document.querySelector("[data-featured-heading]");
-  if(h)h.textContent=c?("Featured gyms in "+c.name):"Highlights across Bahrain, India & the GCC";
+  if(h)h.textContent=c?("Featured gyms in "+c.name):"Highlights across the GCC & India";
   var sub=document.querySelector("[data-featured-sub]");
   if(sub)sub.textContent=c?("Top listings near you in "+c.name+" - prices, timings and contact details up front. No invented ratings, ever.")
    :"Our most complete listings across countries - prices, timings and contact details up front. No invented ratings, ever.";
@@ -2974,7 +2974,7 @@ TOOLS = [
   fld("Daily calories", "calories", val="2000", attrs="required") +
   fld("Daily protein (g)", "protein", val="150", attrs="required") +
   sel("Diet", "diet", [("nonveg", "Non-vegetarian"), ("veg", "Vegetarian")]),
-  "A practical meal split with swap-friendly ideas for Bahrain, GCC and Indian kitchens."),
+  "A practical meal split with swap-friendly ideas for GCC and Indian kitchens."),
  ("food-explorer", "Food Explorer", "🔍", "Calories and protein for 40 everyday foods.", "nutrition",
   fld("Search food", "query", typ="search") +
   sel("Type", "type", [("", "All"), ("veg", "Vegetarian"), ("nonveg", "Non-veg")]) +
@@ -3137,7 +3137,7 @@ def build_tools():
              "acceptedAnswer": {"@type": "Answer",
                  "text": "Yes, all TheFitBuddies smart fitness tools are free to use."}}]}
         write_page(f"/{slug}/", layout(f"{name} - Free Online Tool | {BRAND}",
-            f"{blurb} Free {name.lower()} from TheFitBuddies for Bahrain, GCC and India.",
+            f"{blurb} Free {name.lower()} from TheFitBuddies for the GCC and India.",
             f"/{slug}/", body, jsonld=[faq_ld,
             breadcrumb_ld([("Home", "/"), ("Smart Fitness Tools", "/smart-fitness-tools/"),
                            (name, f"/{slug}/")])]))
@@ -3151,7 +3151,7 @@ def build_tools():
 </div></section>
 <div class="wrap"><div class="grid">{''.join(tool_card(t) for t in tools)}</div>
 <div class="cta-band"><h2>Tools tell you the numbers. A gym gets you the results.</h2>
-<p>Browse verified listings across Bahrain, India, UAE and Saudi Arabia.</p>
+<p>Browse verified listings across the GCC and India.</p>
 <a class="btn" href="/gyms-in-bahrain/">Find a gym</a></div></div>"""
         write_page(f"/{slug}/", layout(f"{name} | {BRAND}", blurb, f"/{slug}/", body))
     # smart hub
@@ -3663,10 +3663,10 @@ def build_home(data, by_country, areas):
 <section class="hero"><div class="hero-inner">
 <div class="hero-grid">
 <div class="hero-copy">
-<p class="eyebrow">Bahrain &middot; GCC &middot; India</p>
+<p class="eyebrow">GCC &middot; India</p>
 <h1>Find your gym.<br>Find your <span class="lime">buddies.</span></h1>
 <p>Fitness is a habit woven into your DNA - the right company protects it.
-{len(gyms)} gyms across Bahrain, India, UAE and Saudi Arabia, with published prices,
+{len(gyms)} gyms across the GCC and India, with published prices,
 direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 </div>
 <aside class="hero-visual" aria-label="Featured gyms">
@@ -3761,7 +3761,7 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 </div></div></section>
 <div class="wrap">
 {category_row(link_mode=True)}
-<h2 class="section" data-featured-heading>Highlights across Bahrain, India &amp; the GCC</h2>
+<h2 class="section" data-featured-heading>Highlights across the GCC &amp; India</h2>
 <p class="sub" data-featured-sub>Our most complete listings across countries - prices, timings and contact details up front. No invented ratings, ever.</p>
 <p class="geo-empty hidden" data-geo-empty>Listings here are being verified now - showing global highlights meanwhile. <a href="/list-your-gym/">List your gym free</a></p>
 <div class="grid" data-featured-grid>{''.join(gym_card(g) for g in featured)}</div>
@@ -3801,8 +3801,8 @@ offers - verified by admin, password set by you. New gym? List free.</p>
           "url": SITE + "/", "potentialAction": {"@type": "SearchAction",
           "target": SITE + "/gyms-in-bahrain/", "query-input": "required name=query"}}
     write_page("/", layout(
-        f"{BRAND} - Gyms in Bahrain, GCC & India + Free Fitness Tools",
-        f"Find {len(gyms)} gyms in Bahrain, India, UAE and Saudi Arabia with prices and WhatsApp contact, "
+        f"{BRAND} - Gyms in GCC & India + Free Fitness Tools",
+        f"Find {len(gyms)} gyms across the GCC and India with prices and direct gym contact, "
         f"plus {len(TOOLS)} free fitness calculators and planners.",
         "/", body, jsonld=ld))
 
@@ -3818,8 +3818,8 @@ FAQ_ITEMS = [
   "Use the List Your Gym page. We verify the details and publish your listing, usually within "
   "a couple of days. If your gym is already listed, claim it to update prices and timings yourself."),
  ("Which countries does TheFitBuddies cover?",
-  "Bahrain is our home market, with live listings in India (Chennai, Coimbatore), UAE (Dubai) and "
-  "Saudi Arabia (Riyadh). Kuwait, Qatar and Oman are being verified now."),
+  "Live listings across the GCC (Bahrain, UAE and Saudi Arabia) and India (Bangalore, Mumbai, "
+  "Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi). Kuwait, Qatar and Oman are being verified now."),
  ("Do you take membership payments?",
   "Not yet. Today we connect you directly with the gym on WhatsApp. Assisted membership sales "
   "are on our roadmap."),
@@ -3836,16 +3836,16 @@ def build_static(data):
          "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ_ITEMS]}
     pages = [
      ("/about-us/", "About Us",
-      "TheFitBuddies helps people in Bahrain, the GCC and India find the right gym and train smarter.",
+      "TheFitBuddies helps people across the GCC and India find the right gym and train smarter.",
       f"""<div class="prose"><h2>Why FitBuddies?</h2>
       <p><b>Fitness is in your DNA. Keep the right company.</b></p>
       <p>Fitness is a habit, woven into us - but bad company can destroy a habit.
       The people around us decide whether we show up or slowly drift away. That is why
       our logo is a constellation: buddies, connected. TheFitBuddies connects you with
       the right gym, the right tools and the right people, so staying fit becomes the
-      natural thing to do - in Bahrain, across the GCC, in India, wherever life moves you.</p>
+      natural thing to do - across the GCC and India, wherever life moves you.</p>
       <p>TheFitBuddies is a gym-discovery and fitness-tools platform
-      built in Bahrain, covering the GCC and India. We list real gyms with sourced details -
+      built for the GCC and India. We list real gyms with sourced details -
       areas, timings, published prices and direct WhatsApp contact - and we never invent
       prices or ratings.</p>
       <p>Alongside the directory, our {len(TOOLS)} free smart fitness tools (BMI, TDEE, protein,
@@ -3997,7 +3997,7 @@ def build_portals(data):
         for s_ in sorted(data["shops"], key=lambda x: x["name"]))
     # list your gym
     portal_page("/list-your-gym/", "List Your Gym - Free",
-        "Get your gym in front of people searching in Bahrain, the GCC and India. Free listing, verified by our team.",
+        "Get your gym in front of people searching across the GCC and India. Free listing, verified by our team.",
         f"""<div class="detail-grid"><div class="prose">
         <h2>Why list on TheFitBuddies?</h2>
         <ul><li><b>Search-ready page</b> for your gym with area, timings and prices.</li>
