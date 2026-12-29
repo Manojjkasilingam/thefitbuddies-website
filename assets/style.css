@@ -655,3 +655,38 @@ img{height:auto}
 [data-featured-grid]{min-height:420px}
 @media(max-width:820px){[data-featured-grid]{min-height:640px}}
 
+/* ===== PageSpeed agentic CLS fix (2026-12-29): mobile CLS 0.164 =====
+   Metric-matched local fallbacks so the Oswald/Quicksand swap does not
+   rewrap headings/hero rows (Oswald is condensed; an unadjusted fallback
+   wraps "Find your buddies." to a 3rd line on mobile, shifting the page). */
+@font-face{font-family:"Oswald Fallback";src:local("Arial Narrow"),
+ local("Roboto Condensed"),local("Liberation Sans Narrow"),local("sans-serif");
+ size-adjust:82%;ascent-override:95%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:"Quicksand Fallback";src:local("Verdana"),
+ local("Roboto"),local("sans-serif");
+ size-adjust:103%;ascent-override:92%;descent-override:28%;line-gap-override:0%}
+body,input,select,textarea,button{font-family:"Quicksand","Quicksand Fallback",sans-serif}
+h1,h2,h3,h4,.eyebrow,.logo-word,.stat b,.card-price b,.btn,.sp-btn,.badge,
+.card-art span,.gallery-art span,.host-avatar,.result .big,.timer-display,
+.price-card .pc-price,.steps .step-n,.philosophy .point b,.geo-bar [data-geo-label],
+.hv-head b,.hv-badge,.hv-initial,.hv-gym b,.hv-gym em,
+.geo-mini-text [data-geo-label],.stats-anim figcaption{
+font-family:"Oswald","Oswald Fallback",sans-serif}
+/* reserve exact space for font-swap / geo-swap prone blocks */
+.hero h1{min-height:2.08em}
+.hv-gym{min-height:86px}
+.hv-panel{min-height:318px}
+.stats-anim svg{aspect-ratio:120/92}
+.search-pill{min-height:54px}
+@media(max-width:820px){
+ .hv-gym{min-height:88px}
+ .hv-panel{min-height:306px}
+ .country-pills{min-height:8.6rem;align-content:flex-start}
+ .stats-strip{min-height:11rem}
+ .search-row .search-pill{min-height:58px}
+}
+@media(max-width:460px){
+ .hero-copy p{min-height:8.4rem}
+ .hv-foot{min-height:4.45rem}
+}
+

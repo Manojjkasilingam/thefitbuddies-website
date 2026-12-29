@@ -198,6 +198,8 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/oswald/v57/TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlWHYjMdZwl.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QNYuDyPw.woff2">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 {ld}{extra_head}</head>
@@ -334,7 +336,7 @@ PLACEHOLDER_PHOTOS = {
 def real_photos(g):
     return [u for u in (g.get("photos") or []) if u and u not in PLACEHOLDER_PHOTOS]
 
-def gym_card(g):
+def gym_card(g, hidden=False):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
     photo = (real_photos(g) or [None])[0]
@@ -356,9 +358,9 @@ def gym_card(g):
     tags = gym_tags(g)
     search_blob = (g['name'] + ' ' + place + ' ' + g['country'] + ' ' + (g.get('type') or '')
                    + ' ' + ' '.join(g.get('amenities') or []) + ' ' + ' '.join(tags)).lower()
-    return f"""<article class="card gym-card" data-search="{esc(search_blob)}" data-type="{esc((g.get('type') or '').lower())}" data-tags="{esc(','.join(tags))}" data-area="{esc(area)}" data-country="{esc(COUNTRY_SLUG.get(g['country'], slugify(g['country'])))}" data-gym-card="{esc(g['slug'])}">
+    return f"""<article class="card gym-card{' hidden' if hidden else ''}" data-search="{esc(search_blob)}" data-type="{esc((g.get('type') or '').lower())}" data-tags="{esc(','.join(tags))}" data-area="{esc(area)}" data-country="{esc(COUNTRY_SLUG.get(g['country'], slugify(g['country'])))}" data-gym-card="{esc(g['slug'])}">
   <div class="card-media-wrap">
-    <a class="card-media" href="{gym_url(g)}">{media}</a>
+    <a class="card-media" href="{gym_url(g)}" aria-label="{esc(g['name'])}, {esc(place)}">{media}</a>
     <span class="badge">{esc(g.get('type') or 'Gym')}</span>
     <button type="button" class="heart" data-save="{esc(g['slug'])}" aria-label="Save {esc(g['name'])}" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
@@ -1269,6 +1271,41 @@ img{height:auto}
 .geo-mini{min-height:58px}
 [data-featured-grid]{min-height:420px}
 @media(max-width:820px){[data-featured-grid]{min-height:640px}}
+
+/* ===== PageSpeed agentic CLS fix (2026-12-29): mobile CLS 0.164 =====
+   Metric-matched local fallbacks so the Oswald/Quicksand swap does not
+   rewrap headings/hero rows (Oswald is condensed; an unadjusted fallback
+   wraps "Find your buddies." to a 3rd line on mobile, shifting the page). */
+@font-face{font-family:"Oswald Fallback";src:local("Arial Narrow"),
+ local("Roboto Condensed"),local("Liberation Sans Narrow"),local("sans-serif");
+ size-adjust:82%;ascent-override:95%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:"Quicksand Fallback";src:local("Verdana"),
+ local("Roboto"),local("sans-serif");
+ size-adjust:103%;ascent-override:92%;descent-override:28%;line-gap-override:0%}
+body,input,select,textarea,button{font-family:"Quicksand","Quicksand Fallback",sans-serif}
+h1,h2,h3,h4,.eyebrow,.logo-word,.stat b,.card-price b,.btn,.sp-btn,.badge,
+.card-art span,.gallery-art span,.host-avatar,.result .big,.timer-display,
+.price-card .pc-price,.steps .step-n,.philosophy .point b,.geo-bar [data-geo-label],
+.hv-head b,.hv-badge,.hv-initial,.hv-gym b,.hv-gym em,
+.geo-mini-text [data-geo-label],.stats-anim figcaption{
+font-family:"Oswald","Oswald Fallback",sans-serif}
+/* reserve exact space for font-swap / geo-swap prone blocks */
+.hero h1{min-height:2.08em}
+.hv-gym{min-height:86px}
+.hv-panel{min-height:318px}
+.stats-anim svg{aspect-ratio:120/92}
+.search-pill{min-height:54px}
+@media(max-width:820px){
+ .hv-gym{min-height:88px}
+ .hv-panel{min-height:306px}
+ .country-pills{min-height:8.6rem;align-content:flex-start}
+ .stats-strip{min-height:11rem}
+ .search-row .search-pill{min-height:58px}
+}
+@media(max-width:460px){
+ .hero-copy p{min-height:8.4rem}
+ .hv-foot{min-height:4.45rem}
+}
 
 """
 
@@ -3891,7 +3928,7 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <h2 class="section" data-featured-heading>Highlights across the GCC &amp; India</h2>
 <p class="sub" data-featured-sub>Our most complete listings across countries - prices, timings and contact details up front. No invented ratings, ever.</p>
 <p class="geo-empty hidden" data-geo-empty>Listings here are being verified now - showing global highlights meanwhile. <a href="/list-your-gym/">List your gym free</a></p>
-<div class="grid" data-featured-grid>{''.join(gym_card(g) for g in featured)}</div>
+<div class="grid" data-featured-grid>{''.join(gym_card(g, hidden=i >= 12) for i, g in enumerate(featured))}</div>
 <p style="margin-top:1.6rem"><a class="btn btn-ghost" data-geo-best href="/best-gyms-in-bahrain/">See best gyms in Bahrain</a>
 <a class="btn" data-geo-all href="/gyms-in-bahrain/">Browse gyms by country</a></p>
 <h2 class="section">Explore by country</h2>
