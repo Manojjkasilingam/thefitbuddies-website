@@ -17,6 +17,7 @@
 <meta name="twitter:image" content="https://thefitbuddies.com/assets/app-logo.svg">
 <meta name="theme-color" content="#07101f">
 <link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="TheFitBuddies llms.txt">
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,33 +28,34 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many gyms are listed in Bahrain?", "acceptedAnswer": {"@type": "Answer", "text": "TheFitBuddies lists 120 gyms in Bahrain, across areas including A' Ali, Adliya, Amwaj, Arad, Askar, Bahrain Bay."}}, {"@type": "Question", "name": "How much does a gym membership cost in Bahrain?", "acceptedAnswer": {"@type": "Answer", "text": "17 of the 120 gyms in Bahrain publish prices on their listing page. Prices change and offers vary, so confirm the current membership fee, joining fee and taxes directly with the gym on WhatsApp before you visit."}}, {"@type": "Question", "name": "Are there ladies-only gyms in Bahrain?", "acceptedAnswer": {"@type": "Answer", "text": "Yes - 17 of the gyms listed in Bahrain are ladies-only or have ladies sections/hours. Use the Ladies Only category filter on this page to see them."}}, {"@type": "Question", "name": "How do I choose the best gym in Bahrain?", "acceptedAnswer": {"@type": "Answer", "text": "Start with location and travel time - the best gym is the one you will reach four times a week. Then compare timings against your routine, published prices, equipment and classes, and message the gym on WhatsApp to confirm details and book a trial before joining."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><canvas id="constellation" aria-hidden="true"></canvas>
   <div class="header-inner">
   <a class="logo" href="/" aria-label="TheFitBuddies home"><img class="logo-img" src="/assets/logo.svg" alt="The Fit Buddies" width="320" height="145"></a>
-  <form class="search-pill" action="/gyms-in-bahrain/" method="get" role="search">
-  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where"></label>
-  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
-  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
-  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
+  <form class="search-pill" action="/gyms-in-bahrain/" method="get" role="search" toolname="search_gyms" tooldescription="Search TheFitBuddies gym directory by city, area or gym name, optionally filtered by gym type and category. Use to find gyms in the GCC and India." toolautosubmit>
+  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where" toolparamdescription="City, area or gym name to search for, for example Saar, Manama, Bangalore or Fitness First"></label>
+  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type" toolparamdescription="Gym audience type filter"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
+  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category" toolparamdescription="Gym category filter such as ladies only, 24/7, pool, classes, personal training, budget or premium"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
+  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
 </form>
   <div class="header-actions">
     <a class="header-link" href="/list-your-gym/">List your gym</a>
     <a class="header-link hide-sm" href="/owner-login/">Owner login</a>
-    <button class="nav-toggle" aria-label="Menu" data-nav-toggle>&#9776;</button>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>&#9776;</button>
   </div>
   </div>
-  <nav class="site-nav" data-nav><a href="/gyms-in-bahrain/">Bahrain</a><a href="/gyms-in-uae/">UAE</a><a href="/gyms-in-saudi-arabia/">Saudi</a><a href="/gyms-in-india/">India</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/smart-fitness-tools/">Smart Tools</a><a href="/bahrain-fitness-trends/">Blog</a><a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
+  <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav><a href="/gyms-in-bahrain/">Bahrain</a><a href="/gyms-in-uae/">UAE</a><a href="/gyms-in-saudi-arabia/">Saudi</a><a href="/gyms-in-india/">India</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/smart-fitness-tools/">Smart Tools</a><a href="/bahrain-fitness-trends/">Blog</a><a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
 </header>
-<main>
+<main id="main">
 
 <section class="page-hero"><div class="inner"><nav class="crumbs"><a href="/">Home</a> &rsaquo; <span>Gyms in Bahrain</span></nav>
 <p class="eyebrow">Gym directory</p><h1>Gyms in Bahrain</h1><p>120 gyms listed across Bahrain (BHD). Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom. Compare areas, check prices where listed, and message gyms directly on WhatsApp.</p></div></section>
 <div class="wrap" data-gym-listing="Bahrain">
 <div class="listing-tools">
   <div class="filter-bar">
-  <select class="country-select" aria-label="Country" onchange="if(this.value)location.href=this.value"><option value="/gyms-in-bahrain/" selected>Bahrain</option><option value="/gyms-in-uae/">UAE</option><option value="/gyms-in-saudi-arabia/">Saudi Arabia</option><option value="/gyms-in-india/">India</option><option value="/gyms-in-kuwait/">Kuwait</option><option value="/gyms-in-qatar/">Qatar</option><option value="/gyms-in-oman/">Oman</option></select>
-  <input type="search" data-filter-search placeholder="Search gyms, areas..." aria-label="Search listings">
-  <select data-filter-type aria-label="Filter by type">
+  <select class="country-select" name="country" aria-label="Country" onchange="if(this.value)location.href=this.value"><option value="/gyms-in-bahrain/" selected>Bahrain</option><option value="/gyms-in-uae/">UAE</option><option value="/gyms-in-saudi-arabia/">Saudi Arabia</option><option value="/gyms-in-india/">India</option><option value="/gyms-in-kuwait/">Kuwait</option><option value="/gyms-in-qatar/">Qatar</option><option value="/gyms-in-oman/">Oman</option></select>
+  <input type="search" name="filter_q" data-filter-search placeholder="Search gyms, areas..." aria-label="Search listings">
+  <select name="filter_type" data-filter-type aria-label="Filter by type">
     <option value="">All types</option><option value="mixed">Mixed</option>
     <option value="ladies">Ladies</option><option value="men">Men only</option>
   </select>
@@ -63,14 +65,15 @@
   </div>
   </div>
   <nav class="cat-row" aria-label="Gym categories"><button type="button" class="cat-item active" data-cat="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>All gyms</span></button><button type="button" class="cat-item" data-cat="ladies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM12 13v8M8.5 17.5h7"/></svg><span>Ladies Only</span></button><button type="button" class="cat-item" data-cat="24/7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3.5 2"/></svg><span>24/7</span></button><button type="button" class="cat-item" data-cat="pool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 20c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M7 15V6a2.5 2.5 0 0 1 5 0M14 15V6a2.5 2.5 0 0 1 5 0"/></svg><span>Pool</span></button><button type="button" class="cat-item" data-cat="classes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Classes</span></button><button type="button" class="cat-item" data-cat="personal training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Personal Training</span></button><button type="button" class="cat-item" data-cat="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 3.2 10 8 0 2.3-2.2 3.9-5 3.9-2.5 0-4.4-.9-5.2-2.4"/></svg><span>Budget</span></button><button type="button" class="cat-item" data-cat="premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M4 18L2.5 8l5.5 4L12 5l4 7 5.5-4L20 18z"/></svg><span>Premium</span></button></nav>
-  <p class="result-count" data-result-count></p>
+  <p class="result-count" data-result-count role="status" aria-live="polite"></p>
 </div>
 <p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
+<h2 class="visually-hidden">Gyms in Bahrain listings</h2>
 <div class="grid" data-gym-grid><article class="card gym-card" data-search="f45 training saar saar bahrain mixed 45-min functional hiit classes hyrox classes team training ladies hours (aggregator listing) ladies classes budget premium" data-type="mixed" data-tags="ladies,classes,budget,premium" data-area="Saar" data-country="bahrain" data-gym-card="f45-training-saar-saar">
   <div class="card-media-wrap">
-    <a class="card-media" href="/gyms-in-bahrain/f45-training-saar-saar/"><img loading="lazy" src="https://cdn.f45training.com/web-v2/uploads/2026/10/15091756/C52A0950-Enhanced-NR-2.jpg" alt="F45 Training Saar gym in Saar"></a>
+    <a class="card-media" href="/gyms-in-bahrain/f45-training-saar-saar/"><img loading="lazy" width="1200" height="1104" src="https://cdn.f45training.com/web-v2/uploads/2026/10/15091756/C52A0950-Enhanced-NR-2.jpg" alt="F45 Training Saar gym in Saar"></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="f45-training-saar-saar" aria-label="Save F45 Training Saar" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="f45-training-saar-saar" aria-label="Save F45 Training Saar" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/f45-training-saar-saar/">F45 Training Saar</a></h3>
@@ -80,9 +83,9 @@
   </div>
 </article><article class="card gym-card" data-search="life line fitness manama bahrain mixed &amp; ladies only  ladies" data-type="mixed &amp; ladies only" data-tags="ladies" data-area="Manama" data-country="bahrain" data-gym-card="life-line-fitness-manama">
   <div class="card-media-wrap">
-    <a class="card-media" href="/gyms-in-bahrain/life-line-fitness-manama/"><img loading="lazy" src="https://res.cloudinary.com/dglyryrjn/image/upload/v1778835996/1_x3cgo1.jpg" alt="Life Line Fitness gym in Manama"></a>
+    <a class="card-media" href="/gyms-in-bahrain/life-line-fitness-manama/"><img loading="lazy" width="1200" height="1104" src="https://res.cloudinary.com/dglyryrjn/image/upload/v1778835996/1_x3cgo1.jpg" alt="Life Line Fitness gym in Manama"></a>
     <span class="badge">Mixed &amp; Ladies Only</span>
-    <button type="button" class="heart" data-save="life-line-fitness-manama" aria-label="Save Life Line Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="life-line-fitness-manama" aria-label="Save Life Line Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/life-line-fitness-manama/">Life Line Fitness</a></h3>
@@ -94,7 +97,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/crunch-fitness-adliya/"><div class="card-art" aria-hidden="true"><span>C</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="crunch-fitness-adliya" aria-label="Save Crunch Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="crunch-fitness-adliya" aria-label="Save Crunch Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/crunch-fitness-adliya/">Crunch Fitness</a></h3>
@@ -106,7 +109,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/nexfit-ems-juffair/"><div class="card-art" aria-hidden="true"><span>N</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="nexfit-ems-juffair" aria-label="Save NEXFIT EMS" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="nexfit-ems-juffair" aria-label="Save NEXFIT EMS" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/nexfit-ems-juffair/">NEXFIT EMS</a></h3>
@@ -118,7 +121,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/orangetheory-fitness-seef/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="orangetheory-fitness-seef" aria-label="Save Orangetheory Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="orangetheory-fitness-seef" aria-label="Save Orangetheory Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/orangetheory-fitness-seef/">Orangetheory Fitness</a></h3>
@@ -130,7 +133,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-nakheel-premium-jannusan/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="al-nakheel-premium-jannusan" aria-label="Save Al Nakheel Premium" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-nakheel-premium-jannusan" aria-label="Save Al Nakheel Premium" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-nakheel-premium-jannusan/">Al Nakheel Premium</a></h3>
@@ -142,7 +145,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/athletica-247-janabiyah/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="athletica-247-janabiyah" aria-label="Save Athletica 247" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="athletica-247-janabiyah" aria-label="Save Athletica 247" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/athletica-247-janabiyah/">Athletica 247</a></h3>
@@ -154,7 +157,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/grip-ladies-riffa/"><div class="card-art" aria-hidden="true"><span>G</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="grip-ladies-riffa" aria-label="Save Grip Ladies" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="grip-ladies-riffa" aria-label="Save Grip Ladies" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/grip-ladies-riffa/">Grip Ladies</a></h3>
@@ -166,7 +169,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-first-manama/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Ladies</span>
-    <button type="button" class="heart" data-save="fitness-first-manama" aria-label="Save Fitness First" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-first-manama" aria-label="Save Fitness First" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-first-manama/">Fitness First</a></h3>
@@ -178,7 +181,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/ufc-gym-financial-harbour/"><div class="card-art" aria-hidden="true"><span>U</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="ufc-gym-financial-harbour" aria-label="Save UFC Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="ufc-gym-financial-harbour" aria-label="Save UFC Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/ufc-gym-financial-harbour/">UFC Gym</a></h3>
@@ -190,7 +193,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-nakheel-premium-fitness-bahrain-bay/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-bahrain-bay" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-bahrain-bay" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-nakheel-premium-fitness-bahrain-bay/">Al Nakheel Premium Fitness</a></h3>
@@ -202,7 +205,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/hard-core-gym-mahooz/"><div class="card-art" aria-hidden="true"><span>H</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="hard-core-gym-mahooz" aria-label="Save Hard Core Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="hard-core-gym-mahooz" aria-label="Save Hard Core Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/hard-core-gym-mahooz/">Hard Core Gym</a></h3>
@@ -214,7 +217,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/the-forge-seef/"><div class="card-art" aria-hidden="true"><span>T</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="the-forge-seef" aria-label="Save The Forge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="the-forge-seef" aria-label="Save The Forge" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/the-forge-seef/">The Forge</a></h3>
@@ -226,7 +229,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/circuit-fitness-973-diraz/"><div class="card-art" aria-hidden="true"><span>C</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="circuit-fitness-973-diraz" aria-label="Save Circuit Fitness 973" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="circuit-fitness-973-diraz" aria-label="Save Circuit Fitness 973" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/circuit-fitness-973-diraz/">Circuit Fitness 973</a></h3>
@@ -238,7 +241,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/bodyline-sports-spa-saar/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="bodyline-sports-spa-saar" aria-label="Save Bodyline Sports &amp; Spa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="bodyline-sports-spa-saar" aria-label="Save Bodyline Sports &amp; Spa" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/bodyline-sports-spa-saar/">Bodyline Sports &amp; Spa</a></h3>
@@ -250,7 +253,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/spartan-fitness-saar/"><div class="card-art" aria-hidden="true"><span>S</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="spartan-fitness-saar" aria-label="Save Spartan Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="spartan-fitness-saar" aria-label="Save Spartan Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/spartan-fitness-saar/">Spartan Fitness</a></h3>
@@ -262,7 +265,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fit-gym-spa-sehla/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fit-gym-spa-sehla" aria-label="Save Fit Gym &amp; Spa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fit-gym-spa-sehla" aria-label="Save Fit Gym &amp; Spa" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fit-gym-spa-sehla/">Fit Gym &amp; Spa</a></h3>
@@ -274,7 +277,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/strong-fitness-pilates-saar/"><div class="card-art" aria-hidden="true"><span>S</span></div></a>
     <span class="badge">Mixed &amp; Ladies Only</span>
-    <button type="button" class="heart" data-save="strong-fitness-pilates-saar" aria-label="Save Strong Fitness - Pilates" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="strong-fitness-pilates-saar" aria-label="Save Strong Fitness - Pilates" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/strong-fitness-pilates-saar/">Strong Fitness - Pilates</a></h3>
@@ -286,7 +289,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/body-zone-fitness-manama/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="body-zone-fitness-manama" aria-label="Save Body Zone Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="body-zone-fitness-manama" aria-label="Save Body Zone Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/body-zone-fitness-manama/">Body Zone Fitness</a></h3>
@@ -298,7 +301,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/golden-gym-manama/"><div class="card-art" aria-hidden="true"><span>G</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="golden-gym-manama" aria-label="Save Golden Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="golden-gym-manama" aria-label="Save Golden Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/golden-gym-manama/">Golden Gym</a></h3>
@@ -310,7 +313,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/olympia-health-fitness-center-manama/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="olympia-health-fitness-center-manama" aria-label="Save Olympia Health &amp; Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="olympia-health-fitness-center-manama" aria-label="Save Olympia Health &amp; Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/olympia-health-fitness-center-manama/">Olympia Health &amp; Fitness Center</a></h3>
@@ -322,7 +325,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/madan-fitness-manama/"><div class="card-art" aria-hidden="true"><span>M</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="madan-fitness-manama" aria-label="Save Madan Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="madan-fitness-manama" aria-label="Save Madan Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/madan-fitness-manama/">Madan Fitness</a></h3>
@@ -334,7 +337,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/b2-fitness-manama/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="b2-fitness-manama" aria-label="Save B2 Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="b2-fitness-manama" aria-label="Save B2 Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/b2-fitness-manama/">B2 Fitness</a></h3>
@@ -346,7 +349,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/wonder-fitness-center-manama/"><div class="card-art" aria-hidden="true"><span>W</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="wonder-fitness-center-manama" aria-label="Save Wonder Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="wonder-fitness-center-manama" aria-label="Save Wonder Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/wonder-fitness-center-manama/">Wonder Fitness Center</a></h3>
@@ -358,7 +361,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/madan-crossfit-gym-manama/"><div class="card-art" aria-hidden="true"><span>M</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="madan-crossfit-gym-manama" aria-label="Save Madan Crossfit Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="madan-crossfit-gym-manama" aria-label="Save Madan Crossfit Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/madan-crossfit-gym-manama/">Madan Crossfit Gym</a></h3>
@@ -370,7 +373,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/six-pax-gym-manama/"><div class="card-art" aria-hidden="true"><span>S</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="six-pax-gym-manama" aria-label="Save Six Pax Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="six-pax-gym-manama" aria-label="Save Six Pax Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/six-pax-gym-manama/">Six Pax Gym</a></h3>
@@ -382,7 +385,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/comin-fitness-centre-manama/"><div class="card-art" aria-hidden="true"><span>C</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="comin-fitness-centre-manama" aria-label="Save Comin Fitness Centre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="comin-fitness-centre-manama" aria-label="Save Comin Fitness Centre" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/comin-fitness-centre-manama/">Comin Fitness Centre</a></h3>
@@ -394,7 +397,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/platinum-fitness-center-manama/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="platinum-fitness-center-manama" aria-label="Save Platinum Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="platinum-fitness-center-manama" aria-label="Save Platinum Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/platinum-fitness-center-manama/">Platinum Fitness Center</a></h3>
@@ -406,7 +409,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/the-fitness-loft-bahrain-manama/"><div class="card-art" aria-hidden="true"><span>T</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="the-fitness-loft-bahrain-manama" aria-label="Save The Fitness Loft Bahrain" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="the-fitness-loft-bahrain-manama" aria-label="Save The Fitness Loft Bahrain" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/the-fitness-loft-bahrain-manama/">The Fitness Loft Bahrain</a></h3>
@@ -418,7 +421,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/assiri-fitness-manama/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="assiri-fitness-manama" aria-label="Save Assiri Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="assiri-fitness-manama" aria-label="Save Assiri Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/assiri-fitness-manama/">Assiri Fitness</a></h3>
@@ -430,7 +433,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/b-fitness-manama/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="b-fitness-manama" aria-label="Save B-Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="b-fitness-manama" aria-label="Save B-Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/b-fitness-manama/">B-Fitness</a></h3>
@@ -442,7 +445,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-first-juffair/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed &amp; Ladies Only</span>
-    <button type="button" class="heart" data-save="fitness-first-juffair" aria-label="Save Fitness First" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-first-juffair" aria-label="Save Fitness First" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-first-juffair/">Fitness First</a></h3>
@@ -454,7 +457,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-extreme-international-segaya/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-extreme-international-segaya" aria-label="Save Fitness Extreme International" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-extreme-international-segaya" aria-label="Save Fitness Extreme International" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-extreme-international-segaya/">Fitness Extreme International</a></h3>
@@ -466,7 +469,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fiton-fitness-zinj/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fiton-fitness-zinj" aria-label="Save Fiton Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fiton-fitness-zinj" aria-label="Save Fiton Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fiton-fitness-zinj/">Fiton Fitness</a></h3>
@@ -478,7 +481,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/pure-fit-seef/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="pure-fit-seef" aria-label="Save Pure Fit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="pure-fit-seef" aria-label="Save Pure Fit" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/pure-fit-seef/">Pure Fit</a></h3>
@@ -490,7 +493,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/life-fitness-seef/"><div class="card-art" aria-hidden="true"><span>L</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="life-fitness-seef" aria-label="Save Life Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="life-fitness-seef" aria-label="Save Life Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/life-fitness-seef/">Life Fitness</a></h3>
@@ -502,7 +505,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/dream-world-gym-qudaibiya/"><div class="card-art" aria-hidden="true"><span>D</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="dream-world-gym-qudaibiya" aria-label="Save Dream world Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="dream-world-gym-qudaibiya" aria-label="Save Dream world Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/dream-world-gym-qudaibiya/">Dream world Gym</a></h3>
@@ -514,7 +517,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-hub-qudaibiya/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-hub-qudaibiya" aria-label="Save Fitness Hub" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-hub-qudaibiya" aria-label="Save Fitness Hub" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-hub-qudaibiya/">Fitness Hub</a></h3>
@@ -526,7 +529,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/leaders-fitness-qudaibiya/"><div class="card-art" aria-hidden="true"><span>L</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="leaders-fitness-qudaibiya" aria-label="Save Leaders Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="leaders-fitness-qudaibiya" aria-label="Save Leaders Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/leaders-fitness-qudaibiya/">Leaders Fitness</a></h3>
@@ -538,7 +541,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/b-health-line-qudaibiya/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="b-health-line-qudaibiya" aria-label="Save B-Health Line" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="b-health-line-qudaibiya" aria-label="Save B-Health Line" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/b-health-line-qudaibiya/">B-Health Line</a></h3>
@@ -550,7 +553,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/smart-body-fitness-centre-tubli/"><div class="card-art" aria-hidden="true"><span>S</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="smart-body-fitness-centre-tubli" aria-label="Save Smart Body Fitness Centre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="smart-body-fitness-centre-tubli" aria-label="Save Smart Body Fitness Centre" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/smart-body-fitness-centre-tubli/">Smart Body Fitness Centre</a></h3>
@@ -562,7 +565,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/paradise-gym-tubli/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="paradise-gym-tubli" aria-label="Save Paradise Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="paradise-gym-tubli" aria-label="Save Paradise Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/paradise-gym-tubli/">Paradise Gym</a></h3>
@@ -574,7 +577,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/dragon-gym-fitness-tubli/"><div class="card-art" aria-hidden="true"><span>D</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="dragon-gym-fitness-tubli" aria-label="Save Dragon Gym &amp; Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="dragon-gym-fitness-tubli" aria-label="Save Dragon Gym &amp; Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/dragon-gym-fitness-tubli/">Dragon Gym &amp; Fitness</a></h3>
@@ -586,7 +589,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/jackal-fitness-tubli/"><div class="card-art" aria-hidden="true"><span>J</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="jackal-fitness-tubli" aria-label="Save Jackal Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="jackal-fitness-tubli" aria-label="Save Jackal Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/jackal-fitness-tubli/">Jackal Fitness</a></h3>
@@ -598,7 +601,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/club-one-fitness-tubli/"><div class="card-art" aria-hidden="true"><span>C</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="club-one-fitness-tubli" aria-label="Save Club One Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="club-one-fitness-tubli" aria-label="Save Club One Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/club-one-fitness-tubli/">Club One Fitness</a></h3>
@@ -610,7 +613,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/b7-fitness-tubli/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="b7-fitness-tubli" aria-label="Save B7 Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="b7-fitness-tubli" aria-label="Save B7 Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/b7-fitness-tubli/">B7 Fitness</a></h3>
@@ -622,7 +625,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/oxygen-gym-budaiya/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="oxygen-gym-budaiya" aria-label="Save Oxygen Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="oxygen-gym-budaiya" aria-label="Save Oxygen Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/oxygen-gym-budaiya/">Oxygen Gym</a></h3>
@@ -634,7 +637,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/dynamic-fitness-center-budaiya/"><div class="card-art" aria-hidden="true"><span>D</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="dynamic-fitness-center-budaiya" aria-label="Save Dynamic Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="dynamic-fitness-center-budaiya" aria-label="Save Dynamic Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/dynamic-fitness-center-budaiya/">Dynamic Fitness Center</a></h3>
@@ -646,7 +649,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-nakheel-premium-fitness-hamala/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-hamala" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-hamala" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-nakheel-premium-fitness-hamala/">Al Nakheel Premium Fitness</a></h3>
@@ -658,7 +661,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/barrys-bahrain-hamala/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="barrys-bahrain-hamala" aria-label="Save Barry’s Bahrain" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="barrys-bahrain-hamala" aria-label="Save Barry’s Bahrain" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/barrys-bahrain-hamala/">Barry’s Bahrain</a></h3>
@@ -670,7 +673,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/reez-fitness-center-diraz/"><div class="card-art" aria-hidden="true"><span>R</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="reez-fitness-center-diraz" aria-label="Save Reez Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="reez-fitness-center-diraz" aria-label="Save Reez Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/reez-fitness-center-diraz/">Reez Fitness Center</a></h3>
@@ -682,7 +685,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/almawali-fitness-jidhafs/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="almawali-fitness-jidhafs" aria-label="Save Almawali Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="almawali-fitness-jidhafs" aria-label="Save Almawali Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/almawali-fitness-jidhafs/">Almawali Fitness</a></h3>
@@ -694,7 +697,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/equilibrium-pilates-fitness-center-saar/"><div class="card-art" aria-hidden="true"><span>E</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="equilibrium-pilates-fitness-center-saar" aria-label="Save Equilibrium Pilates Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="equilibrium-pilates-fitness-center-saar" aria-label="Save Equilibrium Pilates Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/equilibrium-pilates-fitness-center-saar/">Equilibrium Pilates Fitness Center</a></h3>
@@ -706,7 +709,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-nakheel-premium-fitness-muharraq/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-muharraq" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-muharraq" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-nakheel-premium-fitness-muharraq/">Al Nakheel Premium Fitness</a></h3>
@@ -718,7 +721,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/bfit-gym-spa-muharraq/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="bfit-gym-spa-muharraq" aria-label="Save BFit Gym &amp; Spa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="bfit-gym-spa-muharraq" aria-label="Save BFit Gym &amp; Spa" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/bfit-gym-spa-muharraq/">BFit Gym &amp; Spa</a></h3>
@@ -730,7 +733,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/b3-fitness-muharraq/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="b3-fitness-muharraq" aria-label="Save B3 Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="b3-fitness-muharraq" aria-label="Save B3 Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/b3-fitness-muharraq/">B3 Fitness</a></h3>
@@ -742,7 +745,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-track-hidd/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-track-hidd" aria-label="Save Fitness Track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-track-hidd" aria-label="Save Fitness Track" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-track-hidd/">Fitness Track</a></h3>
@@ -754,7 +757,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-track-galali/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-track-galali" aria-label="Save Fitness Track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-track-galali" aria-label="Save Fitness Track" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-track-galali/">Fitness Track</a></h3>
@@ -766,7 +769,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-track-riffa/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-track-riffa" aria-label="Save Fitness Track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-track-riffa" aria-label="Save Fitness Track" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-track-riffa/">Fitness Track</a></h3>
@@ -778,7 +781,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/house-of-athletes-galali/"><div class="card-art" aria-hidden="true"><span>H</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="house-of-athletes-galali" aria-label="Save House of Athletes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="house-of-athletes-galali" aria-label="Save House of Athletes" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/house-of-athletes-galali/">House of Athletes</a></h3>
@@ -790,7 +793,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fine-fit-fitness-arad/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fine-fit-fitness-arad" aria-label="Save Fine Fit Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fine-fit-fitness-arad" aria-label="Save Fine Fit Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fine-fit-fitness-arad/">Fine Fit Fitness</a></h3>
@@ -802,7 +805,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/future-fitness-center-isa-town/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Men Only</span>
-    <button type="button" class="heart" data-save="future-fitness-center-isa-town" aria-label="Save Future Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="future-fitness-center-isa-town" aria-label="Save Future Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/future-fitness-center-isa-town/">Future Fitness Center</a></h3>
@@ -814,7 +817,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/future-fitness-center-isa-town-2/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="future-fitness-center-isa-town-2" aria-label="Save Future Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="future-fitness-center-isa-town-2" aria-label="Save Future Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/future-fitness-center-isa-town-2/">Future Fitness Center</a></h3>
@@ -826,7 +829,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-world-gym-isa-town/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-world-gym-isa-town" aria-label="Save Fitness World Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-world-gym-isa-town" aria-label="Save Fitness World Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-world-gym-isa-town/">Fitness World Gym</a></h3>
@@ -838,7 +841,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/move-fitness-isa-town/"><div class="card-art" aria-hidden="true"><span>M</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="move-fitness-isa-town" aria-label="Save Move Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="move-fitness-isa-town" aria-label="Save Move Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/move-fitness-isa-town/">Move Fitness</a></h3>
@@ -850,7 +853,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/o2-fitness-jid-ali/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="o2-fitness-jid-ali" aria-label="Save O2 Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="o2-fitness-jid-ali" aria-label="Save O2 Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/o2-fitness-jid-ali/">O2 Fitness</a></h3>
@@ -862,7 +865,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/ghassans-gym-a-ali/"><div class="card-art" aria-hidden="true"><span>G</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="ghassans-gym-a-ali" aria-label="Save Ghassan’s Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="ghassans-gym-a-ali" aria-label="Save Ghassan’s Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/ghassans-gym-a-ali/">Ghassan’s Gym</a></h3>
@@ -874,7 +877,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/grip-fitness-center-riffa/"><div class="card-art" aria-hidden="true"><span>G</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="grip-fitness-center-riffa" aria-label="Save Grip Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="grip-fitness-center-riffa" aria-label="Save Grip Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/grip-fitness-center-riffa/">Grip Fitness Center</a></h3>
@@ -886,7 +889,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-mannai-gym-nuwaidrat/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="al-mannai-gym-nuwaidrat" aria-label="Save Al Mannai Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-mannai-gym-nuwaidrat" aria-label="Save Al Mannai Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-mannai-gym-nuwaidrat/">Al Mannai Gym</a></h3>
@@ -898,7 +901,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/v-fitness-askar/"><div class="card-art" aria-hidden="true"><span>V</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="v-fitness-askar" aria-label="Save V Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="v-fitness-askar" aria-label="Save V Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/v-fitness-askar/">V Fitness</a></h3>
@@ -910,7 +913,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/v-fitness-askar-2/"><div class="card-art" aria-hidden="true"><span>V</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="v-fitness-askar-2" aria-label="Save V Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="v-fitness-askar-2" aria-label="Save V Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/v-fitness-askar-2/">V Fitness</a></h3>
@@ -922,7 +925,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/reps-fitness-studio-manama/"><div class="card-art" aria-hidden="true"><span>R</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="reps-fitness-studio-manama" aria-label="Save Reps Fitness Studio" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="reps-fitness-studio-manama" aria-label="Save Reps Fitness Studio" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/reps-fitness-studio-manama/">Reps Fitness Studio</a></h3>
@@ -934,7 +937,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/baloch-club-fitness-manama/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="baloch-club-fitness-manama" aria-label="Save Baloch Club Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="baloch-club-fitness-manama" aria-label="Save Baloch Club Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/baloch-club-fitness-manama/">Baloch Club Fitness</a></h3>
@@ -946,7 +949,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fit20-gym-financial-harbour/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fit20-gym-financial-harbour" aria-label="Save Fit20 Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fit20-gym-financial-harbour" aria-label="Save Fit20 Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fit20-gym-financial-harbour/">Fit20 Gym</a></h3>
@@ -958,7 +961,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/ufc-gym-juffair/"><div class="card-art" aria-hidden="true"><span>U</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="ufc-gym-juffair" aria-label="Save UFC Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="ufc-gym-juffair" aria-label="Save UFC Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/ufc-gym-juffair/">UFC Gym</a></h3>
@@ -970,7 +973,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-extreme-international-qudaibiya/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-extreme-international-qudaibiya" aria-label="Save Fitness Extreme International" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-extreme-international-qudaibiya" aria-label="Save Fitness Extreme International" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-extreme-international-qudaibiya/">Fitness Extreme International</a></h3>
@@ -982,7 +985,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/iron-park-gym-zinj/"><div class="card-art" aria-hidden="true"><span>I</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="iron-park-gym-zinj" aria-label="Save Iron Park Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="iron-park-gym-zinj" aria-label="Save Iron Park Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/iron-park-gym-zinj/">Iron Park Gym</a></h3>
@@ -994,7 +997,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/olympia-health-fitness-center-seef/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="olympia-health-fitness-center-seef" aria-label="Save Olympia Health &amp; Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="olympia-health-fitness-center-seef" aria-label="Save Olympia Health &amp; Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/olympia-health-fitness-center-seef/">Olympia Health &amp; Fitness Center</a></h3>
@@ -1006,7 +1009,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/body-force-seef/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="body-force-seef" aria-label="Save Body Force" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="body-force-seef" aria-label="Save Body Force" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/body-force-seef/">Body Force</a></h3>
@@ -1018,7 +1021,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/the-forge-hamala/"><div class="card-art" aria-hidden="true"><span>T</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="the-forge-hamala" aria-label="Save The Forge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="the-forge-hamala" aria-label="Save The Forge" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/the-forge-hamala/">The Forge</a></h3>
@@ -1030,7 +1033,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/perform-better-fitness-center-qudaibiya/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="perform-better-fitness-center-qudaibiya" aria-label="Save Perform Better Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="perform-better-fitness-center-qudaibiya" aria-label="Save Perform Better Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/perform-better-fitness-center-qudaibiya/">Perform Better Fitness Center</a></h3>
@@ -1042,7 +1045,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/knockout-dynamic-gym-nutrition-qudaibiya/"><div class="card-art" aria-hidden="true"><span>K</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="knockout-dynamic-gym-nutrition-qudaibiya" aria-label="Save Knockout Dynamic Gym &amp; Nutrition" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="knockout-dynamic-gym-nutrition-qudaibiya" aria-label="Save Knockout Dynamic Gym &amp; Nutrition" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/knockout-dynamic-gym-nutrition-qudaibiya/">Knockout Dynamic Gym &amp; Nutrition</a></h3>
@@ -1054,7 +1057,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/premier-fitness-hub-salmaniya/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="premier-fitness-hub-salmaniya" aria-label="Save Premier Fitness Hub" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="premier-fitness-hub-salmaniya" aria-label="Save Premier Fitness Hub" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/premier-fitness-hub-salmaniya/">Premier Fitness Hub</a></h3>
@@ -1066,7 +1069,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/super-fitness-club-salmaniya/"><div class="card-art" aria-hidden="true"><span>S</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="super-fitness-club-salmaniya" aria-label="Save Super Fitness Club" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="super-fitness-club-salmaniya" aria-label="Save Super Fitness Club" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/super-fitness-club-salmaniya/">Super Fitness Club</a></h3>
@@ -1078,7 +1081,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/train-fitness-zinj/"><div class="card-art" aria-hidden="true"><span>T</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="train-fitness-zinj" aria-label="Save Train Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="train-fitness-zinj" aria-label="Save Train Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/train-fitness-zinj/">Train Fitness</a></h3>
@@ -1090,7 +1093,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/paradise-gym-jannusan/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="paradise-gym-jannusan" aria-label="Save Paradise Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="paradise-gym-jannusan" aria-label="Save Paradise Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/paradise-gym-jannusan/">Paradise Gym</a></h3>
@@ -1102,7 +1105,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/paradise-gym-sitra/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Men Only</span>
-    <button type="button" class="heart" data-save="paradise-gym-sitra" aria-label="Save Paradise Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="paradise-gym-sitra" aria-label="Save Paradise Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/paradise-gym-sitra/">Paradise Gym</a></h3>
@@ -1114,7 +1117,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/push-gym-budaiya/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="push-gym-budaiya" aria-label="Save Push Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="push-gym-budaiya" aria-label="Save Push Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/push-gym-budaiya/">Push Gym</a></h3>
@@ -1126,7 +1129,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-nakheel-fitness-centre-budaiya/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="al-nakheel-fitness-centre-budaiya" aria-label="Save Al Nakheel Fitness Centre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-nakheel-fitness-centre-budaiya" aria-label="Save Al Nakheel Fitness Centre" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-nakheel-fitness-centre-budaiya/">Al Nakheel Fitness Centre</a></h3>
@@ -1138,7 +1141,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/oasis-fitness-centre-budaiya/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="oasis-fitness-centre-budaiya" aria-label="Save Oasis Fitness Centre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="oasis-fitness-centre-budaiya" aria-label="Save Oasis Fitness Centre" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/oasis-fitness-centre-budaiya/">Oasis Fitness Centre</a></h3>
@@ -1150,7 +1153,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/athletica-247-amwaj/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="athletica-247-amwaj" aria-label="Save Athletica 247" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="athletica-247-amwaj" aria-label="Save Athletica 247" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/athletica-247-amwaj/">Athletica 247</a></h3>
@@ -1162,7 +1165,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/gym-nation-saar/"><div class="card-art" aria-hidden="true"><span>G</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="gym-nation-saar" aria-label="Save Gym Nation" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="gym-nation-saar" aria-label="Save Gym Nation" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/gym-nation-saar/">Gym Nation</a></h3>
@@ -1174,7 +1177,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/jfc-bahrain-fitness-gym-galali/"><div class="card-art" aria-hidden="true"><span>J</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="jfc-bahrain-fitness-gym-galali" aria-label="Save JFC Bahrain Fitness Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="jfc-bahrain-fitness-gym-galali" aria-label="Save JFC Bahrain Fitness Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/jfc-bahrain-fitness-gym-galali/">JFC Bahrain Fitness Gym</a></h3>
@@ -1186,7 +1189,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/88-fitness-club-busaiteen/"><div class="card-art" aria-hidden="true"><span>8</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="88-fitness-club-busaiteen" aria-label="Save 88 Fitness Club" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="88-fitness-club-busaiteen" aria-label="Save 88 Fitness Club" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/88-fitness-club-busaiteen/">88 Fitness Club</a></h3>
@@ -1198,7 +1201,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/al-nakheel-premium-fitness-galali/"><div class="card-art" aria-hidden="true"><span>A</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-galali" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="al-nakheel-premium-fitness-galali" aria-label="Save Al Nakheel Premium Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/al-nakheel-premium-fitness-galali/">Al Nakheel Premium Fitness</a></h3>
@@ -1210,7 +1213,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/energy-avenue-galali/"><div class="card-art" aria-hidden="true"><span>E</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="energy-avenue-galali" aria-label="Save Energy Avenue" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="energy-avenue-galali" aria-label="Save Energy Avenue" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/energy-avenue-galali/">Energy Avenue</a></h3>
@@ -1222,7 +1225,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/mr7-crossfit-budaiya/"><div class="card-art" aria-hidden="true"><span>M</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="mr7-crossfit-budaiya" aria-label="Save MR7 Crossfit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="mr7-crossfit-budaiya" aria-label="Save MR7 Crossfit" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/mr7-crossfit-budaiya/">MR7 Crossfit</a></h3>
@@ -1234,7 +1237,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-first-riffa/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed &amp; Ladies Only</span>
-    <button type="button" class="heart" data-save="fitness-first-riffa" aria-label="Save Fitness First" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-first-riffa" aria-label="Save Fitness First" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-first-riffa/">Fitness First</a></h3>
@@ -1246,7 +1249,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/crush-fitness-riffa/"><div class="card-art" aria-hidden="true"><span>C</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="crush-fitness-riffa" aria-label="Save Crush Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="crush-fitness-riffa" aria-label="Save Crush Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/crush-fitness-riffa/">Crush Fitness</a></h3>
@@ -1258,7 +1261,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/lightning-fitness-riffa/"><div class="card-art" aria-hidden="true"><span>L</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="lightning-fitness-riffa" aria-label="Save Lightning Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="lightning-fitness-riffa" aria-label="Save Lightning Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/lightning-fitness-riffa/">Lightning Fitness</a></h3>
@@ -1270,7 +1273,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/olympia-health-fitness-center-zayed-town/"><div class="card-art" aria-hidden="true"><span>O</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="olympia-health-fitness-center-zayed-town" aria-label="Save Olympia Health &amp; Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="olympia-health-fitness-center-zayed-town" aria-label="Save Olympia Health &amp; Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/olympia-health-fitness-center-zayed-town/">Olympia Health &amp; Fitness Center</a></h3>
@@ -1282,7 +1285,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fit-gym-spa-sehla-2/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Ladies</span>
-    <button type="button" class="heart" data-save="fit-gym-spa-sehla-2" aria-label="Save Fit Gym &amp; Spa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fit-gym-spa-sehla-2" aria-label="Save Fit Gym &amp; Spa" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fit-gym-spa-sehla-2/">Fit Gym &amp; Spa</a></h3>
@@ -1294,7 +1297,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/flex-gym-centre-hamala/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="flex-gym-centre-hamala" aria-label="Save Flex Gym Centre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="flex-gym-centre-hamala" aria-label="Save Flex Gym Centre" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/flex-gym-centre-hamala/">Flex Gym Centre</a></h3>
@@ -1306,7 +1309,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/ultimate-gym-hamad-town/"><div class="card-art" aria-hidden="true"><span>U</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="ultimate-gym-hamad-town" aria-label="Save Ultimate Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="ultimate-gym-hamad-town" aria-label="Save Ultimate Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/ultimate-gym-hamad-town/">Ultimate Gym</a></h3>
@@ -1318,7 +1321,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/tiger-gym-hamad-town/"><div class="card-art" aria-hidden="true"><span>T</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="tiger-gym-hamad-town" aria-label="Save Tiger Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="tiger-gym-hamad-town" aria-label="Save Tiger Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/tiger-gym-hamad-town/">Tiger Gym</a></h3>
@@ -1330,7 +1333,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/future-muscle-gym-hamad-town/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="future-muscle-gym-hamad-town" aria-label="Save Future Muscle gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="future-muscle-gym-hamad-town" aria-label="Save Future Muscle gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/future-muscle-gym-hamad-town/">Future Muscle gym</a></h3>
@@ -1342,7 +1345,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/prime-house-gym-hamad-town/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="prime-house-gym-hamad-town" aria-label="Save Prime House Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="prime-house-gym-hamad-town" aria-label="Save Prime House Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/prime-house-gym-hamad-town/">Prime House Gym</a></h3>
@@ -1354,7 +1357,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/classic-gym-premium-hamad-town/"><div class="card-art" aria-hidden="true"><span>C</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="classic-gym-premium-hamad-town" aria-label="Save Classic Gym Premium" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="classic-gym-premium-hamad-town" aria-label="Save Classic Gym Premium" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/classic-gym-premium-hamad-town/">Classic Gym Premium</a></h3>
@@ -1366,7 +1369,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitness-hub-gym-karzakkan/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fitness-hub-gym-karzakkan" aria-label="Save Fitness Hub Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitness-hub-gym-karzakkan" aria-label="Save Fitness Hub Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitness-hub-gym-karzakkan/">Fitness Hub Gym</a></h3>
@@ -1378,7 +1381,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fitfat-fitness-hamad-town/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Ladies</span>
-    <button type="button" class="heart" data-save="fitfat-fitness-hamad-town" aria-label="Save FitFat Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fitfat-fitness-hamad-town" aria-label="Save FitFat Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fitfat-fitness-hamad-town/">FitFat Fitness</a></h3>
@@ -1390,7 +1393,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fortis-gym-galali/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fortis-gym-galali" aria-label="Save Fortis Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fortis-gym-galali" aria-label="Save Fortis Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fortis-gym-galali/">Fortis Gym</a></h3>
@@ -1402,7 +1405,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/bahrain-fighters-gym-hamad-town/"><div class="card-art" aria-hidden="true"><span>B</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="bahrain-fighters-gym-hamad-town" aria-label="Save Bahrain Fighters Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="bahrain-fighters-gym-hamad-town" aria-label="Save Bahrain Fighters Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/bahrain-fighters-gym-hamad-town/">Bahrain Fighters Gym</a></h3>
@@ -1414,7 +1417,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/g-gym-fitness-hamad-town/"><div class="card-art" aria-hidden="true"><span>G</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="g-gym-fitness-hamad-town" aria-label="Save G Gym Fitness" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="g-gym-fitness-hamad-town" aria-label="Save G Gym Fitness" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/g-gym-fitness-hamad-town/">G Gym Fitness</a></h3>
@@ -1426,7 +1429,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/fit-90-fitness-center-riffa/"><div class="card-art" aria-hidden="true"><span>F</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="fit-90-fitness-center-riffa" aria-label="Save Fit 90 Fitness Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="fit-90-fitness-center-riffa" aria-label="Save Fit 90 Fitness Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/fit-90-fitness-center-riffa/">Fit 90 Fitness Center</a></h3>
@@ -1438,7 +1441,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/m-gym-hidd/"><div class="card-art" aria-hidden="true"><span>M</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="m-gym-hidd" aria-label="Save M Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="m-gym-hidd" aria-label="Save M Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/m-gym-hidd/">M Gym</a></h3>
@@ -1450,7 +1453,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/m-gym-hidd-2/"><div class="card-art" aria-hidden="true"><span>M</span></div></a>
     <span class="badge">Ladies Only</span>
-    <button type="button" class="heart" data-save="m-gym-hidd-2" aria-label="Save M Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="m-gym-hidd-2" aria-label="Save M Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/m-gym-hidd-2/">M Gym</a></h3>
@@ -1462,7 +1465,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/superstar-gym-hamala/"><div class="card-art" aria-hidden="true"><span>S</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="superstar-gym-hamala" aria-label="Save Superstar Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="superstar-gym-hamala" aria-label="Save Superstar Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/superstar-gym-hamala/">Superstar Gym</a></h3>
@@ -1474,7 +1477,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/profile-fitness-beauty-center-mahooz/"><div class="card-art" aria-hidden="true"><span>P</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="profile-fitness-beauty-center-mahooz" aria-label="Save Profile Fitness &amp; Beauty Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="profile-fitness-beauty-center-mahooz" aria-label="Save Profile Fitness &amp; Beauty Center" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/profile-fitness-beauty-center-mahooz/">Profile Fitness &amp; Beauty Center</a></h3>
@@ -1486,7 +1489,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/technogym-bahrain-hamala/"><div class="card-art" aria-hidden="true"><span>T</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="technogym-bahrain-hamala" aria-label="Save Technogym Bahrain" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="technogym-bahrain-hamala" aria-label="Save Technogym Bahrain" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/technogym-bahrain-hamala/">Technogym Bahrain</a></h3>
@@ -1498,7 +1501,7 @@
   <div class="card-media-wrap">
     <a class="card-media" href="/gyms-in-bahrain/ultimate-gym-hamala/"><div class="card-art" aria-hidden="true"><span>U</span></div></a>
     <span class="badge">Mixed</span>
-    <button type="button" class="heart" data-save="ultimate-gym-hamala" aria-label="Save Ultimate Gym" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="ultimate-gym-hamala" aria-label="Save Ultimate Gym" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="/gyms-in-bahrain/ultimate-gym-hamala/">Ultimate Gym</a></h3>
@@ -1520,21 +1523,21 @@
     <div><a class="logo" href="/" aria-label="TheFitBuddies home"><img class="logo-img" src="/assets/logo.svg" alt="The Fit Buddies" width="320" height="145"></a>
     <p>Gym discovery and free smart fitness tools for the GCC and India. An Ashvions initiative.</p>
     <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p></div>
-    <div><h4>Find a gym</h4>
+    <div><h2 class="footer-heading">Find a gym</h2>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
       <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-dubai/">Gyms in Dubai</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
       <a href="/gyms-in-bahrain/?saved=1">Saved Gyms</a>
       <a href="/supplements-in-bahrain/?saved=1">Saved Stores</a></div>
-    <div><h4>Tools</h4>
+    <div><h2 class="footer-heading">Tools</h2>
       <a href="/smart-fitness-tools/">Smart Fitness Tools</a><a href="/bmi-calculator/">BMI Calculator</a>
       <a href="/protein-intake-calculator/">Protein Calculator</a><a href="/tdee-calculator/">TDEE Calculator</a>
       <a href="/fitpulse-timer/">FitPulse Timer</a><a href="/meal-planner/">Meal Planner</a></div>
-    <div><h4>Gym owners</h4>
+    <div><h2 class="footer-heading">Gym owners</h2>
       <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
       <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
       <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/supplements/">Supplements guide</a></div>
-    <div><h4>Company</h4>
+    <div><h2 class="footer-heading">Company</h2>
       <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
@@ -1542,11 +1545,11 @@
   <p class="footer-note">&copy; 2026 TheFitBuddies by Ashvions. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
 </footer>
 <nav class="bottom-nav" aria-label="Mobile">
-  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
-  <a href="/gyms-in-bahrain/?saved=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
-  <a href="/smart-fitness-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
-  <a href="/contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
-  <a href="/owner-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
+  <a href="/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
+  <a href="/gyms-in-bahrain/?saved=1"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
+  <a href="/smart-fitness-tools/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
+  <a href="/contact/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
+  <a href="/owner-login/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
 </nav>
 <script src="/assets/config.js"></script>
 <script src="/assets/app.js"></script>
