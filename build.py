@@ -398,6 +398,207 @@ def enquiry_form(gym_slug="", heading="Ask about membership"):
   <p class="fine">Or message us directly on <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a>.</p>
 </form>"""
 
+# ------------------------------------------------- search autocomplete index
+# Embedded listings index for Google-style autocomplete (no external API).
+# Aliases cover the spellings/names people actually type; the JS fuzzy
+# matcher additionally tolerates typos (Bangaluru, Manamma, Jufair...).
+SEARCH_ALIASES = {
+    "bangalore": ["Bengaluru", "Bangaluru", "BLR"],
+    "coimbatore": ["Kovai", "Koyamputhur", "CBE"],
+    "chennai": ["Madras", "MAA"],
+    "mumbai": ["Bombay", "BOM"],
+    "delhi": ["New Delhi", "Dilli"],
+    "kochi": ["Cochin", "Ernakulam"],
+    "hyderabad": ["Hyd", "Cyberabad"],
+    "pune": ["Poona"],
+    "kolkata": ["Calcutta"],
+    "ahmedabad": ["Amdavad"],
+    "jaipur": ["Pink City"],
+    "lucknow": ["Nawabi"],
+    "tamil nadu": ["TN"],
+    "karnataka": ["KA"],
+    "maharashtra": ["MH"],
+    "india": ["Bharat"],
+    "uae": ["Emirates", "United Arab Emirates"],
+    "saudi arabia": ["KSA", "Saudi"],
+    "bahrain": ["Kingdom of Bahrain"],
+    "manama": ["Manamma", "Capital"],
+    "juffair": ["Jufair", "Al Juffair"],
+    "seef": ["Al Seef", "Seef District"],
+    "riffa": ["Al Riffa", "East Riffa", "West Riffa"],
+    "saar": ["Sar"],
+    "muharraq": ["Moharraq", "Muharaq"],
+    "isa town": ["Madinat Isa"],
+    "hamad town": ["Madinat Hamad"],
+    "qudaibiya": ["Gudaibiya", "Qudaibiyah"],
+    "budaiya": ["Budaya", "Al Budaiya"],
+    "tubli": ["Tubly"],
+    "sitra": ["Sitra Island"],
+    "hidd": ["Al Hidd"],
+    "dubai": ["DXB"],
+    "abu dhabi": ["AUH"],
+    "sharjah": ["Sharja"],
+    "riyadh": ["Riyad"],
+    "jeddah": ["Jiddah"],
+    "doha": ["Dawha"],
+    "kuwait city": ["Kuwait"],
+    "muscat": ["Maskat"],
+    "adyar": ["Adayar"],
+    "anna nagar": ["Annanagar"],
+    "t nagar": ["Tnagar", "Thyagaraya Nagar"],
+    "hsr layout": ["HSR"],
+    "btm layout": ["BTM"],
+    "jp nagar": ["J P Nagar"],
+    "rs puram": ["R S Puram"],
+    "kk nagar": ["K K Nagar"],
+    "omr": ["Old Mahabalipuram Road"],
+    "ecr": ["East Coast Road"],
+    "bkc": ["Bandra Kurla Complex"],
+    "jlt": ["Jumeirah Lake Towers"],
+    "jbr": ["Jumeirah Beach Residence"],
+    "jvc": ["Jumeirah Village Circle"],
+    "jvt": ["Jumeirah Village Triangle"],
+    "difc": ["Dubai International Financial Centre"],
+    "kphb": ["KPHB Colony"],
+    "fc road": ["Fergusson College Road"],
+    "jm road": ["Jangli Maharaj Road"],
+    "sb road": ["Senapati Bapat Road"],
+    "gurgaon": ["Gurugram"],
+    "gurugram": ["Gurgaon"],
+    "amwaj islands": ["Amwaj"],
+    "a' ali": ["Aali", "A Ali"],
+}
+POPULAR_PLACES = ["Manama", "Juffair", "Seef", "Saar", "Riffa", "Bangalore",
+    "Chennai", "Coimbatore", "Mumbai", "Delhi", "Hyderabad", "Pune", "Kochi",
+    "Dubai", "Riyadh", "Bahrain", "India", "UAE", "Saudi Arabia"]
+
+# Complete area/neighbourhood catalog for covered cities/countries, so
+# typing any area (Adyar, Hoora, JLT, Al Malqa...) narrows live even
+# before we list a gym there. context city -> (country, [areas]).
+# Selecting an area with gyms goes to its area page; without gyms it
+# goes to the context-city page filtered to that area (honest fallback
+# notice + nearby gyms there).
+AREA_CATALOG = {
+ 'Manama': ('Bahrain', ['Juffair', 'Seef', 'Adliya', 'Qudaibiya', 'Hoora', 'Salmaniya', 'Mahooz', 'Zinj', 'Segaya', 'Ras Rumman', 'Diplomatic Area', 'Bahrain Bay', 'Financial Harbour', 'Umm Al Hassam', 'Gufool', 'Tubli', 'Salmabad', 'Jurdab', "Ma'ameer", 'Eker']),
+ 'Isa Town': ('Bahrain', ['Isa Town', 'Sanad', 'Sitra', 'Nuwaidrat', 'Jid Ali']),
+ 'Budaiya': ('Bahrain', ['Budaiya', 'Saar', 'Janabiyah', 'Hamala', 'Diraz', 'Sehla', "A' Ali", 'Karzakkan', 'Jannusan', 'Jidhafs', 'Barbar', 'Karranah', 'Shakhoora', 'Zallaq', 'Dar Kulaib', 'Malkiya', 'Buri']),
+ 'Riffa': ('Bahrain', ['Riffa', 'East Riffa', 'West Riffa', 'Hamad Town', 'Askar', 'Zayed Town']),
+ 'Muharraq': ('Bahrain', ['Muharraq', 'Arad', 'Hidd', 'Busaiteen', 'Galali', 'Amwaj Islands', 'Diyar Al Muharraq', 'Samaheej', 'Dair', 'Halat Bu Maher', 'Qalali']),
+ 'Chennai': ('India', ['Adyar', 'Anna Nagar', 'T Nagar', 'Velachery', 'Porur', 'Tambaram', 'Mylapore', 'Nungambakkam', 'Alwarpet', 'Kotturpuram', 'Guindy', 'Saidapet', 'Kodambakkam', 'Ashok Nagar', 'KK Nagar', 'Vadapalani', 'Mogappair', 'Ambattur', 'Perambur', 'Royapettah', 'Egmore', 'Kilpauk', 'Thiruvanmiyur', 'Besant Nagar', 'Sholinganallur', 'OMR', 'ECR', 'Pallavaram', 'Chromepet', 'Avadi', 'Madipakkam', 'Medavakkam', 'Kelambakkam', 'Thousand Lights', 'Shastri Nagar', 'Boat Club', 'Chetpet', 'Arumbakkam', 'Koyambedu', 'Valasaravakkam', 'Iyyappanthangal', 'Manapakkam', 'Nanganallur', 'Madhavaram', 'Kolathur', 'Villivakkam', 'Purasawalkam', 'Triplicane', 'Mandaiveli', 'RA Puram', 'Santhome', 'Perungudi', 'Thoraipakkam', 'Navalur', 'Siruseri', 'Urapakkam', 'Guduvanchery', 'Pammal', 'Kundrathur', 'Poonamallee', 'Padi', 'Korattur', 'Ayanavaram', 'Washermanpet', 'Royapuram']),
+ 'Coimbatore': ('India', ['RS Puram', 'Peelamedu', 'Saibaba Colony', 'Vadavalli', 'Race Course Road', 'Ramanathapuram', 'Singanallur', 'Saravanampatti', 'Ganapathy', 'Kovaipudur', 'Kuniyamuthur', 'Podanur', 'Kalapatti', 'Vilankurichi', 'Thudiyalur', 'Periyanaickenpalayam', 'Karamadai', 'Mettupalayam', 'Avinashi Road', 'Trichy Road', 'Sathy Road', 'Gandhipuram', 'Town Hall', 'Ukkadam', 'Sundarapuram', 'Kurichi', 'Edayarpalayam', 'Kavundampalayam', 'PN Pudur', 'Veerakeralam', 'Hope College', 'Chinniyampalayam', 'Neelambur', 'Sulur', 'Ondipudur', 'Vellalore', 'Eachanari', 'Madukkarai', 'Perur', 'Thondamuthur', 'Goundampalayam', 'Keeranatham', 'Kovilpalayam', 'Annur', 'Pollachi']),
+ 'Bangalore': ('India', ['Koramangala', 'Indiranagar', 'HSR Layout', 'Whitefield', 'JP Nagar', 'Jayanagar', 'BTM Layout', 'Electronic City', 'Marathahalli', 'Bellandur', 'Hebbal', 'Yelahanka', 'Rajajinagar', 'Malleshwaram', 'Basavanagudi', 'Banashankari', 'Sarjapur Road', 'KR Puram', 'Hoodi', 'Brookefield', 'Kundalahalli', 'CV Raman Nagar', 'Banaswadi', 'Horamavu', 'Thanisandra', 'Jakkur', 'Sahakara Nagar', 'RT Nagar', 'Sadashivanagar', 'Frazer Town', 'Richmond Town', 'MG Road', 'Brigade Road', 'Ulsoor', 'Domlur', 'Ejipura', 'Bommanahalli', 'Begur', 'Hulimavu', 'Kanakapura Road', 'Uttarahalli', 'RR Nagar', 'Vijayanagar', 'Nagarbhavi', 'Peenya', 'Jalahalli', 'Mathikere', 'New BEL Road', 'Sanjay Nagar', 'Kalyan Nagar', 'Kammanahalli', 'Shivajinagar', 'Majestic', 'Kadugodi', 'Varthur', 'Haralur', 'Kasavanahalli', 'Panathur', 'Mahadevapura', 'Ramamurthy Nagar', 'Hennur', 'Kothanur', 'Devanahalli', 'Yeshwanthpur', 'Magadi Road', 'Kengeri', 'Mysore Road', 'Anekal', 'Sarjapur', 'Chandapura']),
+ 'Mumbai': ('India', ['Andheri', 'Bandra', 'Powai', 'Malad', 'Goregaon', 'Borivali', 'Kandivali', 'Dahisar', 'Juhu', 'Versova', 'Lokhandwala', 'Khar', 'Santacruz', 'Vile Parle', 'Dadar', 'Parel', 'Lower Parel', 'Worli', 'Prabhadevi', 'Mahim', 'Matunga', 'Sion', 'Kurla', 'Ghatkopar', 'Mulund', 'Thane', 'Navi Mumbai', 'Vashi', 'Nerul', 'Kharghar', 'Belapur', 'Chembur', 'Colaba', 'Fort', 'Churchgate', 'Marine Drive', 'Malabar Hill', 'Tardeo', 'Byculla', 'Wadala', 'BKC', 'Kalina', 'Marol', 'Sakinaka', 'Chandivali', 'Kanjurmarg', 'Vikhroli', 'Bhandup', 'Airoli', 'Dombivli', 'Kalyan', 'Vasai', 'Virar', 'Mira Road', 'Bhayandar', 'Jogeshwari', 'Oshiwara', 'Carter Road', 'Pali Hill', 'Shivaji Park', 'Nariman Point', 'Cuffe Parade']),
+ 'Delhi': ('India', ['Connaught Place', 'Saket', 'Rohini', 'Dwarka', 'Gurgaon', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad', 'Lajpat Nagar', 'Karol Bagh', 'Rajouri Garden', 'Punjabi Bagh', 'Pitampura', 'Janakpuri', 'Vasant Kunj', 'Hauz Khas', 'Green Park', 'Malviya Nagar', 'Greater Kailash', 'Defence Colony', 'South Extension', 'Khan Market', 'Paharganj', 'Laxmi Nagar', 'Preet Vihar', 'Mayur Vihar', 'Anand Vihar', 'Shahdara', 'Model Town', 'Ashok Vihar', 'Paschim Vihar', 'Uttam Nagar', 'Mahipalpur', 'Aerocity', 'Chanakyapuri', 'Nehru Place', 'Kalkaji', 'Okhla', 'Jasola', 'Sarita Vihar', 'Mehrauli', 'Chattarpur', 'Cyber City', 'Golf Course Road', 'Sohna Road', 'Sector 18 Noida', 'Sector 62 Noida', 'Indirapuram', 'Vaishali', 'Kaushambi']),
+ 'Hyderabad': ('India', ['Banjara Hills', 'Jubilee Hills', 'Hitech City', 'Gachibowli', 'Kukatpally', 'Madhapur', 'Kondapur', 'Miyapur', 'Manikonda', 'Film Nagar', 'Begumpet', 'Secunderabad', 'Ameerpet', 'SR Nagar', 'Erragadda', 'Balanagar', 'Jeedimetla', 'Kompally', 'Alwal', 'Malkajgiri', 'Uppal', 'Habsiguda', 'Tarnaka', 'Dilsukhnagar', 'LB Nagar', 'Vanasthalipuram', 'Mehdipatnam', 'Tolichowki', 'Attapur', 'Shamshabad', 'Kokapet', 'Narsingi', 'Puppalaguda', 'Financial District', 'Nanakramguda', 'Tellapur', 'Chandanagar', 'Lingampally', 'Hafeezpet', 'Bachupally', 'Nizampet', 'KPHB', 'Moosapet', 'Yousufguda', 'Somajiguda', 'Punjagutta', 'Khairatabad', 'Abids', 'Himayatnagar', 'Narayanguda', 'Musheerabad', 'Amberpet', 'Malakpet', 'Charminar', 'Golconda', 'Shaikpet', 'Raidurg', 'Kollur', 'Patancheru']),
+ 'Pune': ('India', ['Koregaon Park', 'Baner', 'Hinjewadi', 'Kothrud', 'Kalyani Nagar', 'Shivajinagar', 'Wakad', 'Balewadi', 'Aundh', 'Pashan', 'Bavdhan', 'Warje', 'Karve Nagar', 'Erandwane', 'Deccan Gymkhana', 'FC Road', 'JM Road', 'Camp', 'Viman Nagar', 'Kharadi', 'Wagholi', 'Hadapsar', 'Magarpatta', 'Mundhwa', 'Keshav Nagar', 'Yerwada', 'Vishrantwadi', 'Dhanori', 'Lohegaon', 'Pimple Saudagar', 'Pimple Nilakh', 'Rahatani', 'Thergaon', 'Chinchwad', 'Akurdi', 'Nigdi', 'Bhosari', 'Moshi', 'Talegaon', 'Sinhagad Road', 'Dhayari', 'Narhe', 'Ambegaon', 'Katraj', 'Kondhwa', 'Undri', 'NIBM', 'Wanowrie', 'Fatima Nagar', 'Bibwewadi', 'Swargate', 'Sadashiv Peth', 'Model Colony', 'SB Road', 'Baner Road', 'Sus Road', 'University Road', 'Khadki', 'Dapodi', 'Pimpri', 'Ravet', 'Lonavala', 'Mulshi', 'Hinjewadi Phase 1', 'Hinjewadi Phase 2', 'Hinjewadi Phase 3', 'Blue Ridge', 'Marunji', 'Chandani Chowk', 'Paud Road', 'Bund Garden', 'Airport Road', 'Amanora', 'Chandan Nagar', 'Vadgaon Sheri']),
+ 'Kochi': ('India', ['Kakkanad', 'Edappally', 'Kadavanthra', 'Aluva', 'Fort Kochi', 'Mattancherry', 'Ernakulam', 'MG Road Kochi', 'Marine Drive Kochi', 'Panampilly Nagar', 'Ravipuram', 'Thevara', 'Palluruthy', 'Thoppumpady', 'Vyttila', 'Palarivattom', 'Kaloor', 'Elamakkara', 'Kalamassery', 'Thrikkakara', 'Vazhakkala', 'Infopark', 'Tripunithura', 'Maradu', 'Nettoor', 'Angamaly', 'Perumbavoor', 'Muvattupuzha', 'North Paravur', 'Varapuzha', 'Eloor', 'Cheranalloor', 'Padamugal', 'CSEZ', 'SmartCity', 'Edachira', 'Hill Palace', 'Petta', 'Elamkulam', 'Nedumbassery', 'Kalady', 'Chalakudy', 'Kodungallur']),
+ 'Kolkata': ('India', ['Salt Lake', 'New Town', 'Park Street', 'Ballygunge', 'Howrah', 'Rajarhat', 'Sector V', 'Dum Dum', 'Barasat', 'Behala', 'Tollygunge', 'Jadavpur', 'Garia', 'Narendrapur', 'Sonarpur', 'Baruipur', 'Maheshtala', 'Khidirpur', 'Alipore', 'Bhowanipore', 'Kalighat', 'Rashbehari', 'Lake Gardens', 'Jodhpur Park', 'Dhakuria', 'Kasba', 'Ruby', 'EM Bypass', 'Tangra', 'Topsia', 'Park Circus', 'Esplanade', 'College Street', 'Sealdah', 'Maniktala', 'Ultadanga', 'Kankurgachi', 'Shyambazar', 'Bagbazar', 'Burrabazar', 'Shibpur', 'Santragachi', 'Bally', 'Belur', 'Liluah', 'Salkia']),
+ 'Jaipur': ('India', ['Malviya Nagar', 'Vaishali Nagar', 'C Scheme', 'Jagatpura', 'Mansarovar', 'Raja Park', 'Bani Park', 'Civil Lines', 'Shyam Nagar', 'Sodala', 'Ajmer Road', 'Tonk Road', 'Sanganer', 'Pratap Nagar', 'Sitapura', 'Mahindra SEZ', 'Bagru', 'Kalwar Road', 'Jhotwara', 'Vidhyadhar Nagar', 'Murlipura', 'Shastri Nagar', 'Sindhi Camp', 'MI Road', 'Johari Bazaar', 'Hawa Mahal', 'Amber', 'Transport Nagar', 'Agra Road', 'Kukas', 'Delhi Road Jaipur', 'Sikar Road', 'VKI Area']),
+ 'Lucknow': ('India', ['Gomti Nagar', 'Hazratganj', 'Aliganj', 'Indira Nagar', 'Alambagh', 'Chinhat', 'Faizabad Road', 'Sultanpur Road', 'Raebareli Road', 'Kanpur Road', 'Hardoi Road', 'Sitapur Road', 'IIM Road', 'Jankipuram', 'Vikas Nagar', 'Mahanagar', 'Nirala Nagar', 'Rajajipuram', 'Aashiana', 'LDA Colony', 'Transport Nagar', 'Sarojini Nagar', 'Charbagh', 'Aminabad', 'Chowk', 'Thakurganj', 'Balaganj', 'Dubagga', 'Kakori', 'Malihabad', 'Bakshi Ka Talab']),
+ 'Ahmedabad': ('India', ['Satellite', 'Bodakdev', 'Prahlad Nagar', 'Maninagar', 'Navrangpura', 'CG Road', 'SG Highway', 'Thaltej', 'Bopal', 'South Bopal', 'Shela', 'Ghuma', 'Sanand', 'Changodar', 'Bavla', 'Dholka', 'Viramgam', 'Kadi', 'Kalol', 'Gandhinagar', 'Infocity', 'Gift City', 'Kudasan', 'Sargasan', 'Raysan', 'Koba', 'Adalaj', 'Motera', 'Sabarmati', 'Chandkheda', 'Vaishno Devi Circle', 'Zundal', 'Gota', 'Chandlodia', 'Ranip', 'Naranpura', 'Vadaj', 'Usmanpura', 'Ashram Road', 'Paldi', 'Vasna', 'Ellis Bridge', 'Ambawadi', 'Vastrapur', 'Memnagar', 'Gurukul', 'Drive In Road', 'Hebatpur', 'Shilaj', 'Science City', 'Sola', 'Ghatlodia']),
+ 'Dubai': ('UAE', ['Al Quoz', 'Downtown Dubai', 'Mirdif', 'DIFC', 'Business Bay', 'Al Barsha', 'JLT', 'Dubai Marina', 'JBR', 'Palm Jumeirah', 'Jumeirah', 'Al Wasl', 'City Walk', 'Bur Dubai', 'Deira', 'Al Rigga', 'Al Nahda', 'Al Qusais', 'Muhaisnah', 'Al Warqaa', 'International City', 'Silicon Oasis', 'Academic City', 'Sports City', 'Motor City', 'Arabian Ranches', 'Damac Hills', 'Mudon', 'Town Square', 'JVC', 'JVT', 'Springs', 'Meadows', 'Emirates Hills', 'Greens', 'Barsha Heights', 'Media City', 'Internet City', 'Knowledge Park', 'Al Sufouh', 'Umm Suqeim', 'Al Safa', 'Al Manara', 'Meydan', 'Nad Al Sheba', 'Festival City', 'Garhoud', 'Rashidiya', 'Al Mizhar', 'Al Khawaneej', 'Hor Al Anz', 'Abu Hail', 'Al Mamzar', 'Al Karama', 'Oud Metha', 'Satwa', 'Al Jafiliya', 'Discovery Gardens', 'Al Furjan', 'Dubai Investment Park', 'Remraam', 'Damac Hills 2', 'Tilal Al Ghaf', 'Jumeirah Golf Estates', 'Studio City', 'Production City', 'Arjan', 'Dubai South', 'Expo City', 'Jebel Ali', 'Hatta']),
+ 'Abu Dhabi': ('UAE', ['Corniche', 'Khalifa City', 'Al Reem Island', 'Mussafah', 'Yas Island', 'Saadiyat Island', 'Al Maryah Island', 'Al Raha Beach', 'Al Bandar', 'Al Muneera', 'Al Zeina', 'Mohammed Bin Zayed City', 'MBZ City', 'Shakhbout City', 'Baniyas', 'Al Wathba', 'Al Shamkha', 'Al Falah', 'Al Reef', 'Al Ghadeer', 'Masdar City', 'KIZAD', 'ICAD', 'Al Maqta', 'Between Two Bridges', 'Al Qurm', 'Al Mushrif', 'Al Karamah', 'Al Manhal', 'Al Khalidiyah', 'Al Bateen', 'Al Markaziyah', 'Tourist Club Area', 'Al Zahiyah', 'Al Danah', 'Al Hosn']),
+ 'Sharjah': ('UAE', ['Al Majaz', 'Al Nahda', 'Muweilah', 'Al Qasimia', 'Al Khan', 'Al Taawun', 'Al Buhairah', 'Al Rolla', 'Abu Shagara', 'Al Manakh', 'Al Ramtha', 'Al Falaj', 'Al Fisht', 'Al Hazana', 'Al Ghafia', 'Halwan', 'Al Jazzat', "Al Saja'a", 'Industrial Area Sharjah', 'Al Hamriyah', 'Al Madam', 'Al Dhaid', 'Kalba', 'Khor Fakkan', 'Dibba Al Hisn', 'Mleiha', 'Al Bataeh']),
+ 'Riyadh': ('Saudi Arabia', ['Al Arid', 'As Sahafa', 'Qurtubah', 'Al Mathar Ash Shamali', 'Namar', 'Riyadh Front', 'Al Malqa', 'Hittin', 'Al Nakheel', 'Al Aqiq', 'Al Yasmin', 'Al Narjis', 'Al Olaya', 'Al Sulai', 'Al Rawdah', 'Al Naseem', 'Al Shifa', 'Al Aziziyah', 'Al Dar Al Baida', 'Al Batha', 'Al Murabba', 'Al Malaz', 'Al Wurud', 'Al Rahmaniyah', 'Al Mohammadiyah', 'Al Khalidiyah', 'Umm Al Hamam', 'Al Safa', 'Al Taawun', 'Al Izdihar', 'Granada', 'Al Hamra', 'Al Quds', 'Al Nahdah', 'Al Khaleej', 'Al Janadriyah', 'Al Rimal', 'King Abdullah District', 'Digital City', 'Laban', 'Dhahrat Laban', 'Al Suwaidi', 'Al Uraija', 'Al Shumaisi', 'Al Futah', 'Al Dhubat', 'Al Wizarat', 'Diplomatic Quarter', 'Al Safarat', 'Al Khayma Mall']),
+ 'Jeddah': ('Saudi Arabia', ['Al Rawdah', 'Al Salamah', 'Obhur', 'Al Hamra', 'Al Naseem', 'Al Safa', 'Al Marwah', 'Al Faisaliyah', 'Al Aziziyah', 'Al Rehab', 'Al Jamea', 'Al Balad', 'North Obhur', 'South Obhur', 'Al Shatea', 'Al Khalidiyah', 'Al Zahra', 'Al Naeem', 'Al Mohammadiyah', 'Al Basateen', 'Al Rayyan', 'Al Samer', 'Al Waha', 'Al Falah', 'Al Haramain', 'Al Ajwad', 'Al Manar', 'Al Sanabel', 'Al Jamiah', 'Al Thaghr', 'Al Kandarah', 'Al Baghdadiyah', 'Al Sharafiyah', 'Al Ruwais', 'Al Andalus']),
+ 'Dammam': ('Saudi Arabia', ['Al Faisaliyah', 'Al Shati', 'Al Adamah', 'Al Rawdah', 'Al Naseem', 'Al Manar', 'Al Badiyah', 'Al Jalawiyah', 'Al Mazruiyah', 'Al Qazaz', 'Al Dawasir', 'Al Khalij', 'Al Nakhil', 'Al Anoud', 'Al Firdous', 'Al Dana', 'Al Shifa', 'Al Noor', 'Al Rayyan', 'Al Safa', 'Al Waha', 'Al Khalidiyah', 'Al Aziziyah', 'Al Muhammadiyah', 'Al Nahdah', 'Al Iskan', 'Al Shula', 'Al Amal']),
+ 'Khobar': ('Saudi Arabia', ['Al Aqrabiyah', 'Al Olaya', 'Al Thuqbah', 'Al Bandariyah', 'Al Corniche', 'Al Hizam Al Akhdar', 'Al Hamra', 'Al Jawhara', 'Al Khobar Al Janubiyah', 'Al Khobar Al Shamaliyah', 'Al Rawabi', 'Al Rawdah', 'Al Naseem', 'Al Manar', 'Al Khalidiyah', 'Al Aziziyah', 'Al Muhammadiyah', 'Al Nahdah', 'Al Iskan', 'Al Shula']),
+ 'Kuwait City': ('Kuwait', ['Salmiya', 'Hawalli', 'Farwaniya', 'Mahboula', 'Sharq', 'Mirqab', 'Qibla', 'Dasma', 'Daiya', 'Shamiya', 'Kaifan', 'Qortuba', 'Yarmouk', 'Khaldiya', 'Adailiya', 'Rawda', 'Nuzha', 'Faiha', 'Shuwaikh', 'Sabah Al Salem', 'Mishref', 'Bayan', 'Rumaithiya', 'Salwa', 'Jabriya', 'Fahaheel', 'Mangaf', 'Abu Halifa', 'Fintas', 'Egaila', 'Wafra', 'Abdullah Al Mubarak', 'Jleeb Al Shuyoukh', 'Ardiya', 'Ishbiliya', 'Omariya', 'Rabiya', 'Riggae', 'Andalus', 'Sabah Al Nasser', 'Ferdous', 'Jahra', 'Sulaibiya', 'Saad Al Abdullah', 'Sulaibikhat']),
+ 'Doha': ('Qatar', ['West Bay', 'The Pearl', 'Lusail', 'Al Sadd', 'Al Waab', 'Al Aziziyah', 'Al Rayyan', 'Education City', 'Al Gharafa', 'Al Duhail', 'Al Markhiya', 'Al Dafna', 'Corniche Doha', 'Souq Waqif', 'Msheireb', 'Al Jasra', 'Al Salata', 'Al Muntazah', 'Al Mansoura', 'Najma', 'Umm Ghuwailina', 'Al Hilal', 'Nuaija', 'Abu Hamour', 'Ain Khaled', 'Al Thumama', 'Al Wakra', 'Mesaieed', 'Dukhan', 'Al Khor', 'Al Daayen', 'Umm Salal', 'Al Kharaitiyat', 'Izghawa', 'Al Luqta', 'Al Messila', 'Al Mamoura', 'Bin Omran', 'Al Mirqab']),
+ 'Muscat': ('Oman', ['Al Khuwair', 'Qurum', 'Seeb', 'Al Mouj', 'Al Ghubra', 'Azaiba', 'Al Hail', 'Mawaleh', 'Al Khoud', 'Al Maabilah', 'Al Amerat', 'Wadi Kabir', 'Ruwi', 'Muttrah', 'Old Muscat', 'Al Bustan', 'Yiti', 'Sidab', 'Al Jissah', 'Qantab', 'Bausher', 'Al Ansab', 'Ghala', 'Al Athaiba']),
+}
+
+def build_search_index(data):
+    gyms, shops = data["gyms"], data["shops"]
+    by_country = defaultdict(list)
+    for g in gyms:
+        by_country[g["country"]].append(g)
+    entries, seen = [], {}
+
+    def add(label, sub, url, kind, country, count=0, dedupe=None):
+        if not label:
+            return
+        key = dedupe or (label.lower(), url)
+        pop = count + (60 - POPULAR_PLACES.index(label)) if label in POPULAR_PLACES else count
+        if key in seen:
+            e = entries[seen[key]]
+            e["p"] = max(e["p"], pop)
+            return
+        seen[key] = len(entries)
+        entries.append({"l": label, "s": sub, "u": url, "k": kind,
+                        "c": COUNTRY_SLUG.get(country, slugify(country)),
+                        "a": SEARCH_ALIASES.get(label.lower(), []), "p": pop})
+
+    for name, slug, _cur, _blurb in COUNTRIES:
+        n = len(by_country.get(name, []))
+        add(name, f"{n} gyms · Country" if n else "Listings being verified · Country",
+            f"/gyms-in-{slug}/", "Country", name, n)
+    # states (India), cities, areas — same pages the directory builds
+    for label, country, gs in area_pages(gyms).values():
+        n = len(gs)
+        state = INDIA_STATE_BY_CITY.get(label) if country == "India" else None
+        if label in INDIA_STATE_BY_CITY.values() and country == "India":
+            kind, sub = "State", f"State · India · {n} gyms"
+        elif label in {"Manama", "Muharraq", "Riffa", "Hamad Town", "Isa Town",
+                       "Chennai", "Coimbatore", "Bangalore", "Mumbai", "Delhi",
+                       "Hyderabad", "Pune", "Kochi", "Dubai", "Riyadh"}:
+            kind = "City"
+            sub = f"{state + ', ' if state and state != label else ''}{country} · {n} gyms"
+        else:
+            city = Counter(g.get("city") for g in gs).most_common(1)[0][0]
+            if country == "Bahrain":
+                city = next((ctx for ctx, (co, ars) in AREA_CATALOG.items()
+                             if co == "Bahrain" and label in ars), city)
+            kind = "Area"
+            sub = f"{city + ', ' if city and city != label else ''}{country} · {n} gym{'s' if n != 1 else ''}"
+        add(label, sub, f"/gyms-in-{slugify(label)}/", kind, country, n,
+            dedupe=("place", label.lower(), country))
+    for city, country in COMING_SOON_CITIES:
+        add(city, f"{country} · Listings being verified",
+            f"/gyms-in-{slugify(city)}/", "City", country, 0,
+            dedupe=("place", city.lower(), country))
+    # every catalog area/neighbourhood + sub-areas named in listings
+    listed_areas = {}
+    for g in gyms:
+        listed_areas.setdefault(area_label(g).lower(), []).append(g)
+    for ctx, (country, areas) in AREA_CATALOG.items():
+        for area in areas:
+            if ("place", area.lower(), country) in seen:
+                continue
+            n = len(listed_areas.get(area.lower(), []))
+            if n:
+                url = f"/gyms-in-{slugify(area)}/"
+                sub = f"{ctx}, {country} · {n} gym{'s' if n != 1 else ''}"
+            else:
+                url = f"/gyms-in-{slugify(ctx)}/?q=" + area.replace(" ", "%20")
+                sub = f"{ctx}, {country} · explore gyms nearby"
+            add(area, sub, url, "Area", country, n,
+                dedupe=("area", area.lower(), ctx.lower()))
+    for g in gyms:
+        for seg in re.split(r"[/,]", g.get("area") or ""):
+            seg = seg.strip()
+            if not seg or seg.lower() == area_label(g).lower() or len(seg) < 3:
+                continue
+            if "multiple" in seg.lower() or "road" in seg.lower():
+                continue
+            if ("place", seg.lower(), g["country"]) in seen:
+                continue
+            ctx = g.get("city") or area_label(g)
+            add(seg, f"{ctx}, {g['country']} · 1 gym",
+                f"/gyms-in-{slugify(ctx)}/?q=" + seg.replace(" ", "%20"),
+                "Area", g["country"], 1,
+                dedupe=("area", seg.lower(), ctx.lower()))
+    for g in gyms:
+        place = ", ".join(x for x in [area_label(g), g.get("city")] if x)
+        add(g["name"], f"{place} · {g['country']}", gym_url(g), "Gym",
+            g["country"], completeness(g))
+    for s in shops:
+        place = ", ".join(x for x in [s.get("area"), s.get("city")] if x)
+        add(s["name"], f"{place} · Supplement store",
+            "/supplements-in-bahrain/?q=" + s["name"].replace(" ", "%20"),
+            "Store", s.get("country") or "Bahrain", 1)
+    return entries
+
 # ---------------------------------------------------------------- assets
 CSS = r"""
 :root{--navy:#07101f;--navy2:#0d1d33;--gold:#c6e73e;--gold-d:#6f9a12;--lime:#c6e73e;--lime-d:#6f9a12;--ink:#222;
@@ -743,8 +944,8 @@ background:radial-gradient(42% 60% at 72% 20%,rgba(198,231,62,.20),transparent 7
 radial-gradient(38% 55% at 18% 8%,rgba(80,150,255,.22),transparent 70%)}
 .hero-inner{position:relative;z-index:1}
 .hero h1 .lime{color:var(--gold);font-style:italic;text-shadow:0 0 34px rgba(198,231,62,.45)}
-.country-pills{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.15rem 0 .2rem}
-.country-pills a{display:inline-flex;gap:.45rem;align-items:center;padding:.5rem 1rem;border-radius:999px;
+.country-pills{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.15rem 0 .2rem;width:100%;justify-content:space-between}
+.country-pills a,.country-pills button{flex:1 1 auto;display:inline-flex;gap:.45rem;align-items:center;justify-content:center;text-align:center;padding:.5rem 1rem;border-radius:999px;font:inherit;font-weight:700;font-size:.92rem;color:#eef4fb;cursor:pointer;white-space:nowrap}
 background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:.92rem;
 backdrop-filter:blur(8px)}
 .country-pills a:hover{border-color:var(--gold);color:var(--gold);text-decoration:none;
@@ -888,6 +1089,48 @@ border-radius:999px;padding:.55rem .9rem;font:inherit;font-weight:700;color-sche
 .hv-panel .hv-empty b{color:var(--gold)}
 @media(max-width:900px){.search-row{flex-direction:column}
  .geo-mini{align-self:flex-start}}
+.country-pills button{background:rgba(198,231,62,.14);border:1px solid rgba(198,231,62,.5)}
+.country-pills button:hover{border-color:var(--gold);color:var(--gold)}
+.country-pills .pill-overflow{display:none}
+.country-pills.expanded .pill-overflow{display:inline-flex}
+@media(max-width:820px){.country-pills a,.country-pills button{flex:1 1 29%;padding:.55rem .4rem}}
+
+/* ===== Google-style autocomplete (Where / Type / directory search) =====
+   Dropdown is position:fixed (JS-placed) so header/hero overflow:hidden
+   never clips it. White card, dark text: readable on the navy sky. */
+.search-pill{position:relative}
+.ac-wrap{position:relative;flex:2;min-width:210px;display:flex}
+.ac-wrap input{flex:1;min-width:0}
+.ac-box{position:fixed;z-index:200;background:#fff;color:#12233a;border-radius:18px;
+border:1px solid rgba(18,35,58,.14);box-shadow:0 28px 64px rgba(0,0,0,.5);
+padding:.45rem;max-height:min(430px,72vh);overflow-y:auto;overscroll-behavior:contain;
+text-align:left}
+.ac-head{padding:.55rem .75rem .3rem;font-size:.7rem;font-weight:800;letter-spacing:.09em;
+text-transform:uppercase;color:#6b7c90}
+.ac-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;border-radius:12px;
+cursor:pointer;min-height:50px}
+.ac-item.active{background:#eef6d8}
+.ac-ico{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;
+justify-content:center;background:#0d1d33;color:var(--gold)}
+.ac-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;
+stroke-linecap:round;stroke-linejoin:round}
+.ac-main{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ac-label{font-weight:700;font-size:.98rem;color:#12233a;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis}
+.ac-label mark{background:transparent;color:#5c7a00;font-weight:800}
+.ac-sub{color:#5a6b80;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-kind{margin-left:auto;flex:none;font-size:.68rem;font-weight:800;letter-spacing:.07em;
+text-transform:uppercase;color:#8496ab}
+.ac-empty{padding:.9rem .75rem;color:#5a6b80;font-size:.92rem}
+.sp-seg input[aria-expanded="true"]{color:var(--ink)}
+@media(max-width:820px){
+ .search-pill.large .sp-seg:nth-child(2){display:flex}
+ .search-pill.large .sp-where{flex:1.35}
+ .search-pill.large .sp-seg{padding:.32rem .7rem}
+ .ac-box{max-height:62vh;border-radius:16px}
+ .ac-item{min-height:54px}
+ .ac-kind{display:none}
+}
 
 """
 
@@ -1037,6 +1280,15 @@ function applyFilter(){
          (!savedOnly||saved.indexOf(c.getAttribute("data-gym-card"))>-1||savedStores().indexOf(c.getAttribute("data-store-card"))>-1);
   c.classList.toggle("hidden",!ok);if(ok)shown++;});
  var isStores=cards.length&&cards[0].hasAttribute("data-store-card");
+ // Arrived via an area suggestion with no listed gyms there yet:
+ // say so honestly and show nearby gyms instead of an empty page.
+ if(q&&shown===0&&cards.length&&window.__tfbInitialQ&&
+    q===window.__tfbInitialQ.toLowerCase()){
+  cards.forEach(function(c){c.classList.remove("hidden");});
+  if(count)count.textContent='No gyms listed in "'+window.__tfbInitialQ+
+   '" yet - showing '+cards.length+' gyms nearby. Own a gym there? List it free.';
+  return;
+ }
  if(count)count.textContent=(savedOnly?(isStores?"Saved Stores: ":"Saved Gyms: "):"")+shown+" of "+cards.length+(isStores?" stores shown":" gyms shown");
 }
 if(cards.length){if(search)search.addEventListener("input",applyFilter);
@@ -1144,7 +1396,8 @@ document.querySelectorAll("[data-view]").forEach(function(b){
   if(grid)grid.classList.toggle("hidden",v!=="list");
   if(areas)areas.classList.toggle("hidden",v!=="areas");});});
 try{var params=new URLSearchParams(location.search);
- if(params.get("q")&&search)search.value=params.get("q");
+ if(params.get("q")&&search){search.value=params.get("q");
+  window.__tfbInitialQ=params.get("q");}
  if(params.get("type")&&typeSel)typeSel.value=params.get("type");
  if(params.get("saved")==="1")savedOnly=true;
  var cat=params.get("cat");
@@ -1152,6 +1405,350 @@ try{var params=new URLSearchParams(location.search);
   x.classList.toggle("active",x.getAttribute("data-cat")===cat);});}
  if(cards.length)applyFilter();
 }catch(e){}
+
+// ---- Google-style autocomplete: every search area, sitewide -------------
+// Where: cities/areas/states/countries/gyms/stores from the embedded
+// listings index (/assets/search-index.json, same-origin, lazy-loaded).
+// Fuzzy spelling tolerance + aliases (Bangaluru, Kovai, Manamma, Jufair).
+// Suggestions scope to the page/geo country first, global fallback after.
+// Type: category suggestions. Explore button submits the search.
+var AC_COUNTRIES={bahrain:"Bahrain",india:"India",uae:"UAE",
+ "saudi-arabia":"Saudi Arabia",kuwait:"Kuwait",qatar:"Qatar",oman:"Oman"};
+var AC_CATS=[
+ {l:"All gyms",s:"Every type",k:"Type",type:"",cat:"",a:["any","all types"]},
+ {l:"Ladies Only",s:"Women-only gyms and ladies sections",k:"Type",type:"ladies",cat:"ladies",a:["ladies","women","woman","female","girls"]},
+ {l:"24/7",s:"Open round the clock",k:"Type",type:"",cat:"24/7",a:["24x7","24 hours","round the clock","all night","open late","always open"]},
+ {l:"Pool",s:"Swimming pool",k:"Type",type:"",cat:"pool",a:["swimming","swim"]},
+ {l:"Classes",s:"Group classes - Zumba, yoga, HIIT",k:"Type",type:"",cat:"classes",a:["group","zumba","yoga","hiit","aerobics","crossfit"]},
+ {l:"Personal Training",s:"1-to-1 coaching",k:"Type",type:"",cat:"personal training",a:["pt","personal trainer","trainer","coach","coaching"]},
+ {l:"Budget",s:"Lower-priced options",k:"Type",type:"",cat:"budget",a:["cheap","affordable","low price","value","offer"]},
+ {l:"Premium",s:"Luxury clubs",k:"Type",type:"",cat:"premium",a:["luxury","high end","five star","5 star"]},
+ {l:"Mixed",s:"Men and women together",k:"Type",type:"mixed",cat:"",a:["coed","co-ed","unisex","mixed"]},
+ {l:"Men Only",s:"Gents only",k:"Type",type:"men",cat:"",a:["men","gents","male","boys"]}];
+function acNorm(s){return String(s||"").toLowerCase().replace(/&/g," and ")
+ .replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
+function acFuzzy(s){return acNorm(s).replace(/ph/g,"f").replace(/ck/g,"k")
+ .replace(/(.)\1+/g,"$1").replace(/z/g,"s");}
+function acLev(a,b){if(Math.abs(a.length-b.length)>3)return 99;
+ var prev=[],i,j;for(j=0;j<=b.length;j++)prev[j]=j;
+ for(i=1;i<=a.length;i++){var cur=[i];
+  for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,
+   prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  prev=cur;}
+ return prev[b.length];}
+function acScore(q,entry){
+ var nq=acNorm(q);if(!nq)return 0;
+ var fq=acFuzzy(q),best=0;
+ var cands=[entry.l].concat(entry.a||[]);
+ var nqFlat=nq.replace(/ /g,"");
+ for(var i=0;i<cands.length;i++){
+  var c=acNorm(cands[i]),fc=acFuzzy(cands[i]),sc=0;
+  var cFlat=c.replace(/ /g,"");
+  if(c===nq||cFlat===nqFlat)sc=(i===0?100:98);
+  else if(fc===fq&&fq.length>=3)sc=96;
+  else if(c.indexOf(nq)===0||cFlat.indexOf(nqFlat)===0)
+   sc=92-Math.min(6,c.length-nq.length);
+  else if((" "+c).indexOf(" "+nq)>-1)sc=86;
+  else if(i===0&&nq.length>=3&&c.indexOf(nq)>-1)sc=78;
+  else{
+   var words=c.split(" "),fwords=fc.split(" ");
+   for(var w=0;w<words.length;w++){
+    var d=acLev(fq,fwords[w]);
+    var maxd=fwords[w].length>=10?3:(fwords[w].length>=8?2:1);
+    if(fq.length>=4&&d<=maxd)sc=Math.max(sc,92-d*8);
+    if(fwords[w].indexOf(fq)===0&&fq.length>=3)sc=Math.max(sc,88);
+   }
+   if(nq.indexOf(" ")>-1){var d2=acLev(fq,fc);
+    if(d2<=3)sc=Math.max(sc,94-d2*7);}
+  }
+  if(sc>best)best=sc;
+ }
+ return best;
+}
+function acSuggest(index,q,scope,limit){
+ var out=[];
+ for(var i=0;i<index.length;i++){var e=index[i],sc=acScore(q,e);
+  if(sc<62||(acNorm(q).length<2&&sc<84))continue;
+  var rank=sc+(scope&&e.c===scope&&sc<98?9:0)
+   +(e.k==="Country"||e.k==="City"||e.k==="State"?3:e.k==="Area"?2:0)
+   +Math.min(4,(e.p||0)/25);
+  out.push({e:e,score:sc,rank:rank});}
+ out.sort(function(x,y){return y.rank-x.rank||(y.e.p||0)-(x.e.p||0);});
+ return out.slice(0,limit||8);
+}
+var acIndex=null,acIndexPromise=null;
+function acLoadIndex(){
+ if(acIndex)return Promise.resolve(acIndex);
+ if(!acIndexPromise)acIndexPromise=fetch("/assets/search-index.json")
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(d){acIndex=d||[];return acIndex;})
+  .catch(function(){acIndex=[];return acIndex;});
+ return acIndexPromise;
+}
+function acScope(){
+ var bar=document.querySelector("[data-geo-bar]");
+ if(bar){var applied=bar.getAttribute("data-geo-applied");
+  if(applied&&applied!=="global")return applied;
+  if(applied==="global")return null;}
+ var m=/^\/gyms-in-(bahrain|india|uae|saudi-arabia|kuwait|qatar|oman)\//.exec(location.pathname);
+ if(m)return m[1];
+ var listing=document.querySelector("[data-gym-listing]");
+ if(listing){var name=(listing.getAttribute("data-gym-listing")||"").toLowerCase();
+  for(var slug in AC_COUNTRIES)if(AC_COUNTRIES[slug].toLowerCase()===name)return slug;}
+ if(acIndex){for(var i=0;i<acIndex.length;i++)
+  if(acIndex[i].u===location.pathname)return acIndex[i].c;}
+ try{var saved=localStorage.getItem("tfb_country_choice");
+  if(saved&&AC_COUNTRIES[saved])return saved;}catch(e){}
+ return null;
+}
+function acRecent(){try{return JSON.parse(localStorage.getItem("tfb_recent_searches")||"[]");}
+ catch(e){return[];}}
+function acSaveRecent(e){
+ try{var list=acRecent().filter(function(r){return r.u!==e.u||r.l!==e.l;});
+  list.unshift({l:e.l,s:e.s,u:e.u,k:e.k,c:e.c});
+  localStorage.setItem("tfb_recent_searches",JSON.stringify(list.slice(0,6)));
+ }catch(err){}
+}
+function acDefaults(scope){
+ var items=[],recent=acRecent();
+ recent.slice(0,3).forEach(function(r){items.push({e:r,group:"Recent"});});
+ if(acIndex){
+  var places=acIndex.filter(function(e){
+   return e.k==="City"||e.k==="Area"||e.k==="State"||
+    (e.k==="Country"&&!scope);});
+  var scoped=scope?places.filter(function(e){return e.c===scope;}):[];
+  var pool=(scoped.length>=4?scoped:places).slice()
+   .sort(function(a,b){return (b.p||0)-(a.p||0);});
+  var seen={};items.forEach(function(it){seen[it.e.u]=1;});
+  var group=scope?("Popular in "+AC_COUNTRIES[scope]):"Popular places";
+  for(var i=0;i<pool.length&&items.length<8;i++)
+   if(!seen[pool[i].u])items.push({e:pool[i],group:group});
+ }
+ return items;
+}
+function acEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var AC_ICONS={
+ pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>',
+ gym:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
+ store:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ type:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
+function acIcon(e,group){
+ if(group==="Recent")return AC_ICONS.clock;
+ if(e.k==="Gym")return AC_ICONS.gym;
+ if(e.k==="Store")return AC_ICONS.store;
+ if(e.k==="Type")return AC_ICONS.type;
+ return AC_ICONS.pin;
+}
+var acUid=0;
+function acAttach(input,opts){
+ // opts: {container, getItems(q)->Promise<[{e,group}]>, onSelect(e), onEnter()}
+ var box=document.createElement("div");box.className="ac-box hidden";
+ box.id="ac-box-"+(++acUid);box.setAttribute("role","listbox");
+ document.body.appendChild(box);
+ input.setAttribute("role","combobox");input.setAttribute("aria-expanded","false");
+ input.setAttribute("aria-controls",box.id);
+ input.setAttribute("aria-autocomplete","list");
+ input.setAttribute("autocomplete","off");
+ var items=[],active=-1,open=false,seq=0;
+ function place(){
+  var r=(opts.container||input).getBoundingClientRect();
+  var w=Math.min(Math.max(r.width,300),window.innerWidth-16);
+  box.style.width=w+"px";
+  box.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+"px";
+  var below=window.innerHeight-r.bottom;
+  if(below<260&&r.top>below){box.style.top="auto";
+   box.style.bottom=(window.innerHeight-r.top+8)+"px";}
+  else{box.style.bottom="auto";box.style.top=(r.bottom+8)+"px";}
+ }
+ function render(){
+  if(!items.length){
+   box.innerHTML='<div class="ac-empty">No matches yet - try a city, area or gym name.</div>';
+  }else{
+   var q=input.value.trim(),html="",lastGroup=null;
+   items.forEach(function(it,i){
+    if(it.group&&it.group!==lastGroup){
+     html+='<div class="ac-head">'+acEsc(it.group)+"</div>";lastGroup=it.group;}
+    var label=acEsc(it.e.l);
+    if(q.length>=2){var pos=it.e.l.toLowerCase().indexOf(q.toLowerCase());
+     if(pos>-1)label=acEsc(it.e.l.slice(0,pos))+"<mark>"+
+      acEsc(it.e.l.slice(pos,pos+q.length))+"</mark>"+
+      acEsc(it.e.l.slice(pos+q.length));}
+    html+='<div class="ac-item'+(i===active?" active":"")+'" role="option" id="'+
+     box.id+"-"+i+'" aria-selected="'+(i===active)+'" data-ac-i="'+i+'">'+
+     '<span class="ac-ico">'+acIcon(it.e,it.group)+"</span>"+
+     '<span class="ac-main"><span class="ac-label">'+label+"</span>"+
+     '<span class="ac-sub">'+acEsc(it.e.s||"")+"</span></span>"+
+     '<span class="ac-kind">'+acEsc(it.e.k||"")+"</span></div>";
+   });
+   box.innerHTML=html;
+  }
+  box.classList.remove("hidden");open=true;place();
+  input.setAttribute("aria-expanded","true");
+  if(active>-1)input.setAttribute("aria-activedescendant",box.id+"-"+active);
+  else input.removeAttribute("aria-activedescendant");
+  var act=box.querySelector(".ac-item.active");
+  if(act)act.scrollIntoView({block:"nearest"});
+ }
+ function close(){box.classList.add("hidden");open=false;active=-1;
+  input.setAttribute("aria-expanded","false");
+  input.removeAttribute("aria-activedescendant");}
+ function refresh(){
+  var my=++seq;
+  opts.getItems(input.value).then(function(list){
+   if(my!==seq||document.activeElement!==input)return;
+   items=list||[];active=-1;render();});
+ }
+ function choose(i){
+  if(i<0||i>=items.length)return false;
+  var e=items[i].e;close();opts.onSelect(e);return true;
+ }
+ input.addEventListener("focus",refresh);
+ input.addEventListener("input",function(){
+  if(opts.onInput)opts.onInput(input.value);refresh();});
+ input.addEventListener("keydown",function(ev){
+  if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){
+   ev.preventDefault();
+   if(!open){refresh();return;}
+   active=ev.key==="ArrowDown"
+    ?Math.min(items.length-1,active+1):Math.max(-1,active-1);
+   render();
+  }else if(ev.key==="Enter"){
+   if(open&&active>-1){ev.preventDefault();choose(active);}
+   else if(opts.onEnter){if(opts.onEnter()===false)ev.preventDefault();close();}
+   else close();
+  }else if(ev.key==="Escape"){close();}
+  else if(ev.key==="Tab"){close();}
+ });
+ box.addEventListener("mousedown",function(ev){
+  var el=ev.target.closest?ev.target.closest("[data-ac-i]"):null;
+  if(el){ev.preventDefault();choose(parseInt(el.getAttribute("data-ac-i"),10));}});
+ box.addEventListener("mouseover",function(ev){
+  var el=ev.target.closest?ev.target.closest("[data-ac-i]"):null;
+  if(el){var i=parseInt(el.getAttribute("data-ac-i"),10);
+   if(i!==active){active=i;render();}}});
+ document.addEventListener("click",function(ev){
+  if(open&&ev.target!==input&&!box.contains(ev.target))close();});
+ window.addEventListener("scroll",function(){if(open)place();},true);
+ window.addEventListener("resize",function(){if(open)place();});
+ return {close:close,refresh:refresh};
+}
+function acWhereItems(q){
+ return acLoadIndex().then(function(index){
+  var scope=acScope();
+  if(!q.trim())return acDefaults(scope);
+  var hits=acSuggest(index,q,scope,8);
+  return hits.map(function(h){
+   var group=null;
+   if(scope)group=(h.e.c===scope)
+    ?("In "+AC_COUNTRIES[scope]):"Elsewhere";
+   return {e:h.e,group:group,score:h.score};});
+ });
+}
+function acGo(e,form){
+ acSaveRecent(e);
+ var url=e.u;
+ if(form&&(e.k==="City"||e.k==="Area"||e.k==="State"||e.k==="Country")){
+  var type=form.querySelector('input[name="type"]'),
+      cat=form.querySelector('input[name="cat"]'),params=[];
+  if(type&&type.value)params.push("type="+encodeURIComponent(type.value));
+  if(cat&&cat.value)params.push("cat="+encodeURIComponent(cat.value));
+  if(params.length)url+=(url.indexOf("?")>-1?"&":"?")+params.join("&");
+ }
+ location.href=url;
+}
+function acResolveType(form){
+ var text=form.querySelector("[data-ac-type]"),
+     type=form.querySelector('input[name="type"]'),
+     cat=form.querySelector('input[name="cat"]');
+ if(!text||!type||!cat)return;
+ var q=text.value.trim();
+ if(!q){type.value="";cat.value="";return;}
+ var hits=acSuggest(AC_CATS,q,null,1);
+ if(hits.length&&hits[0].score>=70){
+  type.value=hits[0].e.type||"";cat.value=hits[0].e.cat||"";
+  text.value=hits[0].e.l==="All gyms"?"":hits[0].e.l;
+ }
+}
+// search pills (header on every page + homepage hero)
+document.querySelectorAll("form.search-pill").forEach(function(form){
+ var where=form.querySelector('input[name="q"]');
+ var typeSel=form.querySelector('select[name="type"]');
+ var catSel=form.querySelector('select[name="cat"]');
+ if(!where)return;
+ // Type select + Explore select become one Type autocomplete;
+ // hidden fields keep the ?type=&cat= contract listing pages read.
+ if(typeSel&&catSel){
+  var seg=typeSel.closest(".sp-seg");
+  var typeInput=document.createElement("input");
+  typeInput.type="search";typeInput.placeholder="Any type";
+  typeInput.setAttribute("aria-label","Type");
+  typeInput.setAttribute("data-ac-type","1");
+  var hidType=document.createElement("input");
+  hidType.type="hidden";hidType.name="type";
+  var hidCat=document.createElement("input");
+  hidCat.type="hidden";hidCat.name="cat";
+  seg.replaceChild(typeInput,typeSel);
+  form.appendChild(hidType);form.appendChild(hidCat);
+  var catSeg=catSel.closest(".sp-seg");
+  if(catSeg)catSeg.remove();
+  acAttach(typeInput,{container:form,
+   getItems:function(q){
+    var list=q.trim()?acSuggest(AC_CATS,q,null,8).map(function(h){return {e:h.e};})
+     :AC_CATS.map(function(c){return {e:c};});
+    return Promise.resolve(list);},
+   onInput:function(){hidType.value="";hidCat.value="";},
+   onSelect:function(e){
+    hidType.value=e.type||"";hidCat.value=e.cat||"";
+    typeInput.value=e.l==="All gyms"?"":e.l;
+    where.focus();}});
+ }
+ var btn=form.querySelector(".sp-btn");
+ if(btn){var span=btn.querySelector("span");
+  if(span)span.textContent="Explore";
+  btn.setAttribute("aria-label","Explore gyms");
+  btn.title="Explore gyms";}
+ where.placeholder="City, area or gym";
+ acAttach(where,{container:form,getItems:acWhereItems,
+  onSelect:function(e){acResolveType(form);acGo(e,form);}});
+ form.addEventListener("submit",function(ev){
+  acResolveType(form);
+  var q=where.value.trim(),scope=acScope();
+  if(scope&&!form.hasAttribute("data-geo-search"))
+   form.action="/gyms-in-"+scope+"/";
+  if(!q||!acIndex)return; // plain submit: scope country page + filters
+  var hits=acSuggest(acIndex,q,scope,8);
+  if(hits.length&&hits[0].score>=80){
+   var top=hits[0],tied=hits.filter(function(h){
+    return h.score>=top.score-2&&h.e.k==="Gym";});
+   // one clear place/gym match: go straight there (spelling corrected).
+   // several same-name gyms: fall through to the filtered list instead.
+   if(top.e.k!=="Gym"||tied.length<=1){
+    ev.preventDefault();acGo(top.e,form);return;}
+  }
+ });
+});
+// directory / country / city / area / stores search bars
+document.querySelectorAll("[data-filter-search]").forEach(function(input){
+ var wrap=document.createElement("span");wrap.className="ac-wrap";
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ acAttach(input,{container:wrap,getItems:acWhereItems,
+  onSelect:function(e){
+   if(e.u.split("?")[0]===location.pathname&&e.k==="Store"){
+    input.value=e.l;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    acSaveRecent(e);return;
+   }
+   acGo(e,null);}});
+});
+document.querySelectorAll("[data-pills-more]").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  var nav=btn.closest(".country-pills"),open=nav.classList.toggle("expanded");
+  btn.textContent=open?"Less":"More";
+  btn.setAttribute("aria-expanded",open?"true":"false");});});
+window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
+ suggest:acSuggest,categories:AC_CATS,scope:acScope,loadIndex:acLoadIndex};
 })();
 """
 
@@ -2367,10 +2964,40 @@ outperform any supplement stack.</p></div></div>"""
         "/supplements/", body))
 
 # ---------------------------------------------------------------- home + static
+def diverse_order(gyms):
+    """Round-robin by city (area for Bahrain) over quality-ranked gyms.
+
+    Diversity rule (user): hero/featured must show gyms from different
+    cities - never a wall of one city (e.g. all Chennai). Best gym of
+    each city first, then second-best, etc.; no same-city adjacency
+    while other cities still have gyms to show.
+    """
+    groups, order = {}, []
+    multi_city = len({g.get("city") for g in gyms if g.get("city")}) > 1
+    for g in gyms:
+        place = (g.get("city") or area_label(g)) if multi_city else area_label(g)
+        key = (g["country"], place)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(g)
+    out, depth = [], 0
+    while len(out) < len(gyms):
+        progressed = False
+        for key in order:
+            if depth < len(groups[key]):
+                out.append(groups[key][depth])
+                progressed = True
+        if not progressed:
+            break
+        depth += 1
+    return out
+
 def build_home(data, by_country, areas):
     gyms = data["gyms"]
-    ranked = {name: sorted(by_country.get(name, []),
-                      key=lambda x: -(completeness(x) + (2 if real_photos(x) else 0)))[:12]
+    ranked = {name: diverse_order(sorted(
+                      by_country.get(name, []),
+                      key=lambda x: -(completeness(x) + (2 if real_photos(x) else 0))))[:12]
               for name, _s, _c, _b in COUNTRIES}
     featured = []
     for i in range(12):
@@ -2422,6 +3049,17 @@ def build_home(data, by_country, areas):
         hv_panels += (f'<div class="hv-panel hidden" data-hv-for="{slug}">'
                       f'<div class="hv-head"><b>Connected under one sky</b>'
                       f'<span class="hv-badge">{n} gyms in {name}</span></div>{inner}</div>')
+    # Country pills: name only, spread full width; top countries first,
+    # overflow behind "More" once there are more than 8 countries.
+    _pill_items = []
+    for _i, (_name, _slug, _cur, _blurb) in enumerate(COUNTRIES):
+        _cls = ' class="pill-overflow"' if len(COUNTRIES) > 8 and _i >= 7 else ""
+        _pill_items.append(f'<a{_cls} href="/gyms-in-{_slug}/">{_name}</a>')
+    if len(COUNTRIES) > 8:
+        _pill_items.insert(7, '<button type="button" data-pills-more '
+                              'aria-expanded="false">More</button>')
+    country_pills_html = ('<nav class="country-pills" aria-label="Countries">'
+                          + "".join(_pill_items) + "</nav>")
     geo_options = f'<option value="global" data-count="{len(gyms)}">All countries</option>' + "".join(
         f'<option value="{slug}" data-count="{len(by_country.get(name, []))}">{name}</option>'
         for name, slug, _c, _b in COUNTRIES)
@@ -2450,15 +3088,7 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <select data-geo-select aria-label="Choose country">{geo_options}</select>
 </div>
 </div>
-<nav class="country-pills" aria-label="Countries">
-<a href="/gyms-in-bahrain/">&#127463;&#127469; Bahrain</a>
-<a href="/gyms-in-india/">&#127470;&#127475; India</a>
-<a href="/gyms-in-uae/">&#127462;&#127466; UAE</a>
-<a href="/gyms-in-saudi-arabia/">&#127480;&#127462; Saudi Arabia</a>
-<a href="/gyms-in-kuwait/">&#127472;&#127484; Kuwait</a>
-<a href="/gyms-in-qatar/">&#127478;&#127462; Qatar</a>
-<a href="/gyms-in-oman/">&#127476;&#127474; Oman</a>
-</nav>
+{country_pills_html}
 <div class="stats-strip">
 <div class="stat" data-geo-stat><b>{len(gyms)}</b><span>gyms listed</span></div>
 <div class="stat"><b>7</b>countries</div>
@@ -2903,6 +3533,8 @@ def main():
                   "price": (price_text(g) or "")[:110], "url": gym_url(g)}
                  for g in data["gyms"]]
     write_file("assets/gyms.json", json.dumps(gym_index, ensure_ascii=False))
+    write_file("assets/search-index.json",
+        json.dumps(build_search_index(data), ensure_ascii=False))
 
     by_country, areas = build_directory(data)
     build_tools()

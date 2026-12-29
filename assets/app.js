@@ -144,6 +144,15 @@ function applyFilter(){
          (!savedOnly||saved.indexOf(c.getAttribute("data-gym-card"))>-1||savedStores().indexOf(c.getAttribute("data-store-card"))>-1);
   c.classList.toggle("hidden",!ok);if(ok)shown++;});
  var isStores=cards.length&&cards[0].hasAttribute("data-store-card");
+ // Arrived via an area suggestion with no listed gyms there yet:
+ // say so honestly and show nearby gyms instead of an empty page.
+ if(q&&shown===0&&cards.length&&window.__tfbInitialQ&&
+    q===window.__tfbInitialQ.toLowerCase()){
+  cards.forEach(function(c){c.classList.remove("hidden");});
+  if(count)count.textContent='No gyms listed in "'+window.__tfbInitialQ+
+   '" yet - showing '+cards.length+' gyms nearby. Own a gym there? List it free.';
+  return;
+ }
  if(count)count.textContent=(savedOnly?(isStores?"Saved Stores: ":"Saved Gyms: "):"")+shown+" of "+cards.length+(isStores?" stores shown":" gyms shown");
 }
 if(cards.length){if(search)search.addEventListener("input",applyFilter);
@@ -251,7 +260,8 @@ document.querySelectorAll("[data-view]").forEach(function(b){
   if(grid)grid.classList.toggle("hidden",v!=="list");
   if(areas)areas.classList.toggle("hidden",v!=="areas");});});
 try{var params=new URLSearchParams(location.search);
- if(params.get("q")&&search)search.value=params.get("q");
+ if(params.get("q")&&search){search.value=params.get("q");
+  window.__tfbInitialQ=params.get("q");}
  if(params.get("type")&&typeSel)typeSel.value=params.get("type");
  if(params.get("saved")==="1")savedOnly=true;
  var cat=params.get("cat");
@@ -259,4 +269,348 @@ try{var params=new URLSearchParams(location.search);
   x.classList.toggle("active",x.getAttribute("data-cat")===cat);});}
  if(cards.length)applyFilter();
 }catch(e){}
+
+// ---- Google-style autocomplete: every search area, sitewide -------------
+// Where: cities/areas/states/countries/gyms/stores from the embedded
+// listings index (/assets/search-index.json, same-origin, lazy-loaded).
+// Fuzzy spelling tolerance + aliases (Bangaluru, Kovai, Manamma, Jufair).
+// Suggestions scope to the page/geo country first, global fallback after.
+// Type: category suggestions. Explore button submits the search.
+var AC_COUNTRIES={bahrain:"Bahrain",india:"India",uae:"UAE",
+ "saudi-arabia":"Saudi Arabia",kuwait:"Kuwait",qatar:"Qatar",oman:"Oman"};
+var AC_CATS=[
+ {l:"All gyms",s:"Every type",k:"Type",type:"",cat:"",a:["any","all types"]},
+ {l:"Ladies Only",s:"Women-only gyms and ladies sections",k:"Type",type:"ladies",cat:"ladies",a:["ladies","women","woman","female","girls"]},
+ {l:"24/7",s:"Open round the clock",k:"Type",type:"",cat:"24/7",a:["24x7","24 hours","round the clock","all night","open late","always open"]},
+ {l:"Pool",s:"Swimming pool",k:"Type",type:"",cat:"pool",a:["swimming","swim"]},
+ {l:"Classes",s:"Group classes - Zumba, yoga, HIIT",k:"Type",type:"",cat:"classes",a:["group","zumba","yoga","hiit","aerobics","crossfit"]},
+ {l:"Personal Training",s:"1-to-1 coaching",k:"Type",type:"",cat:"personal training",a:["pt","personal trainer","trainer","coach","coaching"]},
+ {l:"Budget",s:"Lower-priced options",k:"Type",type:"",cat:"budget",a:["cheap","affordable","low price","value","offer"]},
+ {l:"Premium",s:"Luxury clubs",k:"Type",type:"",cat:"premium",a:["luxury","high end","five star","5 star"]},
+ {l:"Mixed",s:"Men and women together",k:"Type",type:"mixed",cat:"",a:["coed","co-ed","unisex","mixed"]},
+ {l:"Men Only",s:"Gents only",k:"Type",type:"men",cat:"",a:["men","gents","male","boys"]}];
+function acNorm(s){return String(s||"").toLowerCase().replace(/&/g," and ")
+ .replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
+function acFuzzy(s){return acNorm(s).replace(/ph/g,"f").replace(/ck/g,"k")
+ .replace(/(.)\1+/g,"$1").replace(/z/g,"s");}
+function acLev(a,b){if(Math.abs(a.length-b.length)>3)return 99;
+ var prev=[],i,j;for(j=0;j<=b.length;j++)prev[j]=j;
+ for(i=1;i<=a.length;i++){var cur=[i];
+  for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,
+   prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  prev=cur;}
+ return prev[b.length];}
+function acScore(q,entry){
+ var nq=acNorm(q);if(!nq)return 0;
+ var fq=acFuzzy(q),best=0;
+ var cands=[entry.l].concat(entry.a||[]);
+ var nqFlat=nq.replace(/ /g,"");
+ for(var i=0;i<cands.length;i++){
+  var c=acNorm(cands[i]),fc=acFuzzy(cands[i]),sc=0;
+  var cFlat=c.replace(/ /g,"");
+  if(c===nq||cFlat===nqFlat)sc=(i===0?100:98);
+  else if(fc===fq&&fq.length>=3)sc=96;
+  else if(c.indexOf(nq)===0||cFlat.indexOf(nqFlat)===0)
+   sc=92-Math.min(6,c.length-nq.length);
+  else if((" "+c).indexOf(" "+nq)>-1)sc=86;
+  else if(i===0&&nq.length>=3&&c.indexOf(nq)>-1)sc=78;
+  else{
+   var words=c.split(" "),fwords=fc.split(" ");
+   for(var w=0;w<words.length;w++){
+    var d=acLev(fq,fwords[w]);
+    var maxd=fwords[w].length>=10?3:(fwords[w].length>=8?2:1);
+    if(fq.length>=4&&d<=maxd)sc=Math.max(sc,92-d*8);
+    if(fwords[w].indexOf(fq)===0&&fq.length>=3)sc=Math.max(sc,88);
+   }
+   if(nq.indexOf(" ")>-1){var d2=acLev(fq,fc);
+    if(d2<=3)sc=Math.max(sc,94-d2*7);}
+  }
+  if(sc>best)best=sc;
+ }
+ return best;
+}
+function acSuggest(index,q,scope,limit){
+ var out=[];
+ for(var i=0;i<index.length;i++){var e=index[i],sc=acScore(q,e);
+  if(sc<62||(acNorm(q).length<2&&sc<84))continue;
+  var rank=sc+(scope&&e.c===scope&&sc<98?9:0)
+   +(e.k==="Country"||e.k==="City"||e.k==="State"?3:e.k==="Area"?2:0)
+   +Math.min(4,(e.p||0)/25);
+  out.push({e:e,score:sc,rank:rank});}
+ out.sort(function(x,y){return y.rank-x.rank||(y.e.p||0)-(x.e.p||0);});
+ return out.slice(0,limit||8);
+}
+var acIndex=null,acIndexPromise=null;
+function acLoadIndex(){
+ if(acIndex)return Promise.resolve(acIndex);
+ if(!acIndexPromise)acIndexPromise=fetch("/assets/search-index.json")
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(d){acIndex=d||[];return acIndex;})
+  .catch(function(){acIndex=[];return acIndex;});
+ return acIndexPromise;
+}
+function acScope(){
+ var bar=document.querySelector("[data-geo-bar]");
+ if(bar){var applied=bar.getAttribute("data-geo-applied");
+  if(applied&&applied!=="global")return applied;
+  if(applied==="global")return null;}
+ var m=/^\/gyms-in-(bahrain|india|uae|saudi-arabia|kuwait|qatar|oman)\//.exec(location.pathname);
+ if(m)return m[1];
+ var listing=document.querySelector("[data-gym-listing]");
+ if(listing){var name=(listing.getAttribute("data-gym-listing")||"").toLowerCase();
+  for(var slug in AC_COUNTRIES)if(AC_COUNTRIES[slug].toLowerCase()===name)return slug;}
+ if(acIndex){for(var i=0;i<acIndex.length;i++)
+  if(acIndex[i].u===location.pathname)return acIndex[i].c;}
+ try{var saved=localStorage.getItem("tfb_country_choice");
+  if(saved&&AC_COUNTRIES[saved])return saved;}catch(e){}
+ return null;
+}
+function acRecent(){try{return JSON.parse(localStorage.getItem("tfb_recent_searches")||"[]");}
+ catch(e){return[];}}
+function acSaveRecent(e){
+ try{var list=acRecent().filter(function(r){return r.u!==e.u||r.l!==e.l;});
+  list.unshift({l:e.l,s:e.s,u:e.u,k:e.k,c:e.c});
+  localStorage.setItem("tfb_recent_searches",JSON.stringify(list.slice(0,6)));
+ }catch(err){}
+}
+function acDefaults(scope){
+ var items=[],recent=acRecent();
+ recent.slice(0,3).forEach(function(r){items.push({e:r,group:"Recent"});});
+ if(acIndex){
+  var places=acIndex.filter(function(e){
+   return e.k==="City"||e.k==="Area"||e.k==="State"||
+    (e.k==="Country"&&!scope);});
+  var scoped=scope?places.filter(function(e){return e.c===scope;}):[];
+  var pool=(scoped.length>=4?scoped:places).slice()
+   .sort(function(a,b){return (b.p||0)-(a.p||0);});
+  var seen={};items.forEach(function(it){seen[it.e.u]=1;});
+  var group=scope?("Popular in "+AC_COUNTRIES[scope]):"Popular places";
+  for(var i=0;i<pool.length&&items.length<8;i++)
+   if(!seen[pool[i].u])items.push({e:pool[i],group:group});
+ }
+ return items;
+}
+function acEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var AC_ICONS={
+ pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>',
+ gym:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
+ store:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ type:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
+function acIcon(e,group){
+ if(group==="Recent")return AC_ICONS.clock;
+ if(e.k==="Gym")return AC_ICONS.gym;
+ if(e.k==="Store")return AC_ICONS.store;
+ if(e.k==="Type")return AC_ICONS.type;
+ return AC_ICONS.pin;
+}
+var acUid=0;
+function acAttach(input,opts){
+ // opts: {container, getItems(q)->Promise<[{e,group}]>, onSelect(e), onEnter()}
+ var box=document.createElement("div");box.className="ac-box hidden";
+ box.id="ac-box-"+(++acUid);box.setAttribute("role","listbox");
+ document.body.appendChild(box);
+ input.setAttribute("role","combobox");input.setAttribute("aria-expanded","false");
+ input.setAttribute("aria-controls",box.id);
+ input.setAttribute("aria-autocomplete","list");
+ input.setAttribute("autocomplete","off");
+ var items=[],active=-1,open=false,seq=0;
+ function place(){
+  var r=(opts.container||input).getBoundingClientRect();
+  var w=Math.min(Math.max(r.width,300),window.innerWidth-16);
+  box.style.width=w+"px";
+  box.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+"px";
+  var below=window.innerHeight-r.bottom;
+  if(below<260&&r.top>below){box.style.top="auto";
+   box.style.bottom=(window.innerHeight-r.top+8)+"px";}
+  else{box.style.bottom="auto";box.style.top=(r.bottom+8)+"px";}
+ }
+ function render(){
+  if(!items.length){
+   box.innerHTML='<div class="ac-empty">No matches yet - try a city, area or gym name.</div>';
+  }else{
+   var q=input.value.trim(),html="",lastGroup=null;
+   items.forEach(function(it,i){
+    if(it.group&&it.group!==lastGroup){
+     html+='<div class="ac-head">'+acEsc(it.group)+"</div>";lastGroup=it.group;}
+    var label=acEsc(it.e.l);
+    if(q.length>=2){var pos=it.e.l.toLowerCase().indexOf(q.toLowerCase());
+     if(pos>-1)label=acEsc(it.e.l.slice(0,pos))+"<mark>"+
+      acEsc(it.e.l.slice(pos,pos+q.length))+"</mark>"+
+      acEsc(it.e.l.slice(pos+q.length));}
+    html+='<div class="ac-item'+(i===active?" active":"")+'" role="option" id="'+
+     box.id+"-"+i+'" aria-selected="'+(i===active)+'" data-ac-i="'+i+'">'+
+     '<span class="ac-ico">'+acIcon(it.e,it.group)+"</span>"+
+     '<span class="ac-main"><span class="ac-label">'+label+"</span>"+
+     '<span class="ac-sub">'+acEsc(it.e.s||"")+"</span></span>"+
+     '<span class="ac-kind">'+acEsc(it.e.k||"")+"</span></div>";
+   });
+   box.innerHTML=html;
+  }
+  box.classList.remove("hidden");open=true;place();
+  input.setAttribute("aria-expanded","true");
+  if(active>-1)input.setAttribute("aria-activedescendant",box.id+"-"+active);
+  else input.removeAttribute("aria-activedescendant");
+  var act=box.querySelector(".ac-item.active");
+  if(act)act.scrollIntoView({block:"nearest"});
+ }
+ function close(){box.classList.add("hidden");open=false;active=-1;
+  input.setAttribute("aria-expanded","false");
+  input.removeAttribute("aria-activedescendant");}
+ function refresh(){
+  var my=++seq;
+  opts.getItems(input.value).then(function(list){
+   if(my!==seq||document.activeElement!==input)return;
+   items=list||[];active=-1;render();});
+ }
+ function choose(i){
+  if(i<0||i>=items.length)return false;
+  var e=items[i].e;close();opts.onSelect(e);return true;
+ }
+ input.addEventListener("focus",refresh);
+ input.addEventListener("input",function(){
+  if(opts.onInput)opts.onInput(input.value);refresh();});
+ input.addEventListener("keydown",function(ev){
+  if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){
+   ev.preventDefault();
+   if(!open){refresh();return;}
+   active=ev.key==="ArrowDown"
+    ?Math.min(items.length-1,active+1):Math.max(-1,active-1);
+   render();
+  }else if(ev.key==="Enter"){
+   if(open&&active>-1){ev.preventDefault();choose(active);}
+   else if(opts.onEnter){if(opts.onEnter()===false)ev.preventDefault();close();}
+   else close();
+  }else if(ev.key==="Escape"){close();}
+  else if(ev.key==="Tab"){close();}
+ });
+ box.addEventListener("mousedown",function(ev){
+  var el=ev.target.closest?ev.target.closest("[data-ac-i]"):null;
+  if(el){ev.preventDefault();choose(parseInt(el.getAttribute("data-ac-i"),10));}});
+ box.addEventListener("mouseover",function(ev){
+  var el=ev.target.closest?ev.target.closest("[data-ac-i]"):null;
+  if(el){var i=parseInt(el.getAttribute("data-ac-i"),10);
+   if(i!==active){active=i;render();}}});
+ document.addEventListener("click",function(ev){
+  if(open&&ev.target!==input&&!box.contains(ev.target))close();});
+ window.addEventListener("scroll",function(){if(open)place();},true);
+ window.addEventListener("resize",function(){if(open)place();});
+ return {close:close,refresh:refresh};
+}
+function acWhereItems(q){
+ return acLoadIndex().then(function(index){
+  var scope=acScope();
+  if(!q.trim())return acDefaults(scope);
+  var hits=acSuggest(index,q,scope,8);
+  return hits.map(function(h){
+   var group=null;
+   if(scope)group=(h.e.c===scope)
+    ?("In "+AC_COUNTRIES[scope]):"Elsewhere";
+   return {e:h.e,group:group,score:h.score};});
+ });
+}
+function acGo(e,form){
+ acSaveRecent(e);
+ var url=e.u;
+ if(form&&(e.k==="City"||e.k==="Area"||e.k==="State"||e.k==="Country")){
+  var type=form.querySelector('input[name="type"]'),
+      cat=form.querySelector('input[name="cat"]'),params=[];
+  if(type&&type.value)params.push("type="+encodeURIComponent(type.value));
+  if(cat&&cat.value)params.push("cat="+encodeURIComponent(cat.value));
+  if(params.length)url+=(url.indexOf("?")>-1?"&":"?")+params.join("&");
+ }
+ location.href=url;
+}
+function acResolveType(form){
+ var text=form.querySelector("[data-ac-type]"),
+     type=form.querySelector('input[name="type"]'),
+     cat=form.querySelector('input[name="cat"]');
+ if(!text||!type||!cat)return;
+ var q=text.value.trim();
+ if(!q){type.value="";cat.value="";return;}
+ var hits=acSuggest(AC_CATS,q,null,1);
+ if(hits.length&&hits[0].score>=70){
+  type.value=hits[0].e.type||"";cat.value=hits[0].e.cat||"";
+  text.value=hits[0].e.l==="All gyms"?"":hits[0].e.l;
+ }
+}
+// search pills (header on every page + homepage hero)
+document.querySelectorAll("form.search-pill").forEach(function(form){
+ var where=form.querySelector('input[name="q"]');
+ var typeSel=form.querySelector('select[name="type"]');
+ var catSel=form.querySelector('select[name="cat"]');
+ if(!where)return;
+ // Type select + Explore select become one Type autocomplete;
+ // hidden fields keep the ?type=&cat= contract listing pages read.
+ if(typeSel&&catSel){
+  var seg=typeSel.closest(".sp-seg");
+  var typeInput=document.createElement("input");
+  typeInput.type="search";typeInput.placeholder="Any type";
+  typeInput.setAttribute("aria-label","Type");
+  typeInput.setAttribute("data-ac-type","1");
+  var hidType=document.createElement("input");
+  hidType.type="hidden";hidType.name="type";
+  var hidCat=document.createElement("input");
+  hidCat.type="hidden";hidCat.name="cat";
+  seg.replaceChild(typeInput,typeSel);
+  form.appendChild(hidType);form.appendChild(hidCat);
+  var catSeg=catSel.closest(".sp-seg");
+  if(catSeg)catSeg.remove();
+  acAttach(typeInput,{container:form,
+   getItems:function(q){
+    var list=q.trim()?acSuggest(AC_CATS,q,null,8).map(function(h){return {e:h.e};})
+     :AC_CATS.map(function(c){return {e:c};});
+    return Promise.resolve(list);},
+   onInput:function(){hidType.value="";hidCat.value="";},
+   onSelect:function(e){
+    hidType.value=e.type||"";hidCat.value=e.cat||"";
+    typeInput.value=e.l==="All gyms"?"":e.l;
+    where.focus();}});
+ }
+ var btn=form.querySelector(".sp-btn");
+ if(btn){var span=btn.querySelector("span");
+  if(span)span.textContent="Explore";
+  btn.setAttribute("aria-label","Explore gyms");
+  btn.title="Explore gyms";}
+ where.placeholder="City, area or gym";
+ acAttach(where,{container:form,getItems:acWhereItems,
+  onSelect:function(e){acResolveType(form);acGo(e,form);}});
+ form.addEventListener("submit",function(ev){
+  acResolveType(form);
+  var q=where.value.trim(),scope=acScope();
+  if(scope&&!form.hasAttribute("data-geo-search"))
+   form.action="/gyms-in-"+scope+"/";
+  if(!q||!acIndex)return; // plain submit: scope country page + filters
+  var hits=acSuggest(acIndex,q,scope,8);
+  if(hits.length&&hits[0].score>=80){
+   var top=hits[0],tied=hits.filter(function(h){
+    return h.score>=top.score-2&&h.e.k==="Gym";});
+   // one clear place/gym match: go straight there (spelling corrected).
+   // several same-name gyms: fall through to the filtered list instead.
+   if(top.e.k!=="Gym"||tied.length<=1){
+    ev.preventDefault();acGo(top.e,form);return;}
+  }
+ });
+});
+// directory / country / city / area / stores search bars
+document.querySelectorAll("[data-filter-search]").forEach(function(input){
+ var wrap=document.createElement("span");wrap.className="ac-wrap";
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ acAttach(input,{container:wrap,getItems:acWhereItems,
+  onSelect:function(e){
+   if(e.u.split("?")[0]===location.pathname&&e.k==="Store"){
+    input.value=e.l;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    acSaveRecent(e);return;
+   }
+   acGo(e,null);}});
+});
+document.querySelectorAll("[data-pills-more]").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  var nav=btn.closest(".country-pills"),open=nav.classList.toggle("expanded");
+  btn.textContent=open?"Less":"More";
+  btn.setAttribute("aria-expanded",open?"true":"false");});});
+window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
+ suggest:acSuggest,categories:AC_CATS,scope:acScope,loadIndex:acLoadIndex};
 })();
