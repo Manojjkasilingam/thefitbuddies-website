@@ -47,6 +47,38 @@ function redirectByRole(){
  .catch(function(){location.href="/owner-dashboard/";});}
 window.TFBAuth={signIn:signIn,signUp:signUp,signOut:signOut,user:user,token:token,
  redirectByRole:redirectByRole};
+// Keep the session in memory too: some in-app email browsers block or drop
+// localStorage, which previously made a valid link look "expired" on submit.
+var memSession=null,_origSetSession=A.setSession,_origSession=A.session;
+A.setSession=function(sess){memSession=sess;
+ try{_origSetSession(sess);}catch(e){}};
+A.session=function(){if(memSession)return memSession;
+ try{return _origSession();}catch(e){return null;}};
+// ---- eye show/hide toggle on every password field (all portals)
+var EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.6 6.9C3.8 8.7 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/></svg>';
+function addEyeToggles(root){
+ (root||document).querySelectorAll('input[type="password"]:not([data-eye-done])')
+ .forEach(function(inp){
+  inp.setAttribute("data-eye-done","1");
+  var wrap=document.createElement("span");wrap.className="pw-wrap";
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="pw-eye";
+  btn.setAttribute("aria-label","Show password");
+  btn.setAttribute("aria-pressed","false");btn.innerHTML=EYE_OPEN;
+  btn.addEventListener("click",function(){
+   var show=inp.type==="password";
+   inp.type=show?"text":"password";
+   btn.innerHTML=show?EYE_OFF:EYE_OPEN;
+   btn.setAttribute("aria-label",show?"Hide password":"Show password");
+   btn.setAttribute("aria-pressed",show?"true":"false");
+   inp.focus();});
+  wrap.appendChild(btn);});}
+addEyeToggles(document);
+if(typeof MutationObserver!=="undefined"&&document.body){
+ new MutationObserver(function(){addEyeToggles(document);})
+ .observe(document.body,{childList:true,subtree:true});}
 document.querySelectorAll("[data-signout]").forEach(function(b){
  b.addEventListener("click",signOut);});
 
@@ -106,8 +138,9 @@ function submitSetPassword(fd,st){
   return;}
  if(pw!==cf){setStatus(st,"Passwords do not match. Please re-enter them.",false);return;}
  if(!token()){
-  setStatus(st,"Your sign-in link session has expired. Request a new link "+
-   "with 'Forgot password?' after signing in page reload.",false);return;}
+  setStatus(st,"Your sign-in link session has expired. Reload this page, "+
+   "enter your email and tap 'Forgot password?' to request a new link.",false);
+  return;}
  setStatus(st,"Setting your password...",true);
  fetch(T.supabaseUrl+"/auth/v1/user",{method:"PUT",
   headers:{"apikey":T.supabaseKey,"Authorization":"Bearer "+token(),
@@ -127,9 +160,45 @@ function submitSetPassword(fd,st){
  .catch(function(e){
   setStatus(st,"Could not set password: "+e.message+
    " If the link has expired, request a new one via 'Forgot password?'.",false);});}
+function showVerifyLink(tokenHash,type){
+ if(!loginForm){
+  location.replace("/owner-login/?token_hash="+encodeURIComponent(tokenHash)+
+   "&type="+encodeURIComponent(type));return;}
+ setPasswordMode=false;
+ var setPw=(type==="recovery"||type==="invite"||type==="signup");
+ loginForm.innerHTML="<h3>"+(setPw?"Set your password":"Confirm sign-in")+"</h3>"+
+  '<p class="fine">For your security this link is only verified when you tap '+
+  "the button below, so email scanners cannot use it up before you do.</p>"+
+  '<button class="btn" type="button" data-verify-link>'+
+  (setPw?"Continue to set password":"Continue")+"</button>"+
+  '<p class="form-status" data-form-status></p>';
+ var btn=$("[data-verify-link]",loginForm);
+ if(btn)btn.addEventListener("click",function(){
+  btn.disabled=true;
+  loginStatus("Verifying your link...",true);
+  authPost("verify",{type:type,token_hash:tokenHash})
+  .then(function(j){
+   try{history.replaceState(null,"",location.pathname);}catch(e){}
+   if(j&&j.access_token)A.setSession(j);
+   if(setPw)showSetPassword();else redirectByRole();})
+  .catch(function(e){
+   btn.disabled=false;
+   loginStatus("That sign-in link has expired or was already used. "+
+    "Request a new link with 'Forgot password?' on the sign-in form.",false);});});}
 function handleAuthLink(){
  var hash=location.hash?location.hash.slice(1):"";
  var params=new URLSearchParams(location.search);
+ // Scanner-proof links: /owner-login/?token_hash=...&type=recovery
+ // Nothing is verified (and the one-time token is not consumed) until the
+ // user taps Continue - email prefetch/scanners only load this page.
+ var tokenHash=params.get("token_hash"),qType=params.get("type")||"recovery";
+ if(tokenHash){showVerifyLink(tokenHash,qType);return;}
+ if(params.get("error")||params.get("error_description")){
+  try{history.replaceState(null,"",location.pathname);}catch(e){}
+  if(loginForm)loginStatus("That sign-in link has expired or was already "+
+   "used. Enter your email below and use 'Forgot password?' to request a "+
+   "new link.",false);
+  return;}
  if(hash){
   var hp=new URLSearchParams(hash);
   var err=hp.get("error"),errDesc=hp.get("error_description");
@@ -180,7 +249,7 @@ function handleAuthLink(){
 handleAuthLink();
 
 // ---- forgot password (on the login form)
-if(loginForm&&!setPasswordMode&&!$("[data-forgot-password]",loginForm)){
+if(loginForm&&!setPasswordMode&&$('[name="email"]',loginForm)&&!$("[data-forgot-password]",loginForm)){
  var fp=document.createElement("p");
  fp.className="fine";
  fp.innerHTML='<a href="#" data-forgot-password>Forgot password?</a>';
@@ -203,7 +272,7 @@ if(loginForm&&!setPasswordMode&&!$("[data-forgot-password]",loginForm)){
   .catch(function(){})
   .then(function(){
    setStatus(st,"Check your email - if an account exists for "+email+
-    ", we have sent a link to set a new password. The link expires in 1 hour.",
+    ", we have sent a link to set a new password. The link expires in 24 hours.",
     true);});});
 }
 

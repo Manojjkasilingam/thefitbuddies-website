@@ -142,6 +142,10 @@ box-shadow:0 6px 24px rgba(7,16,31,.07)}
 .form input,.form select,.form textarea{padding:.78rem .95rem;border:1px solid #ccc;border-radius:12px;
 font:inherit;background:#fff;width:100%}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.pw-wrap{position:relative;display:block}.pw-wrap input{padding-right:3.1rem!important}
+.pw-eye{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:.5rem;color:#44546a;line-height:0;border-radius:8px}
+.pw-eye:hover{color:var(--navy)}.pw-eye:focus-visible{outline:2px solid var(--gold)}
+.pw-eye svg{width:22px;height:22px;display:block}
 .form .row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
 .form-status{font-weight:700;margin:0}.form-status.ok{color:var(--ok)}.form-status.err{color:#c0392b}
 .fine{color:var(--muted);font-size:.88rem}
