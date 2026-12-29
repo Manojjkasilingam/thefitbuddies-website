@@ -117,7 +117,7 @@ function showMfaChallenge(factorId){
   'placeholder="123456"></label>'+
   '<button class="btn" type="submit">Verify &amp; continue</button> '+
   '<button class="btn btn-ghost" type="button" data-mfa-cancel>Cancel</button>'+
-  '<p class="form-status" data-form-status></p>'+
+  '<p class="form-status" data-form-status role="status" aria-live="polite"></p>'+
   '<p class="fine">Lost your authenticator? Contact the admin '+
   "via the <a href="/contact/">contact form</a> to reset two-factor authentication on your account.</p>";
  var inp=$('[name="mfa_code"]',form);if(inp)inp.focus();
@@ -224,7 +224,7 @@ function showSetPassword(){
   '<p class="fine">At least 6 characters - a longer password (10+ characters) '+
   "is strongly recommended.</p>"+
   '<button class="btn" type="submit">Set password &amp; continue</button>'+
-  '<p class="form-status" data-form-status></p>';
+  '<p class="form-status" data-form-status role="status" aria-live="polite"></p>';
  var first=$('[name="new_password"]',loginForm);
  if(first)first.focus();}
 function submitSetPassword(fd,st){
@@ -267,7 +267,7 @@ function showVerifyLink(tokenHash,type){
   "the button below, so email scanners cannot use it up before you do.</p>"+
   '<button class="btn" type="button" data-verify-link>'+
   (setPw?"Continue to set password":"Continue")+"</button>"+
-  '<p class="form-status" data-form-status></p>';
+  '<p class="form-status" data-form-status role="status" aria-live="polite"></p>';
  var btn=$("[data-verify-link]",loginForm);
  if(btn)btn.addEventListener("click",function(){
   btn.disabled=true;
@@ -429,7 +429,7 @@ if(dash){
     '<label>Address<input name="address" value="'+esc(g.address||"")+'"></label></div>'+
     '<label>Description<textarea name="description" rows="3">'+esc(g.description||"")+"</textarea></label>"+
     '<button class="btn" type="submit">Save changes</button>'+
-    '<p class="form-status" data-form-status></p></form>';}).join("");
+    '<p class="form-status" data-form-status role="status" aria-live="polite"></p></form>';}).join("");
    el.querySelectorAll("[data-shop-edit]").forEach(function(form){
     form.addEventListener("submit",function(ev){ev.preventDefault();
      var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
@@ -476,7 +476,7 @@ if(dash){
    '<label>Price indication<input name="price_indication" value="'+esc(g.price_indication||"")+
    '" placeholder="e.g. BHD 20/month"></label>'+
    '<button class="btn" type="submit">Save changes</button>'+
-   '<p class="form-status" data-form-status></p></form>';}).join("");
+   '<p class="form-status" data-form-status role="status" aria-live="polite"></p></form>';}).join("");
   el.querySelectorAll("[data-gym-edit]").forEach(function(form){
    form.addEventListener("submit",function(ev){ev.preventDefault();
     var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
@@ -568,7 +568,7 @@ if(admin){
    var el=$("#admin-profiles");if(!el)return;
    el.innerHTML=rows.length?rows.map(function(p){
     return "<tr><td>"+esc(p.email||p.id)+"</td><td>"+esc(p.role||"")+"</td><td>"+
-     esc(p.scope_area||p.scope_city||p.scope_country||"")+'</td><td><select data-role-for="'+esc(p.id)+'">'+
+     esc(p.scope_area||p.scope_city||p.scope_country||"")+'</td><td><select name="role" aria-label="Set role" data-role-for="'+esc(p.id)+'">'+
      ["gym_owner","area_rep","admin"].map(function(r){
       return '<option'+(p.role===r?" selected":"")+">"+r+"</option>";}).join("")+
      "</select></td></tr>";}).join("")

@@ -157,11 +157,12 @@ def category_row(link_mode=False):
 
 def search_pill(large=False):
     cls = "search-pill large" if large else "search-pill"
-    return f"""<form class="{cls}" action="/gyms-in-bahrain/" method="get" role="search"{" data-geo-search" if large else ""}>
-  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where"></label>
-  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
-  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
-  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
+    tool = "search_gyms_near_you" if large else "search_gyms"
+    return f"""<form class="{cls}" action="/gyms-in-bahrain/" method="get" role="search" toolname="{tool}" tooldescription="Search TheFitBuddies gym directory by city, area or gym name, optionally filtered by gym type and category. Use to find gyms in the GCC and India." toolautosubmit{" data-geo-search" if large else ""}>
+  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where" toolparamdescription="City, area or gym name to search for, for example Saar, Manama, Bangalore or Fitness First"></label>
+  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type" toolparamdescription="Gym audience type filter"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
+  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category" toolparamdescription="Gym category filter such as ladies only, 24/7, pool, classes, personal training, budget or premium"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
+  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
 </form>"""
 
 def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", canonical_path=None):
@@ -193,6 +194,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <meta name="twitter:image" content="{SITE}/assets/app-logo.svg">
 <meta name="theme-color" content="#07101f">
 <link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="TheFitBuddies llms.txt">
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -200,6 +202,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <link rel="stylesheet" href="/assets/style.css">
 {ld}{extra_head}</head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><canvas id="constellation" aria-hidden="true"></canvas>
   <div class="header-inner">
   {logo_html()}
@@ -207,12 +210,12 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
   <div class="header-actions">
     <a class="header-link" href="/list-your-gym/">List your gym</a>
     <a class="header-link hide-sm" href="/owner-login/">Owner login</a>
-    <button class="nav-toggle" aria-label="Menu" data-nav-toggle>&#9776;</button>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>&#9776;</button>
   </div>
   </div>
-  <nav class="site-nav" data-nav>{nav}<a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
+  <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav>{nav}<a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
 </header>
-<main>
+<main id="main">
 {body}
 </main>
 <footer class="site-footer">
@@ -220,21 +223,21 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
     <div>{logo_html()}
     <p>Gym discovery and free smart fitness tools for the GCC and India. An Ashvions initiative.</p>
     <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p></div>
-    <div><h4>Find a gym</h4>
+    <div><h2 class="footer-heading">Find a gym</h2>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
       <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-dubai/">Gyms in Dubai</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
       <a href="/gyms-in-bahrain/?saved=1">Saved Gyms</a>
       <a href="/supplements-in-bahrain/?saved=1">Saved Stores</a></div>
-    <div><h4>Tools</h4>
+    <div><h2 class="footer-heading">Tools</h2>
       <a href="/smart-fitness-tools/">Smart Fitness Tools</a><a href="/bmi-calculator/">BMI Calculator</a>
       <a href="/protein-intake-calculator/">Protein Calculator</a><a href="/tdee-calculator/">TDEE Calculator</a>
       <a href="/fitpulse-timer/">FitPulse Timer</a><a href="/meal-planner/">Meal Planner</a></div>
-    <div><h4>Gym owners</h4>
+    <div><h2 class="footer-heading">Gym owners</h2>
       <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
       <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
       <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/supplements/">Supplements guide</a></div>
-    <div><h4>Company</h4>
+    <div><h2 class="footer-heading">Company</h2>
       <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
@@ -242,11 +245,11 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
   <p class="footer-note">&copy; {date.today().year} TheFitBuddies by Ashvions. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
 </footer>
 <nav class="bottom-nav" aria-label="Mobile">
-  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
-  <a href="/gyms-in-bahrain/?saved=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
-  <a href="/smart-fitness-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
-  <a href="/contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
-  <a href="/owner-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
+  <a href="/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
+  <a href="/gyms-in-bahrain/?saved=1"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
+  <a href="/smart-fitness-tools/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
+  <a href="/contact/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
+  <a href="/owner-login/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
 </nav>
 <script src="/assets/config.js"></script>
 <script src="/assets/app.js"></script>
@@ -335,7 +338,7 @@ def gym_card(g):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
     photo = (real_photos(g) or [None])[0]
-    media = (f'<img loading="lazy" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
+    media = (f'<img loading="lazy" width="1200" height="1104" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
              if photo else f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>')
     p = pick_price(g)
     if p:
@@ -357,7 +360,7 @@ def gym_card(g):
   <div class="card-media-wrap">
     <a class="card-media" href="{gym_url(g)}">{media}</a>
     <span class="badge">{esc(g.get('type') or 'Gym')}</span>
-    <button type="button" class="heart" data-save="{esc(g['slug'])}" aria-label="Save {esc(g['name'])}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+    <button type="button" class="heart" data-save="{esc(g['slug'])}" aria-label="Save {esc(g['name'])}" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
     <h3><a href="{gym_url(g)}">{esc(g['name'])}</a></h3>
@@ -371,15 +374,15 @@ def country_selector(current=""):
     opts = "".join(
         f'<option value="/gyms-in-{slug}/"{" selected" if name == current else ""}>{name}</option>'
         for name, slug, _cur, _blurb in COUNTRIES)
-    return (f'<select class="country-select" aria-label="Country" '
+    return (f'<select class="country-select" name="country" aria-label="Country" '
             f'onchange="if(this.value)location.href=this.value">{opts}</select>')
 
 def listing_controls(placeholder="Search gyms, areas...", country=""):
     return f"""<div class="listing-tools">
   <div class="filter-bar">
   {country_selector(country)}
-  <input type="search" data-filter-search placeholder="{placeholder}" aria-label="Search listings">
-  <select data-filter-type aria-label="Filter by type">
+  <input type="search" name="filter_q" data-filter-search placeholder="{placeholder}" aria-label="Search listings">
+  <select name="filter_type" data-filter-type aria-label="Filter by type">
     <option value="">All types</option><option value="mixed">Mixed</option>
     <option value="ladies">Ladies</option><option value="men">Men only</option>
   </select>
@@ -389,16 +392,20 @@ def listing_controls(placeholder="Search gyms, areas...", country=""):
   </div>
   </div>
   {category_row()}
-  <p class="result-count" data-result-count></p>
+  <p class="result-count" data-result-count role="status" aria-live="polite"></p>
 </div>"""
 
 def enquiry_form(gym_slug="", heading="Ask about membership"):
-    return f"""<form class="panel form" id="enquiry-form" data-enquiry-form data-gym-slug="{esc(gym_slug)}">
+    tool = "send_gym_enquiry" if gym_slug else "send_contact_message"
+    desc = ("Send a membership enquiry about this gym to TheFitBuddies. Requires the sender name and phone; the team replies by email. Ask the user to confirm before submitting personal details."
+            if gym_slug else
+            "Send a message to TheFitBuddies via the contact form. Requires the sender name and phone; the team replies by email. Ask the user to confirm before submitting personal details.")
+    return f"""<form class="panel form" id="enquiry-form" data-enquiry-form data-gym-slug="{esc(gym_slug)}" toolname="{tool}" tooldescription="{desc}">
   <h3>{esc(heading)}</h3>
-  <label>Your name<input name="name" required autocomplete="name"></label>
-  <label>Phone / WhatsApp<input name="phone" required autocomplete="tel"></label>
-  <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
-  <label>Message<textarea name="message" rows="3" placeholder="Hi, please share membership prices and timings."></textarea></label>
+  <label>Your name<input name="name" required autocomplete="name" toolparamdescription="Full name of the person sending the enquiry"></label>
+  <label>Phone / WhatsApp<input name="phone" required autocomplete="tel" toolparamdescription="Phone or WhatsApp number the gym or team can reply to"></label>
+  <label>Email (optional)<input name="email" type="email" autocomplete="email" toolparamdescription="Optional email address for the reply"></label>
+  <label>Message<textarea name="message" rows="3" placeholder="Hi, please share membership prices and timings." toolparamdescription="Question for the gym, for example membership prices, timings or a trial"></textarea></label>
   <button class="btn" type="submit">Send enquiry</button>
   <p class="form-status" data-form-status role="status"></p>
   <p class="fine">Send the form and we will reply by email.</p>
@@ -1239,6 +1246,30 @@ html,body{max-width:100%;overflow-x:clip}
  .cat-item{font-size:.68rem}
 }
 
+/* ===== agent-ready / accessibility / CLS (2026-12-29) ===== */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;
+overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:1rem;top:-4rem;z-index:100;background:var(--gold);
+color:var(--navy);font-weight:800;padding:.7rem 1.1rem;border-radius:0 0 12px 12px;transition:top .15s}
+.skip-link:focus{top:0;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.site-footer .footer-heading{color:#fff;margin:.2rem 0 .75rem;font-size:1rem}
+img{height:auto}
+.card-media img{height:auto}
+.gallery img{aspect-ratio:16/10}
+.gallery .g-side img{aspect-ratio:8/5}
+.logo-img{aspect-ratio:320/145}
+.site-footer .logo-img{aspect-ratio:320/145}
+.result-count{min-height:1.45em}
+.form-status{min-height:1.45em}
+.form-status.ok{color:#4ade80}
+.form-status.err{color:#fca5a5}
+.timer-phase{color:var(--gold)}
+.footer-note{color:#a9bccd}
+.geo-mini{min-height:58px}
+[data-featured-grid]{min-height:420px}
+@media(max-width:820px){[data-featured-grid]{min-height:640px}}
+
 """
 
 APP_JS = r"""
@@ -1281,7 +1312,7 @@ window.TFBApi={
 };
 // mobile nav
 var toggle=document.querySelector("[data-nav-toggle]"),nav=document.querySelector("[data-nav]");
-if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("open");});
+if(toggle&&nav)toggle.addEventListener("click",function(){var open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",open?"true":"false");});
 
 // ---- hybrid homepage geo-personalization (privacy-light, no cookies, no redirect)
 // Order: saved choice > timezone > language region > IP geo fallback.
@@ -1636,11 +1667,11 @@ function acDefaults(scope){
 function acEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var AC_ICONS={
- pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>',
- gym:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
- store:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
- type:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
- clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
+ pin:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>',
+ gym:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
+ store:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ type:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
+ clock:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
 function acIcon(e,group){
  if(group==="Recent")return AC_ICONS.clock;
  if(e.k==="Gym")return AC_ICONS.gym;
@@ -1792,6 +1823,8 @@ document.querySelectorAll("form.search-pill").forEach(function(form){
   typeInput.type="search";typeInput.placeholder="Any type";
   typeInput.setAttribute("aria-label","Type");
   typeInput.setAttribute("data-ac-type","1");
+  typeInput.name="type_query";
+  typeInput.setAttribute("toolparamdescription","Gym type or category, for example ladies only, 24/7, pool or premium");
   var hidType=document.createElement("input");
   hidType.type="hidden";hidType.name="type";
   var hidCat=document.createElement("input");
@@ -1856,6 +1889,39 @@ document.querySelectorAll("[data-pills-more]").forEach(function(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");});});
 window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
  suggest:acSuggest,categories:AC_CATS,scope:acScope,loadIndex:acLoadIndex};
+// WebMCP imperative tool (progressive enhancement; declarative form tools
+// above cover browsers/agents that read form annotations).
+(function(){
+ var mc=(typeof document!=="undefined"&&document.modelContext)||
+        (typeof navigator!=="undefined"&&navigator.modelContext);
+ if(!mc||typeof mc.registerTool!=="function")return;
+ try{
+  var p=mc.registerTool({
+   name:"find_gyms",
+   title:"Find gyms on TheFitBuddies",
+   description:"Search TheFitBuddies gym directory across the GCC and India by city, area, gym name or category. Returns matching places and gyms with their page URLs. Read-only; does not send enquiries.",
+   inputSchema:{type:"object",properties:{
+     query:{type:"string",description:"City, area, gym name or category, for example Saar, ladies gyms in Bahrain, or Bangalore"},
+     country:{type:"string",enum:["bahrain","uae","saudi-arabia","india","kuwait","qatar","oman"],
+       description:"Optional country slug to scope results"},
+     limit:{type:"integer",minimum:1,maximum:20,description:"Maximum results, default 8"}},
+    required:["query"]},
+   annotations:{readOnlyHint:true},
+   execute:function(input){
+    var q=String((input&&input.query)||"").trim();
+    var limit=Math.min(20,Math.max(1,parseInt(input&&input.limit,10)||8));
+    if(!q)return Promise.resolve("Provide a city, area, gym name or category to search.");
+    return acLoadIndex().then(function(index){
+     var hits=acSuggest(index,q,(input&&input.country)||null,limit);
+     if(!hits.length)return "No matches on TheFitBuddies for: "+q;
+     return hits.map(function(h){var e=h.e;
+      return e.l+" ("+e.k+") - "+(e.s||"")+" - https://thefitbuddies.com"+e.u;
+     }).join("\n");
+    });
+   }});
+  if(p&&typeof p.catch==="function")p.catch(function(){});
+ }catch(e){}
+})();
 })();
 """
 
@@ -1978,7 +2044,7 @@ function showMfaChallenge(factorId){
   'placeholder="123456"></label>'+
   '<button class="btn" type="submit">Verify &amp; continue</button> '+
   '<button class="btn btn-ghost" type="button" data-mfa-cancel>Cancel</button>'+
-  '<p class="form-status" data-form-status></p>'+
+  '<p class="form-status" data-form-status role="status" aria-live="polite"></p>'+
   '<p class="fine">Lost your authenticator? Contact the admin '+
   "via the <a href="/contact/">contact form</a> to reset two-factor authentication on your account.</p>";
  var inp=$('[name="mfa_code"]',form);if(inp)inp.focus();
@@ -2085,7 +2151,7 @@ function showSetPassword(){
   '<p class="fine">At least 6 characters - a longer password (10+ characters) '+
   "is strongly recommended.</p>"+
   '<button class="btn" type="submit">Set password &amp; continue</button>'+
-  '<p class="form-status" data-form-status></p>';
+  '<p class="form-status" data-form-status role="status" aria-live="polite"></p>';
  var first=$('[name="new_password"]',loginForm);
  if(first)first.focus();}
 function submitSetPassword(fd,st){
@@ -2128,7 +2194,7 @@ function showVerifyLink(tokenHash,type){
   "the button below, so email scanners cannot use it up before you do.</p>"+
   '<button class="btn" type="button" data-verify-link>'+
   (setPw?"Continue to set password":"Continue")+"</button>"+
-  '<p class="form-status" data-form-status></p>';
+  '<p class="form-status" data-form-status role="status" aria-live="polite"></p>';
  var btn=$("[data-verify-link]",loginForm);
  if(btn)btn.addEventListener("click",function(){
   btn.disabled=true;
@@ -2290,7 +2356,7 @@ if(dash){
     '<label>Address<input name="address" value="'+esc(g.address||"")+'"></label></div>'+
     '<label>Description<textarea name="description" rows="3">'+esc(g.description||"")+"</textarea></label>"+
     '<button class="btn" type="submit">Save changes</button>'+
-    '<p class="form-status" data-form-status></p></form>';}).join("");
+    '<p class="form-status" data-form-status role="status" aria-live="polite"></p></form>';}).join("");
    el.querySelectorAll("[data-shop-edit]").forEach(function(form){
     form.addEventListener("submit",function(ev){ev.preventDefault();
      var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
@@ -2337,7 +2403,7 @@ if(dash){
    '<label>Price indication<input name="price_indication" value="'+esc(g.price_indication||"")+
    '" placeholder="e.g. BHD 20/month"></label>'+
    '<button class="btn" type="submit">Save changes</button>'+
-   '<p class="form-status" data-form-status></p></form>';}).join("");
+   '<p class="form-status" data-form-status role="status" aria-live="polite"></p></form>';}).join("");
   el.querySelectorAll("[data-gym-edit]").forEach(function(form){
    form.addEventListener("submit",function(ev){ev.preventDefault();
     var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
@@ -2429,7 +2495,7 @@ if(admin){
    var el=$("#admin-profiles");if(!el)return;
    el.innerHTML=rows.length?rows.map(function(p){
     return "<tr><td>"+esc(p.email||p.id)+"</td><td>"+esc(p.role||"")+"</td><td>"+
-     esc(p.scope_area||p.scope_city||p.scope_country||"")+'</td><td><select data-role-for="'+esc(p.id)+'">'+
+     esc(p.scope_area||p.scope_city||p.scope_country||"")+'</td><td><select name="role" aria-label="Set role" data-role-for="'+esc(p.id)+'">'+
      ["gym_owner","area_rep","admin"].map(function(r){
       return '<option'+(p.role===r?" selected":"")+">"+r+"</option>";}).join("")+
      "</select></td></tr>";}).join("")
@@ -2893,7 +2959,7 @@ if(tool==="fitquest"){
   var done={};try{done=JSON.parse(localStorage.getItem("tfb_quest")||"{}");}catch(e){}
   if(!listEl)return;
   listEl.innerHTML=QUESTS.map(function(q,i){
-   return '<label style="display:block;padding:.45rem 0"><input type="checkbox" data-quest="'+i+
+   return '<label style="display:block;padding:.45rem 0"><input type="checkbox" name="quest_day" data-quest="'+i+
     '"'+(done[i]?" checked":"")+"> Day "+(i+1)+": "+q+"</label>";}).join("")+
    '<p><b>'+Object.keys(done).filter(function(k){return done[k];}).length+" / "+QUESTS.length+
    " quests complete</b></p>";
@@ -2936,10 +3002,12 @@ if(tool==="consistency"){
 # slug, name, icon, blurb, category, form-html, how-it-works copy
 def fld(label, name, typ="number", attrs="", val=""):
     v = f' value="{val}"' if val else ""
-    return f'<label>{label}<input name="{name}" type="{typ}" {attrs}{v}></label>'
+    return (f'<label>{label}<input name="{name}" type="{typ}" {attrs}{v} '
+            f'toolparamdescription="{esc(label)}"></label>')
 def sel(label, name, options):
     opts = "".join(f'<option value="{v}">{t}</option>' for v, t in options)
-    return f'<label>{label}<select name="{name}">{opts}</select></label>'
+    return (f'<label>{label}<select name="{name}" '
+            f'toolparamdescription="{esc(label)}">{opts}</select></label>')
 SEX = sel("Sex", "sex", [("male", "Male"), ("female", "Female")])
 ACT_SEL = sel("Activity level", "activity", [("sedentary", "Sedentary (desk job)"),
     ("light", "Light (1-3 sessions/week)"), ("moderate", "Moderate (3-5 sessions/week)"),
@@ -3115,7 +3183,10 @@ def build_tools():
             submit = "Calculate"
         form_block = ""
         if form_html:
-            form_block = (f'<form class="panel form" data-tool-form>{form_html}'
+            _auto = " toolautosubmit" if slug not in ("fitpulse-timer",) else ""
+            form_block = (f'<form class="panel form" data-tool-form '
+                          f'toolname="{slug.replace("-", "_")}" '
+                          f'tooldescription="{esc(name)}: {esc(blurb)} {esc(how)} Free fitness estimate, not medical advice."{_auto}>{form_html}'
                           f'<button class="btn" type="submit">{submit}</button></form>')
         related = [x for x in TOOLS if x[4] == cat and x[0] != slug][:3]
         body = f"""
@@ -3152,7 +3223,7 @@ def build_tools():
 {crumbs([("Home", "/"), ("Smart Fitness Tools", "/smart-fitness-tools/"), (name, None)])}
 <p class="eyebrow">Smart fitness tools</p><h1>{esc(name)}</h1><p>{esc(blurb)}</p>
 </div></section>
-<div class="wrap"><div class="grid">{''.join(tool_card(t) for t in tools)}</div>
+<div class="wrap"><h2 class="visually-hidden">{esc(name)} list</h2><div class="grid">{''.join(tool_card(t) for t in tools)}</div>
 <div class="cta-band"><h2>Tools tell you the numbers. A gym gets you the results.</h2>
 <p>Browse verified listings across the GCC and India.</p>
 <a class="btn" href="/gyms-in-bahrain/">Find a gym</a></div></div>"""
@@ -3252,6 +3323,7 @@ def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place=
 <div class="wrap" data-gym-listing="{esc(listing_country)}">
 {listing_controls(country=listing_country)}
 <p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
+<h2 class="visually-hidden">{esc(title)} listings</h2>
 <div class="grid" data-gym-grid>{cards}</div>
 <div class="area-view hidden" data-area-view>{area_html}</div>
 {listing_faq(faq_place, gyms)[0] if faq_place and gyms else ""}
@@ -3418,11 +3490,11 @@ def build_gym_detail(g, all_gyms, gym_offers):
     path = gym_url(g)
     photos = real_photos(g)
     if len(photos) >= 3:
-        gallery = (f'<div class="gallery"><img src="{esc(photos[0])}" alt="{esc(g["name"])} gym in {esc(place)}">'
-                   f'<div class="g-side"><img loading="lazy" src="{esc(photos[1])}" alt="{esc(g["name"])} training area">'
-                   f'<img loading="lazy" src="{esc(photos[2])}" alt="{esc(g["name"])} equipment"></div></div>')
+        gallery = (f'<div class="gallery"><img width="1600" height="1000" fetchpriority="high" src="{esc(photos[0])}" alt="{esc(g["name"])} gym in {esc(place)}">'
+                   f'<div class="g-side"><img loading="lazy" width="800" height="500" src="{esc(photos[1])}" alt="{esc(g["name"])} training area">'
+                   f'<img loading="lazy" width="800" height="500" src="{esc(photos[2])}" alt="{esc(g["name"])} equipment"></div></div>')
     elif photos:
-        gallery = (f'<div class="gallery single"><img src="{esc(photos[0])}" '
+        gallery = (f'<div class="gallery single"><img width="1600" height="1000" fetchpriority="high" src="{esc(photos[0])}" '
                    f'alt="{esc(g["name"])} gym in {esc(place)}"></div>')
     else:
         gallery = f'<div class="gallery single"><div class="gallery-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div></div>'
@@ -3556,7 +3628,7 @@ Claim it free to update photos, prices, hours and offers.</p>
 def shop_card(s):
     place = ", ".join(x for x in [s.get("area"), s.get("city")] if x)
     return f"""<article class="card" data-search="{esc((s['name']+' '+place).lower())}" data-type="" data-store-card="{esc(slugify(s['name']))}">
-<div class="card-body"><h3>{esc(s['name'])} <button type="button" class="heart heart-inline" data-save-store="{esc(slugify(s['name']))}" aria-label="Save {esc(s['name'])}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button></h3>
+<div class="card-body"><h3>{esc(s['name'])} <button type="button" class="heart heart-inline" data-save-store="{esc(slugify(s['name']))}" aria-label="Save {esc(s['name'])}" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button></h3>
 <p class="card-place">{esc(place)}, {esc(s.get('country') or 'Bahrain')}</p>
 <p>{esc(s.get('description') or '')}</p>
 <p class="card-meta">{esc(s.get('address') or '')}</p>
@@ -3578,6 +3650,7 @@ def build_shops(shops):
 <p class="eyebrow">Supplement Stores</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
 <div class="wrap">{listing_controls("Search supplement stores or areas...", country="Bahrain")}
 <p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
+<h2 class="visually-hidden">Supplement store listings</h2>
 <div class="grid">{cards}</div>
 <div class="cta-band"><h2>Run a supplement store?</h2>
 <p>Get listed free and reach gym-goers across Bahrain.</p>
@@ -3591,7 +3664,7 @@ def build_shops(shops):
 {crumbs([("Home", "/"), ("Supplements", None)])}
 <p class="eyebrow">Guides &amp; stores</p><h1>Supplements</h1>
 <p>What actually works, what to skip, and where to buy it in Bahrain.</p></div></section>
-<div class="wrap"><div class="grid">
+<div class="wrap"><h2 class="visually-hidden">Supplement guides</h2><div class="grid">
 <article class="card tool-card"><div class="tool-ico">🥩</div><h3>Protein first</h3>
 <p>Hit your daily protein target before buying anything else.</p>
 <a class="btn btn-small" href="/protein-intake-calculator/">Protein calculator</a></article>
@@ -3735,7 +3808,7 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <span class="geo-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
 <span class="geo-mini-text"><span data-geo-label>Showing all countries</span>
 <small>no tracking &middot; change anytime</small></span>
-<select data-geo-select aria-label="Choose country">{geo_options}</select>
+<select name="country" data-geo-select aria-label="Choose country">{geo_options}</select>
 </div>
 </div>
 {country_pills_html}
@@ -4013,7 +4086,7 @@ That is 90% of the game. Find a place to train in our
 <section class="page-hero"><div class="inner">{crumbs([("Home", "/"), ("Bahrain Fitness Trends", None)])}
 <p class="eyebrow">Blog</p><h1>Bahrain Fitness Trends</h1>
 <p>Gyms, workouts and health insights for Bahrain and the GCC.</p></div></section>
-<div class="wrap"><div class="grid">
+<div class="wrap"><h2 class="visually-hidden">Latest articles</h2><div class="grid">
 <article class="card tool-card"><div class="tool-ico">🥩</div>
 <h3><a href="{article_path}">How Much Protein Should You Eat Per Day?</a></h3>
 <p>The complete guide: targets by goal, timing, and local protein sources.</p>
@@ -4082,7 +4155,7 @@ def build_portals(data):
         <p><a href="/claim-your-gym/">Claim your gym</a> to control prices, timings, photos and contact details.</p>
         <h3>Can supplement stores list too?</h3>
         <p>Yes - supplement stores list free alongside gyms; mention your store in the form.</p></div>
-        <form class="panel form" data-listing-form>
+        <form class="panel form" data-listing-form toolname="submit_gym_listing" tooldescription="Submit a free gym or supplement store listing to TheFitBuddies directory for the GCC and India. The team verifies via official phone, Instagram or email before publishing. Ask the owner to confirm before submitting personal details.">
         <h3>Gym details</h3>
         <label>Gym / shop name<input name="gym_name" required></label>
         <div class="row"><label>Country<select name="country">
@@ -4099,7 +4172,7 @@ def build_portals(data):
         <label>Message<textarea name="message" rows="3"
         placeholder="Anything else we should know about your gym?"></textarea></label>
         <button class="btn" type="submit">Submit free listing</button>
-        <p class="form-status" data-form-status></p></form></div>""")
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p></form></div>""")
     # claim
     portal_page("/claim-your-gym/", "Claim Your Gym Listing - Gym Owners",
         "Gym and supplement store owners in Bahrain, UAE, Saudi Arabia and India: claim your TheFitBuddies listing free to update prices, timings, photos and WhatsApp contact yourself.",
@@ -4115,7 +4188,7 @@ def build_portals(data):
         <li><span class="step-n">4</span><div><b>You set your password</b>
         <span>Only you ever know it. Then your dashboard opens - your listing only.</span></div></li>
         </ol></div>
-        <form class="panel form" data-claim-form>
+        <form class="panel form" data-claim-form toolname="submit_gym_claim" tooldescription="Claim an existing TheFitBuddies gym or supplement store listing as its owner. Admin verifies via official channels, then emails a one-time invite to set a password. Ask the owner to confirm before submitting personal details.">
         <h3>Claim form</h3>
         <label>Your gym / shop<select name="gym_slug" required>
         <option value="">Select your gym or shop...</option>
@@ -4127,7 +4200,7 @@ def build_portals(data):
         <label>Proof / message<textarea name="message" rows="3"
         placeholder="Your role at the gym, business licence, Instagram handle..."></textarea></label>
         <button class="btn" type="submit">Submit claim</button>
-        <p class="form-status" data-form-status></p></form></div>""")
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p></form></div>""")
     # owner login
     portal_page("/owner-login/", "Owner Login",
         "Sign in to manage your gym listing, or create a free owner account.",
@@ -4142,7 +4215,7 @@ def build_portals(data):
         <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
         <button class="btn" type="submit">Sign in</button>
         <a class="btn btn-ghost" href="/claim-your-gym/">Claim your gym</a>
-        <p class="form-status" data-form-status></p>
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p>
         <p class="fine">Trouble signing in? <a href="/contact/">Contact us</a> and we will reply by email.</p>
         </form></div>""", noindex=True)
     # owner dashboard
@@ -4197,7 +4270,7 @@ def build_portals(data):
         <div class="detail-grid"><div class="prose">
         <p>Area reps onboard local gyms, verify prices and timings, and help owners claim their
         listings. Tell us your area and local fitness connections.</p></div>
-        <form class="panel form" data-listing-form>
+        <form class="panel form" data-listing-form toolname="apply_area_rep" tooldescription="Apply to become a TheFitBuddies area representative who onboards and verifies local gyms. Ask the applicant to confirm before submitting personal details.">
         <label>Your name<input name="name" required></label>
         <div class="row"><label>Phone / WhatsApp<input name="phone" required></label>
         <label>Email<input name="email" type="email" required></label></div>
@@ -4207,7 +4280,7 @@ def build_portals(data):
         <label>Why you<textarea name="details" rows="3"
         placeholder="Gyms you know, fitness background, languages..."></textarea></label>
         <button class="btn" type="submit">Apply</button>
-        <p class="form-status" data-form-status></p></form></div></div>""", noindex=True)
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p></form></div></div>""", noindex=True)
 
 # ---------------------------------------------------------------- redirects + main
 REDIRECTS = {
@@ -4318,6 +4391,55 @@ def main():
         f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /owner-dashboard/\n"
         f"Disallow: /owner-login/\nDisallow: /area-rep/\nSitemap: {SITE}/sitemap.xml\n")
     write_file(INDEXNOW_KEY + ".txt", INDEXNOW_KEY + "\n")
+    # llms.txt: machine-readable site map for AI agents (llmstxt.org format)
+    _by_country = {}
+    for _g in data["gyms"]:
+        _by_country[_g["country"]] = _by_country.get(_g["country"], 0) + 1
+    _country_links = "\n".join(
+        f"- [Gyms in {name}]({SITE}/gyms-in-{slug}/): {_by_country.get(name, 0)} gyms listed. {blurb}"
+        for name, slug, _cur, blurb in COUNTRIES)
+    _tool_links = "\n".join(
+        f"- [{t[1]}]({SITE}/{t[0]}/): {t[3]}" for t in TOOLS)
+    write_file("llms.txt", f"""# TheFitBuddies
+
+> TheFitBuddies is a gym discovery directory for the GCC and India with {len(data['gyms'])} gyms, {len(data['shops'])} supplement stores and {len(TOOLS)} free fitness tools. Fitness is a habit woven into your DNA; the right company protects it. Gym owners can list and claim their gym free.
+
+Base URL: {SITE}/
+
+Key facts for agents:
+- Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. Listings are deepest in Bahrain and India; Kuwait, Qatar and Oman listings are being verified.
+- Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published, with sources. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
+- Contact is by web form only; no email address or phone number for TheFitBuddies itself is published. Gyms show their own WhatsApp or phone contact on their listing where available.
+- Search works by city, area or gym name, for example {SITE}/gyms-in-bahrain/?q=Saar or the search form on any page. Category filters include ladies only, 24/7, pool, classes, personal training, budget and premium.
+- Full URL list: {SITE}/sitemap.xml. Machine-readable gym index: {SITE}/assets/gyms.json and {SITE}/assets/search-index.json.
+
+## Find a gym
+{_country_links}
+- [Best gyms in Bahrain]({SITE}/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness.
+- [Ladies gyms in Bahrain]({SITE}/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections.
+- [Supplement stores in Bahrain]({SITE}/supplements-in-bahrain/): Protein, creatine, vitamins and equipment stores.
+
+## Gym owners
+- [List your gym free]({SITE}/list-your-gym/): Add a gym or supplement store listing free; verified via official phone, Instagram or email.
+- [Claim your gym]({SITE}/claim-your-gym/): Owners claim an existing listing to control prices, timings and photos; admin approval emails a one-time invite.
+- [Owner login]({SITE}/owner-login/): Invite-only sign-in for verified owners, protected by optional 2FA.
+- [Contact]({SITE}/contact/): Contact form; replies by email.
+
+## Free fitness tools
+- [Smart Fitness Tools]({SITE}/smart-fitness-tools/): All {len(TOOLS)} free calculators and planners.
+{_tool_links}
+
+## Company
+- [About us]({SITE}/about-us/): Why FitBuddies and how listings are verified.
+- [FAQ]({SITE}/faq/): Common questions from members and gym owners.
+- [Bahrain Fitness Trends]({SITE}/bahrain-fitness-trends/): Articles on training and nutrition.
+- [Privacy policy]({SITE}/privacy-policy/): How enquiry and claim data is handled.
+- [Terms]({SITE}/terms/): Terms of use for the directory and tools.
+
+## Optional
+- [Sitemap]({SITE}/sitemap.xml): Every indexable page.
+- [Gym index JSON]({SITE}/assets/gyms.json): Machine-readable list of gyms with place, price indication and URL.
+""")
     write_file("CNAME", "thefitbuddies.com\n")
     write_file(".nojekyll", "")
     total = len(PAGES)

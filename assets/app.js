@@ -38,7 +38,7 @@ window.TFBApi={
 };
 // mobile nav
 var toggle=document.querySelector("[data-nav-toggle]"),nav=document.querySelector("[data-nav]");
-if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("open");});
+if(toggle&&nav)toggle.addEventListener("click",function(){var open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",open?"true":"false");});
 
 // ---- hybrid homepage geo-personalization (privacy-light, no cookies, no redirect)
 // Order: saved choice > timezone > language region > IP geo fallback.
@@ -393,11 +393,11 @@ function acDefaults(scope){
 function acEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var AC_ICONS={
- pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>',
- gym:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
- store:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
- type:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
- clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
+ pin:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>',
+ gym:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
+ store:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ type:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
+ clock:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
 function acIcon(e,group){
  if(group==="Recent")return AC_ICONS.clock;
  if(e.k==="Gym")return AC_ICONS.gym;
@@ -549,6 +549,8 @@ document.querySelectorAll("form.search-pill").forEach(function(form){
   typeInput.type="search";typeInput.placeholder="Any type";
   typeInput.setAttribute("aria-label","Type");
   typeInput.setAttribute("data-ac-type","1");
+  typeInput.name="type_query";
+  typeInput.setAttribute("toolparamdescription","Gym type or category, for example ladies only, 24/7, pool or premium");
   var hidType=document.createElement("input");
   hidType.type="hidden";hidType.name="type";
   var hidCat=document.createElement("input");
@@ -613,4 +615,37 @@ document.querySelectorAll("[data-pills-more]").forEach(function(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");});});
 window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
  suggest:acSuggest,categories:AC_CATS,scope:acScope,loadIndex:acLoadIndex};
+// WebMCP imperative tool (progressive enhancement; declarative form tools
+// above cover browsers/agents that read form annotations).
+(function(){
+ var mc=(typeof document!=="undefined"&&document.modelContext)||
+        (typeof navigator!=="undefined"&&navigator.modelContext);
+ if(!mc||typeof mc.registerTool!=="function")return;
+ try{
+  var p=mc.registerTool({
+   name:"find_gyms",
+   title:"Find gyms on TheFitBuddies",
+   description:"Search TheFitBuddies gym directory across the GCC and India by city, area, gym name or category. Returns matching places and gyms with their page URLs. Read-only; does not send enquiries.",
+   inputSchema:{type:"object",properties:{
+     query:{type:"string",description:"City, area, gym name or category, for example Saar, ladies gyms in Bahrain, or Bangalore"},
+     country:{type:"string",enum:["bahrain","uae","saudi-arabia","india","kuwait","qatar","oman"],
+       description:"Optional country slug to scope results"},
+     limit:{type:"integer",minimum:1,maximum:20,description:"Maximum results, default 8"}},
+    required:["query"]},
+   annotations:{readOnlyHint:true},
+   execute:function(input){
+    var q=String((input&&input.query)||"").trim();
+    var limit=Math.min(20,Math.max(1,parseInt(input&&input.limit,10)||8));
+    if(!q)return Promise.resolve("Provide a city, area, gym name or category to search.");
+    return acLoadIndex().then(function(index){
+     var hits=acSuggest(index,q,(input&&input.country)||null,limit);
+     if(!hits.length)return "No matches on TheFitBuddies for: "+q;
+     return hits.map(function(h){var e=h.e;
+      return e.l+" ("+e.k+") - "+(e.s||"")+" - https://thefitbuddies.com"+e.u;
+     }).join("\n");
+    });
+   }});
+  if(p&&typeof p.catch==="function")p.catch(function(){});
+ }catch(e){}
+})();
 })();

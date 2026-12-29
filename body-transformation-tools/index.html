@@ -17,6 +17,7 @@
 <meta name="twitter:image" content="https://thefitbuddies.com/assets/app-logo.svg">
 <meta name="theme-color" content="#07101f">
 <link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="TheFitBuddies llms.txt">
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,30 +25,31 @@
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><canvas id="constellation" aria-hidden="true"></canvas>
   <div class="header-inner">
   <a class="logo" href="/" aria-label="TheFitBuddies home"><img class="logo-img" src="/assets/logo.svg" alt="The Fit Buddies" width="320" height="145"></a>
-  <form class="search-pill" action="/gyms-in-bahrain/" method="get" role="search">
-  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where"></label>
-  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
-  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
-  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
+  <form class="search-pill" action="/gyms-in-bahrain/" method="get" role="search" toolname="search_gyms" tooldescription="Search TheFitBuddies gym directory by city, area or gym name, optionally filtered by gym type and category. Use to find gyms in the GCC and India." toolautosubmit>
+  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where" toolparamdescription="City, area or gym name to search for, for example Saar, Manama, Bangalore or Fitness First"></label>
+  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type" toolparamdescription="Gym audience type filter"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
+  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category" toolparamdescription="Gym category filter such as ladies only, 24/7, pool, classes, personal training, budget or premium"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
+  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
 </form>
   <div class="header-actions">
     <a class="header-link" href="/list-your-gym/">List your gym</a>
     <a class="header-link hide-sm" href="/owner-login/">Owner login</a>
-    <button class="nav-toggle" aria-label="Menu" data-nav-toggle>&#9776;</button>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>&#9776;</button>
   </div>
   </div>
-  <nav class="site-nav" data-nav><a href="/gyms-in-bahrain/">Bahrain</a><a href="/gyms-in-uae/">UAE</a><a href="/gyms-in-saudi-arabia/">Saudi</a><a href="/gyms-in-india/">India</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/smart-fitness-tools/">Smart Tools</a><a href="/bahrain-fitness-trends/">Blog</a><a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
+  <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav><a href="/gyms-in-bahrain/">Bahrain</a><a href="/gyms-in-uae/">UAE</a><a href="/gyms-in-saudi-arabia/">Saudi</a><a href="/gyms-in-india/">India</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/smart-fitness-tools/">Smart Tools</a><a href="/bahrain-fitness-trends/">Blog</a><a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
 </header>
-<main>
+<main id="main">
 
 <section class="page-hero"><div class="inner">
 <nav class="crumbs"><a href="/">Home</a> &rsaquo; <a href="/smart-fitness-tools/">Smart Fitness Tools</a> &rsaquo; <span>Body Transformation Tools</span></nav>
 <p class="eyebrow">Smart fitness tools</p><h1>Body Transformation Tools</h1><p>Fat-loss timelines, muscle-gain expectations, sleep and readiness.</p>
 </div></section>
-<div class="wrap"><div class="grid"><article class="card tool-card"><div class="tool-ico">📉</div><h3><a href="/fat-loss-timeline-planner/">Fat Loss Timeline Planner</a></h3><p>How long your fat-loss goal will realistically take.</p><a class="btn btn-small" href="/fat-loss-timeline-planner/">Use tool</a></article><article class="card tool-card"><div class="tool-ico">💪</div><h3><a href="/muscle-gain-planner/">Muscle Gain &amp; Recomposition Planner</a></h3><p>Realistic muscle-gain expectations by experience level.</p><a class="btn btn-small" href="/muscle-gain-planner/">Use tool</a></article><article class="card tool-card"><div class="tool-ico">😴</div><h3><a href="/sleep-debt-calculator/">Sleep Debt Calculator</a></h3><p>See the sleep you owe your body each week.</p><a class="btn btn-small" href="/sleep-debt-calculator/">Use tool</a></article><article class="card tool-card"><div class="tool-ico">🌅</div><h3><a href="/daily-fitness-ready-check/">Daily Fitness Ready Check</a></h3><p>Should you train hard today, go easy, or rest?</p><a class="btn btn-small" href="/daily-fitness-ready-check/">Use tool</a></article></div>
+<div class="wrap"><h2 class="visually-hidden">Body Transformation Tools list</h2><div class="grid"><article class="card tool-card"><div class="tool-ico">📉</div><h3><a href="/fat-loss-timeline-planner/">Fat Loss Timeline Planner</a></h3><p>How long your fat-loss goal will realistically take.</p><a class="btn btn-small" href="/fat-loss-timeline-planner/">Use tool</a></article><article class="card tool-card"><div class="tool-ico">💪</div><h3><a href="/muscle-gain-planner/">Muscle Gain &amp; Recomposition Planner</a></h3><p>Realistic muscle-gain expectations by experience level.</p><a class="btn btn-small" href="/muscle-gain-planner/">Use tool</a></article><article class="card tool-card"><div class="tool-ico">😴</div><h3><a href="/sleep-debt-calculator/">Sleep Debt Calculator</a></h3><p>See the sleep you owe your body each week.</p><a class="btn btn-small" href="/sleep-debt-calculator/">Use tool</a></article><article class="card tool-card"><div class="tool-ico">🌅</div><h3><a href="/daily-fitness-ready-check/">Daily Fitness Ready Check</a></h3><p>Should you train hard today, go easy, or rest?</p><a class="btn btn-small" href="/daily-fitness-ready-check/">Use tool</a></article></div>
 <div class="cta-band"><h2>Tools tell you the numbers. A gym gets you the results.</h2>
 <p>Browse verified listings across the GCC and India.</p>
 <a class="btn" href="/gyms-in-bahrain/">Find a gym</a></div></div>
@@ -57,21 +59,21 @@
     <div><a class="logo" href="/" aria-label="TheFitBuddies home"><img class="logo-img" src="/assets/logo.svg" alt="The Fit Buddies" width="320" height="145"></a>
     <p>Gym discovery and free smart fitness tools for the GCC and India. An Ashvions initiative.</p>
     <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p></div>
-    <div><h4>Find a gym</h4>
+    <div><h2 class="footer-heading">Find a gym</h2>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
       <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-dubai/">Gyms in Dubai</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
       <a href="/gyms-in-bahrain/?saved=1">Saved Gyms</a>
       <a href="/supplements-in-bahrain/?saved=1">Saved Stores</a></div>
-    <div><h4>Tools</h4>
+    <div><h2 class="footer-heading">Tools</h2>
       <a href="/smart-fitness-tools/">Smart Fitness Tools</a><a href="/bmi-calculator/">BMI Calculator</a>
       <a href="/protein-intake-calculator/">Protein Calculator</a><a href="/tdee-calculator/">TDEE Calculator</a>
       <a href="/fitpulse-timer/">FitPulse Timer</a><a href="/meal-planner/">Meal Planner</a></div>
-    <div><h4>Gym owners</h4>
+    <div><h2 class="footer-heading">Gym owners</h2>
       <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
       <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
       <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/supplements/">Supplements guide</a></div>
-    <div><h4>Company</h4>
+    <div><h2 class="footer-heading">Company</h2>
       <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
@@ -79,11 +81,11 @@
   <p class="footer-note">&copy; 2026 TheFitBuddies by Ashvions. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
 </footer>
 <nav class="bottom-nav" aria-label="Mobile">
-  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
-  <a href="/gyms-in-bahrain/?saved=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
-  <a href="/smart-fitness-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
-  <a href="/contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
-  <a href="/owner-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
+  <a href="/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
+  <a href="/gyms-in-bahrain/?saved=1"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
+  <a href="/smart-fitness-tools/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
+  <a href="/contact/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
+  <a href="/owner-login/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
 </nav>
 <script src="/assets/config.js"></script>
 <script src="/assets/app.js"></script>

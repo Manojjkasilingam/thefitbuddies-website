@@ -303,7 +303,7 @@ if(tool==="fitquest"){
   var done={};try{done=JSON.parse(localStorage.getItem("tfb_quest")||"{}");}catch(e){}
   if(!listEl)return;
   listEl.innerHTML=QUESTS.map(function(q,i){
-   return '<label style="display:block;padding:.45rem 0"><input type="checkbox" data-quest="'+i+
+   return '<label style="display:block;padding:.45rem 0"><input type="checkbox" name="quest_day" data-quest="'+i+
     '"'+(done[i]?" checked":"")+"> Day "+(i+1)+": "+q+"</label>";}).join("")+
    '<p><b>'+Object.keys(done).filter(function(k){return done[k];}).length+" / "+QUESTS.length+
    " quests complete</b></p>";
