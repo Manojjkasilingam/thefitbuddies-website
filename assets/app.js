@@ -213,7 +213,7 @@ if(listing&&cards.length){
   rows.forEach(function(g){
    var card=known[g.slug];
    if(card&&g.price_indication){var p=card.querySelector(".card-price");
-    if(p){p.textContent=shortPrice(g.price_indication);p.title=g.price_indication;p.classList.remove("ask");}}
+    if(p){p.textContent=shortPrice(g.price_indication);p.classList.remove("ask");}}
    else if(!card&&grid&&(place===country||g.area===place||g.city===place||g.state===place)){
     var cs=(g.country||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
     var art=document.createElement("article");art.className="card gym-card";
