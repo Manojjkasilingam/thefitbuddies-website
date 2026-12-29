@@ -165,7 +165,7 @@ def search_pill(large=False):
   <button class="sp-btn" type="submit" aria-label="Search gyms"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
 </form>"""
 
-def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", canonical_path=None):
+def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", canonical_path=None, og_type="website"):
     canonical = SITE + (canonical_path or path)
     robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
     ld = ""
@@ -184,7 +184,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <meta name="description" content="{esc(desc)}">
 {robots}
 <link rel="canonical" href="{canonical}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{esc(og_type)}">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -937,6 +937,21 @@ box-shadow:0 22px 50px rgba(0,0,0,.45)}
 /* contrast audit: dark glass panels, light cards always dark text */
 .panel h2,.panel h3,.panel h4{color:#fff}.panel p,.panel li{color:#d7e3f2}
 .prose{color:#d7e3f2}.prose p,.prose li{color:#d7e3f2}
+.article-body{max-width:84ch;line-height:1.72;font-size:1.03rem}
+.article-body h2{font-size:clamp(1.45rem,3.4vw,2rem);margin-top:2.6rem}
+.article-body h3{color:#fff;font-size:1.22rem;margin-top:2rem}
+.article-body a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.article-body .table-scroll{overflow-x:auto;margin:1.2rem 0;border:1px solid rgba(255,255,255,.16);
+border-radius:16px;background:rgba(255,255,255,.055);backdrop-filter:blur(10px)}
+.article-body table{min-width:700px;font-size:.94rem}
+.article-body th{color:var(--gold);font-family:"Oswald",sans-serif;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem}
+.article-body th,.article-body td{padding:.75rem .9rem;vertical-align:top}
+.article-body hr{border:0;border-top:1px solid rgba(255,255,255,.16);margin:2.4rem 0}
+.guide-card{margin:2.6rem 0;padding:2rem;border-radius:24px;
+background:linear-gradient(130deg,rgba(198,231,62,.15),rgba(80,150,255,.10) 60%,rgba(255,255,255,.05));
+border:1px solid rgba(198,231,62,.42);backdrop-filter:blur(12px)}
+.guide-card h2{margin:.3rem 0 .6rem;color:#fff}
+.guide-card p{color:#e6f2cf;max-width:72ch}
 .price-card h2,.price-card h3,.price-card p,.price-card li{color:var(--ink)}
 .price-card .pc-plan,.price-card .fine{color:var(--muted)}
 .steps{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1.15rem;counter-reset:step}
@@ -3339,7 +3354,7 @@ def itemlist_ld(place, path, gyms):
                                  "name": g["name"], "url": SITE + gym_url(g)}
                                 for i, g in enumerate(gyms[:50])]}
 
-def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place=""):
+def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place="", guide_html=""):
     ordered = sorted(gyms, key=lambda x: -completeness(x))
     cards = "".join(gym_card(g) for g in ordered)
     by_area = {}
@@ -3364,11 +3379,21 @@ def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place=
 <div class="grid" data-gym-grid>{cards}</div>
 <div class="area-view hidden" data-area-view>{area_html}</div>
 {listing_faq(faq_place, gyms)[0] if faq_place and gyms else ""}
+{guide_html}
 <div class="cta-band"><h2>Own a gym here?</h2>
 <p>List it free or claim your existing listing to update prices, timings and photos.</p>
 <a class="btn" href="/list-your-gym/">List your gym</a>
 <a class="btn btn-amber" href="/claim-your-gym/">Claim your gym</a></div>
 </div>"""
+
+
+PRICES_GUIDE_PATH = "/gym-membership-prices-bahrain/"
+def prices_guide_html():
+    return f"""<section class="guide-card"><p class="eyebrow">Bahrain price guide · 2027</p>
+<h2>What does a quality gym in Bahrain actually cost?</h2>
+<p>Fair-priced quality gyms headline around BD 25-45/month, premium clubs BD 50-75,
+boutique training BD 80+. Every price in our guide is source-labelled - no invented numbers.</p>
+<p><a class="btn" href="{PRICES_GUIDE_PATH}">Read the Bahrain gym prices guide</a></p></section>"""
 
 def build_directory(data):
     gyms, shops, offers = data["gyms"], data["shops"], data["offers"]
@@ -3403,7 +3428,8 @@ def build_directory(data):
             body = listing_body(f"Gyms in {name}",
                 f"{len(cg)} gyms listed across {name} ({currency}). {blurb} "
                 "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
-                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, faq_place=name)
+                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, faq_place=name,
+                guide_html=prices_guide_html() if name == "Bahrain" else "")
             body = body.replace('<div class="cta-band">',
                 browse_html + '<div class="cta-band">')
             write_page(path, layout(f"Gyms in {name} - {len(cg)} Listings, Prices & WhatsApp | {BRAND}",
@@ -3497,7 +3523,7 @@ contact, so you can confirm details with the gym before you visit.</p></div>
         listing_body("Ladies Gyms in Bahrain",
             f"{len(ladies)} ladies-only gyms and mixed gyms with ladies sections in Bahrain.",
             ladies, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Ladies gyms", None)],
-            listing_country="Bahrain", faq_place="Bahrain (ladies gyms)")))
+            listing_country="Bahrain", faq_place="Bahrain (ladies gyms)", guide_html=prices_guide_html())))
     best = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:24]
     write_page("/best-gyms-in-bahrain/", layout(
         f"Best Gyms in Bahrain - Most Complete Listings | {BRAND}",
@@ -3507,7 +3533,7 @@ contact, so you can confirm details with the gym before you visit.</p></div>
             "Ranked by listing completeness (prices, timings, photos, contact details published) - "
             "we never invent ratings. The gyms that tell you the most, first.",
             best, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Best gyms", None)],
-            listing_country="Bahrain", faq_place="Bahrain")))
+            listing_country="Bahrain", faq_place="Bahrain", guide_html=prices_guide_html())))
 
     # gym detail pages
     offers_by_gym = defaultdict(list)
@@ -3617,7 +3643,8 @@ def build_gym_detail(g, all_gyms, gym_offers):
 {gallery}
 <div class="detail-grid"><div>
 <div class="detail-section"><h2>Membership prices</h2>{prices_html}
-<p class="fine">Prices as published by the gym or cited source - confirm before you join. We never invent prices or ratings.</p></div>
+<p class="fine">Prices as published by the gym or cited source - confirm before you join. We never invent prices or ratings.</p>
+{('<p>See how this compares in our <a href="/gym-membership-prices-bahrain/">Bahrain gym membership prices guide for 2027</a> - fair, premium and boutique bands with sourced prices.</p>' if country == "Bahrain" and (g.get("prices") or g.get("price_indication")) else "")}</div>
 {offers_html}{amen_html}{timings_html}
 <div class="detail-section"><h2>Meet your host</h2>
 <div class="host-row"><div class="host-avatar">{esc(g['name'][:1])}</div><div>
@@ -4068,6 +4095,303 @@ def build_static(data):
         "Contact TheFitBuddies for gym help, listings and corrections - we reply by email.",
         "/contact/", body))
 
+
+# ---------------------------------------------------------------- prices article
+BAHRAIN_PRICES_FAQS = [('How much does a quality gym membership cost in Bahrain in 2027?', 'Among the 13 quality gyms in this guide with standard calculable plans (December 2026), best-value plans work out at BD 20.8–82.5 per month equivalent, median BD 34.8. Fair-priced quality gyms headline around BD 25–45/month; premium clubs around BD 50–75/month; boutique training BD 80+/month. Most gyms do not publish prices, so confirm directly.'), ('What is a fair price for a gym in Bahrain?', "Published evidence puts the centre of the market around BD 29–43/month (Wise and Numbeo averages; GymNation's guide puts mid-range at BD 30–50). A quality gym at BD 25–45/month headline — or roughly BD 21–35/month on an annual plan — is fair pricing in Bahrain in 2027."), ('What counts as a premium gym price in Bahrain?', "Roughly BD 50–75/month headline for premium full-service clubs, BD 80+/month for boutique coached training, and BD 100+/month for luxury hotel facilities (GymNation's published guide). Annual plans typically pull premium clubs to BD 35–55/month equivalent."), ('Do Bahrain gyms offer day passes or trials?', 'Yes, where published: Oxygen Gym BD 5 and GRIP Fitness from BD 5.5 (Time Out Bahrain), The Forge drop-in BD 7 and F45 one-week trial BD 7, Train Fitness BD 8, NEXFIT EMS trial BD 9 (official website), Spartan Fitness BD 10 (Time Out Bahrain).'), ("Why isn't my gym's price in this guide?", 'Because the gym has not published it in a strong source we could cite. We do not estimate prices. Owners can add or correct pricing by claiming their listing.'), ('What are the biggest gym and workout trends in the GCC for 2027?', "Strength training first (46% of UAE/KSA respondents in GymNation's 2026 Gulf survey want to try it), HYROX-style hybrid training (29%), women-only and beginner-friendly spaces, reformer Pilates and low-impact boutique formats, recovery (sauna, cold plunge, contrast therapy), and wearable/AI-guided training — ACSM's #1 global trend for 2026. In Bahrain, these trends explain the price tiers: hybrid and reformer bundled at BD 39 in a big club, or BD 99–110/month as standalone boutique."), ('How often is this guide updated?', 'Monthly for expiring promos and owner corrections; quarterly for full re-verification against sources.')]
+BAHRAIN_PRICES_MD = r'''*
+
+Walk into a quality gym in Saar, Seef or Riffa in 2027 and you will see the Gulf's fitness story in one room: a HYROX sled track next to reformer Pilates, a women-only section filling up after work, someone checking recovery scores on a smartwatch between sets, and a recovery corner that looks more spa than gym.
+
+That is why choosing a gym in Bahrain is not really about finding the cheapest membership. It is about paying a fair price for a gym you will actually use — good equipment, clean facilities, classes that run on time, the right company, and a location that fits your life. This guide focuses on **quality gyms**: what fair pricing looks like, what premium pricing buys, the published prices behind both — and the 2027 workout trends across the GCC that explain *why* prices now come in tiers.
+
+## The short answer: what is fair, what is premium?
+
+Based on published Bahrain price guides and the sourced prices in this article, we use three bands, judged on a gym's **headline monthly price** (annual plans always work out cheaper per month):
+
+- **Quality, fair pricing: roughly BD 25–45 per month.** Modern equipment, classes and full facilities without luxury pricing. Annual plans in this band typically work out at BD 21–35/month.
+- **Premium: roughly BD 50–75 per month.** Larger clubs, pools/spa facilities, ladies-only premium clubs, hotel-adjacent or destination locations. Annual equivalents typically BD 35–55/month.
+- **Boutique: BD 80+ per month.** Coached, class-based training (F45, Pilates studios) — compare with personal training, not open-gym membership.
+
+How we set those bands, honestly: Bahrain has no official gym-price statistics. GymNation's published Bahrain fees guide puts mid-range gyms at BD 30–50/month and premium at BD 50–70, with luxury hotel gyms at BD 100+. Numbeo's crowdsourced Manama average for a monthly fitness-club membership is about US$115 (roughly BD 43), and Wise's Bahrain cost-of-living data averages about US$76 (roughly BD 29). Our bands sit inside that published evidence; they are editorial judgement, not an industry standard.
+
+Across the **13 quality gyms in this guide with standard, calculable plans**, best-value plans work out at **BD 20.8–82.5 per month equivalent, median BD 34.8** (December 2026). That is the realistic centre of quality gym pricing in Bahrain: **around BD 35/month if you commit, BD 50–70/month if you pay month-to-month at a premium club.**
+
+One honest warning: most Bahrain gyms publish no prices at all. Of the 120 Bahrain gyms listed on TheFitBuddies, only a minority publish prices we could source. This guide covers quality gyms that put a number in public — labelled with where each number came from.
+
+## 2027 in the GCC: the workout trends shaping what you pay
+
+Bahrain does not train in isolation. Saudi Arabia and the UAE are setting the region's pace — the Health & Fitness Association's 2026 Global Report expects Saudi fitness to grow at about 15% a year toward roughly SAR 17 billion by 2030, with growth concentrated at both ends: high-value low-cost operators and premium concept studios, while the undifferentiated middle gets squeezed. Mordor Intelligence similarly estimates Saudi premium/boutique clubs growing faster (about 13.3% CAGR, 2026–2031) than the overall market, with women the fastest-growing cohort (about 13.1% CAGR). Bahrain is smaller and more mature, but the same forces are visible on its gym floors — and in its price tiers.
+
+A note on evidence before the trends: the strongest Gulf survey we could cite, GymNation's UAE & KSA Health & Fitness Report 2026 (15,322 respondents), covers the UAE and Saudi Arabia, not Bahrain. ClassPass data below is global bookings, ACSM's ranking is global exercise professionals, and McKinsey's Future of Wellness 2027 surveyed consumers in the US, UK, Germany and China. We use them to explain direction, never as Bahrain statistics.
+
+### 1. Strength first, hybrid second — the new default workout
+
+Strength training is the trend Gulf members most want to try: 46% in GymNation's UAE & KSA survey, ahead of functional/HYROX-style training at 29% and yoga/Pilates/mindfulness at 26%. Globally, ClassPass reports strength training passing yoga in 2026 to become its second most-booked workout, while ACSM ranks traditional strength training #7 and balance, flow and core strength #5 for 2026.
+
+HYROX is where strength meets community competition. GymNation, describing itself as HYROX's Middle East home, launched a HYROX League across its Saudi and Bahrain clubs in 2026, with ladies-only HYROX sessions in every market it operates, including Bahrain.
+
+**What it means for price:** hybrid programming is now a tier, not a free extra. In Bahrain, GymNation's Signature tier (BD 39/month, including HYROX, BLITZ and reformer Pilates per Time Out Bahrain) sits BD 13–14 above its Core/Plus tiers — that gap is the market price of coached hybrid training inside a fair-priced club. Standalone coached formats (F45 Saar, BD 99/month headline) price it as boutique.
+
+### 2. Women and first-timers are driving growth
+
+The Gulf's growth engine is people who were not gym members before. In GymNation's survey, 51% of members had no gym membership in the prior 12 months, 46% of women considered women-only spaces essential, and "gymtimidation" — not knowing equipment, exercising in front of others — remained a bigger barrier for women than men. In Saudi Arabia, the HFA report notes the largest operator's women's gyms growing revenue 19% year-on-year in a 2025–2026 quarter, six times faster than its men's gyms.
+
+Bahrain already reflects this: ladies-only quality options span fair to premium — Grip Ladies Riffa offers around BD 55/month headline, Fitness First Bahrain City Centre is a ladies-only club, and Bodyline Ladies Club Saar headlines BD 70/month. Privilee Bahrain's ladies-only edit also highlights social formats like ladies' padel sessions in Riffa — training as a weekly catch-up, not just a workout.
+
+**What it means for price:** women-only space, female coaching and beginner onboarding are quality features worth paying for — and a reason fair-priced clubs that invest in them can hold BD 25–45 pricing against cheaper, bare-bones alternatives.
+
+### 3. Boutique and low-impact: Pilates is not a fad
+
+Reformer Pilates, recovery and HYROX/hybrid classes are the formats GymNation's Gulf report calls out as trending. ClassPass, globally, reports Pilates as its most-booked workout for a fourth consecutive year in 2026, with low-impact bookings up 82%.
+
+In Bahrain that shows up as boutique pricing: STRONG Pilates Saar headlines BD 110/month (BD 82.5/month on annual maths), with a BD 40 fifteen-day starter — classic boutique economics: expensive membership, cheap trial. GymNation folding reformer Pilates into a BD 39 Signature tier is the counter-move: boutique formats bundled into a big-club price.
+
+**What it means for price:** if you train Pilates twice a week, compare cost per class, not monthly headline. A BD 110 boutique membership used eight times is BD 13.75 a class; used twice, it is the most expensive gym in Bahrain.
+
+### 4. Recovery is becoming a membership tier
+
+Recovery has moved from biohacker niche to booked routine. ClassPass reports recovery bookings up more than 30% in 2026, contrast therapy (sauna plus cold plunge) up 93%, cold plunge up 36%, and sports-recovery classes at fitness studios up 64% — and names contrast therapy a trend to watch in 2027. McKinsey's Future of Wellness 2027 likewise lists recovery — "cold plunges and social saunas" — among the most prominent wellness trends. Bahrain This Month's 2026 workout-trends roundup makes the same point locally: recovery treated as a core pillar, not an afterthought.
+
+**What it means for price:** pools, sauna, steam and plunge facilities are a large part of what premium BD 50–75 pricing buys in Bahrain (Bodyline, AlNakheel, Dessange). Before paying premium, check whether recovery is included or sold back to you as an add-on — that single line item can move a club between fair and premium value.
+
+### 5. Tech and AI: your watch is now a coach, with limits
+
+Wearable technology is ACSM's #1 fitness trend for 2026, mobile exercise apps #4 and data-driven technology #8. McKinsey finds more than half of surveyed consumers already use AI for wellness, while 40% of US consumers worry its advice may be inaccurate — widely used, not fully trusted. Bahrain This Month describes the local version: platforms adjusting intensity using recovery, sleep and readiness data.
+
+**What it means for price:** app programming, heart-rate zones on screen and wearable sync increasingly justify mid-tier pricing, but they do not replace coaching. Pay for tech that changes your training decisions; do not pay a premium for a dashboard you will stop opening in February.
+
+### 6. Community, longevity and mental health: the habit underneath
+
+ACSM ranks fitness programs for older adults #2 and exercise for mental health #6 for 2026. GymNation's Gulf respondents report 94% wanting to be healthier and 93% planning to prioritise mental health. Bahrain This Month calls community-centred fitness perhaps the most notable local shift: group sessions, outdoor classes and team challenges built on belonging.
+
+This is the trend underneath all the others — and the one TheFitBuddies is built on: fitness is a habit, and the right company protects it. A fair-priced gym where your training partners, class crew or padel group expect you will beat a premium gym you visit alone twice a month, every month of 2027.
+
+| 2027 trend | Where you see it in Bahrain | Price signal in this guide |
+|---|---|---|
+| Strength + HYROX hybrid | GymNation Saar/Muharraq HYROX League, F45 Saar | BD 39 Signature tier vs BD 25–26 base; F45 BD 99 headline |
+| Women-only + beginner-friendly | Grip Ladies, Bodyline, Fitness First City Centre | BD 55–70 headline; quality feature, not discount segment |
+| Reformer / low-impact boutique | STRONG Pilates Saar, GymNation reformer | BD 110 headline boutique vs bundled BD 39 tier |
+| Recovery (sauna, plunge, spa) | Premium clubs with pool/spa facilities | Core of BD 50–75 premium band; check inclusion |
+| Wearables, apps, AI coaching | Data-driven classes and programming | Justifies fair-band pricing; not a premium on its own |
+| Community + longevity | Class crews, ladies' padel, group challenges | Retention value — the cheapest membership is the one you use |
+
+## How we collected these prices
+
+- Official gym websites and official Instagram accounts first; Time Out Bahrain listings second, always labelled.
+- If we could not find a strong public source, the gym is not in the table. No invented, estimated or "typical" prices.
+- Promotional prices carry the month they were published — a 2026 promo is labelled as one, not dressed up as a 2027 standard rate. Promo-only gyms are excluded from the headline median.
+- "Monthly-equivalent" is simple arithmetic (plan price ÷ months), labelled as calculated. It is not a price the gym quotes monthly.
+- Gym owners: price missing, outdated or wrong? [Claim your listing](/claim-your-gym/) and we will update your row in the next monthly pass.
+
+## Quality gyms at fair prices (headline roughly BD 25–45/month)
+
+| Gym | Area | Key published plans | Best monthly-equivalent (calculated) | Source |
+|---|---|---|---|---|
+| The Forge | Seef / Sanabis | Drop-in BD 7 · 1 month BD 35 · 3 months BD 85 · 6 months BD 150 · 1 year BD 250 | BD 20.8 (annual) | Official website, re-verified 29 Dec 2026; Time Out Bahrain |
+| Oxygen Gym | Barbar (Budaiya) | Day pass BD 5 · 1 month BD 40 · 3 months BD 110 · 6 months BD 180 · Annual BD 280 | BD 23.3 (annual) | Time Out Bahrain listing |
+| Fitness First | Bahrain City Centre, Manama | 4 months from BD 149 · 7 months BD 197 · 14 months BD 330 | BD 23.6 (14 months) | Time Out Bahrain listing |
+| GymNation | Saar / Muharraq | Core BD 25/month (one branch, 24/7) · Plus BD 26/month (all branches) · Signature BD 39/month (+ HYROX, BLITZ, reformer Pilates) | BD 25 (monthly) | Time Out Bahrain listing |
+| Grip Ladies | Riffa | 1 month BD 55 (+5 days) · 3+1 months BD 150 · 6+2 months BD 270 · 12+3 months BD 420 | BD 28 (12+3 offer) | Official Instagram offers, Dec/Oct 2026 — promo, excluded from headline stats |
+| GRIP Fitness | Riffa | Day pass from BD 5.5 · 1 month from BD 38.5 · 3 months from BD 104.5 | BD 34.8 (3 months) | Time Out Bahrain listing |
+| Train Fitness | Manama | Day pass BD 8 · 1 month BD 57 · 3 months BD 133 · 6 months BD 288 · Annual BD 396 | BD 33 (annual) | Time Out Bahrain listing |
+
+**Reading this group:** fair pricing in Bahrain does not mean basic. GymNation's BD 25–39 monthly tiers and The Forge's BD 35 month / BD 250 year are the clearest quality-value benchmarks we could source. Train Fitness sits at the top of fair on annual maths despite a premium-looking monthly price — always compare the annual equivalent.
+
+*Dated offers from quality gyms, for context (not standard rates): Crunch Fitness Adliya — 1 month BD 18, 6 months BD 60 (official Instagram promo, Sep 2026). Athletica 247 Janabiyah — 1 year BD 150 offer, was BD 280 (official Instagram, Nov 2026). Confirm current pricing before budgeting around either.*
+
+## Premium gyms (headline roughly BD 50–75/month)
+
+| Gym | Area | Key published plans | Best monthly-equivalent (calculated) | Source |
+|---|---|---|---|---|
+| AlNakheel Premium | Al Liwan, Hamala / Bahrain Bay | Al Liwan: 1 month from BD 70 · Annual from BD 420 · Bahrain Bay: 1 month from BD 60 · Annual from BD 350 | BD 35 / BD 29.2 (annual) | Time Out Bahrain listing |
+| Spartan Fitness | Saar | Day pass BD 10 · 1 month BD 65 · 3 months BD 165 · 6 months BD 270 · Annual BD 450 | BD 37.5 (annual) | Time Out Bahrain listing |
+| Bodyline Ladies Club | Saar | 1 month BD 70 · 3 months BD 175 · 6 months BD 300 · Annual BD 490 | BD 40.8 (annual) | Time Out Bahrain listing |
+| Dessange Salon and Spa | Adliya | 6 months from BD 440 · Annual from BD 605 | BD 50.4 (annual) | Time Out Bahrain listing |
+| House of Athletes | Amwaj Islands | 1 month from BD 65 · 3 months from BD 175 · 6 months from BD 340 · Annual from BD 650 | BD 54.2 (annual) | Time Out Bahrain listing |
+| Orangetheory Fitness | Seef | Monthly BD 55 (Black Friday promo, 6-month auto-debit) | BD 55 (promo) | Official Instagram promo, Nov 2026 — excluded from headline stats |
+
+**Reading this group:** premium pricing buys space, facilities and setting — pools, spa, ladies-only premium clubs, destination locations. Note how annual commitment pulls premium clubs toward fair-band monthly equivalents (AlNakheel Bahrain Bay BD 29.2, Spartan BD 37.5): if you will stay a year, premium Bahrain is more accessible than the monthly headline suggests.
+
+## Boutique training (BD 80+/month headline)
+
+| Gym | Area | Key published plans | Best monthly-equivalent (calculated) | Source |
+|---|---|---|---|---|
+| F45 Training | Saar | 1 week trial BD 7 · 1 month BD 99 · 3 months BD 275 · 6 months BD 475 · 1 year BD 675 | BD 56.3 (annual) | Time Out Bahrain listing; trial via official Instagram, Sep 2026 |
+| STRONG Pilates | Saar | Starter 15 days unlimited BD 40 · Single class BD 15 · 1 month BD 110 · Annual BD 990 | BD 82.5 (annual) | Starter via official website, re-verified 29 Dec 2026; other plans via Time Out Bahrain |
+| NEXFIT EMS | Juffair | Trial session BD 9 (was BD 19); membership pricing not published in our sources | — (trial only) | Official website, re-verified 29 Dec 2026 |
+
+**Reading this group:** boutique pricing buys coaching, small classes and programming. Trials are cheap relative to membership (BD 7–9 at F45 and NEXFIT, BD 40 for 15 days at STRONG), so try before committing.
+
+## Ladies-only quality pricing
+
+Published ladies' options in this guide: Bodyline Ladies Club, Saar (BD 70/month, BD 40.8/month annual equivalent — premium ladies-only, Time Out Bahrain), Grip Ladies, Riffa (BD 55/month on a Dec 2026 offer, BD 28/month equivalent on its 12+3 offer — official Instagram), and Fitness First Bahrain City Centre, a ladies-only branch in Time Out Bahrain's listing (from BD 149 for 4 months). Full list: [ladies gyms in Bahrain](/ladies-gyms-in-bahrain/).
+
+## Why most Bahrain gyms don't publish prices
+
+Most independent gyms we list in Bahrain show no public price. That is not necessarily a red flag — many run on WhatsApp enquiries, seasonal offers and negotiated annual deals — but it does mean the first message matters. Before paying, ask:
+
+1. Total cost including joining/registration fees, and is VAT included?
+2. Does the price require a 6/12-month commitment or auto-debit? What happens if you leave Bahrain?
+3. Freeze policy — can you pause for travel or injury, and does it cost extra?
+4. Peak hours and ladies-only timings/sections, if relevant.
+5. What is included: classes, pool, sauna, personal training sessions, guest passes?
+6. Is there a day pass or trial week before committing?
+
+Start from the [Bahrain gym directory](/gyms-in-bahrain/) — every listing links to the gym's own WhatsApp or enquiry route where the gym provides one.
+
+## How to choose beyond price
+
+Fair price only matters if you will go. Area and commute beat a BD 5 saving across town; ladies-only hours, class schedules, pool access and contract length matter more than small price differences. Shortlist quality gyms by area first, trial two, then take the annual discount at the one you already attend. Fitness is a habit — the right gym and the right company protect it.
+
+## For gym owners
+
+Your gym missing from this guide, or your price changed? This page is updated monthly and re-verified quarterly. [List your gym](/list-your-gym/) or [claim your existing listing](/claim-your-gym/) to control your prices, timings and WhatsApp enquiries — and to keep your row here current.
+
+## Frequently asked questions
+
+**How much does a quality gym membership cost in Bahrain in 2027?**
+Among the 13 quality gyms in this guide with standard calculable plans (December 2026), best-value plans work out at BD 20.8–82.5 per month equivalent, median BD 34.8. Fair-priced quality gyms headline around BD 25–45/month; premium clubs around BD 50–75/month; boutique training BD 80+/month. Most gyms do not publish prices, so confirm directly.
+
+**What is a fair price for a gym in Bahrain?**
+Published evidence puts the centre of the market around BD 29–43/month (Wise and Numbeo averages; GymNation's guide puts mid-range at BD 30–50). A quality gym at BD 25–45/month headline — or roughly BD 21–35/month on an annual plan — is fair pricing in Bahrain in 2027.
+
+**What counts as a premium gym price in Bahrain?**
+Roughly BD 50–75/month headline for premium full-service clubs, BD 80+/month for boutique coached training, and BD 100+/month for luxury hotel facilities (GymNation's published guide). Annual plans typically pull premium clubs to BD 35–55/month equivalent.
+
+**Do Bahrain gyms offer day passes or trials?**
+Yes, where published: Oxygen Gym BD 5 and GRIP Fitness from BD 5.5 (Time Out Bahrain), The Forge drop-in BD 7 and F45 one-week trial BD 7, Train Fitness BD 8, NEXFIT EMS trial BD 9 (official website), Spartan Fitness BD 10 (Time Out Bahrain).
+
+**Why isn't my gym's price in this guide?**
+Because the gym has not published it in a strong source we could cite. We do not estimate prices. Owners can add or correct pricing by claiming their listing.
+
+**What are the biggest gym and workout trends in the GCC for 2027?**
+Strength training first (46% of UAE/KSA respondents in GymNation's 2026 Gulf survey want to try it), HYROX-style hybrid training (29%), women-only and beginner-friendly spaces, reformer Pilates and low-impact boutique formats, recovery (sauna, cold plunge, contrast therapy), and wearable/AI-guided training — ACSM's #1 global trend for 2026. In Bahrain, these trends explain the price tiers: hybrid and reformer bundled at BD 39 in a big club, or BD 99–110/month as standalone boutique.
+
+**How often is this guide updated?**
+Monthly for expiring promos and owner corrections; quarterly for full re-verification against sources.
+
+## Sources
+
+- Time Out Bahrain, "13 of the best gyms in Bahrain" — https://www.timeoutbahrain.com/things-to-do/best-gyms-in-bahrain (checked 29 Dec 2026)
+- Time Out Bahrain, fitness classes listing (F45, STRONG Pilates) — https://www.timeoutbahrain.com/things-to-do/fitness-classes-in-bahrain
+- GymNation, "Bahrain Gym Fees Per Month" (operator-published price bands) — https://gymnation.com/en-bh/blogs/bahrain-gym-fees-per-month/
+- Numbeo, Manama monthly fitness-club membership average (crowdsourced) — https://www.numbeo.com/cost-of-living/region_prices_by_city?itemId=40&region=142
+- Wise, Cost of Living in Bahrain (gym membership average/range) — https://wise.com/us/cost-of-living/bahrain
+- Official gym websites/Instagram as labelled per row (The Forge, STRONG Pilates Saar, NEXFIT EMS re-verified 29 Dec 2026; Crunch, Athletica 247, Grip Ladies, Orangetheory promos dated by month)
+
+- ACSM, "The Future of Fitness: ACSM Announces Top Trends for 2026" — https://acsm.org/top-fitness-trends-2026/
+- Health & Fitness Association, 2026 Global Report: Middle East — Saudi Arabia — https://www.healthandfitnessbusiness.org/2026-global-report/middle-east-saudi-arabia
+- Mordor Intelligence, Saudi Arabia Health and Fitness Club Market (estimates, 2026–2031) — https://www.mordorintelligence.com/industry-reports/saudi-arabia-health-and-fitness-club-market
+- GymNation UAE & KSA Health & Fitness Report 2026 (15,322 respondents; UAE/KSA, not Bahrain), reported by Leisure Opportunities — https://www.leisureopportunities.co.uk/news/Gymnations-latest-report-gives-valuable-insights-into-the-Gulf-market/362215
+- Athletech News, "Hyrox Expands Middle East Presence Through GymNation Integration" (HYROX League in Saudi Arabia and Bahrain; ladies-only sessions) — https://athletechnews.com/gymnation-launches-hyrox-league-other-formats-in-middle-east/
+- ClassPass, 2026 Look Back Report (global bookings; Pilates, strength, recovery, contrast therapy) — https://classpass.com/blog/2026-classpass-look-back-report/
+- McKinsey & Company, Future of Wellness 2027 (Nov 2026; consumers in US, UK, Germany, China) — https://www.mckinsey.com/~/media/mckinsey/industries/consumer%20packaged%20goods/our%20insights/future%20of%20wellness%20trends%202027%20inside%20the%202%20point%207%20trillion%20dollar%20takeover/futureofwellnesstrends2027insidethe27trilliontakeoverfinal.pdf?shouldIndex=false
+- Bahrain This Month, "6 Workout Trends Shaping Fitness in 2026" — https://www.bahrainthismonth.com/magazine/lifestyle/bahrain-workout-trends-2026-fitness
+- Privilee Bahrain, "Strong, on her terms" (ladies-only gyms, classes and padel in Bahrain) — https://privilee.bh/insider/strong-on-her-terms
+
+---
+
+*Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026*
+'''
+
+def _md_inline(text):
+    text = esc(text)
+    links = []
+    def _stash(m):
+        label, url = m.group(1), m.group(2)
+        ext = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
+        links.append(f'<a href="{url}"{ext}>{label}</a>')
+        return f"\x00{len(links)-1}\x00"
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _stash, text)
+    text = re.sub(r"(https?://[^\s<]+)", lambda m: _stash(type("M", (), {"group": lambda s, i, m=m: m.group(1)})()), text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*(.+?)\*", r"<em>\1</em>", text)
+    for i, link in enumerate(links):
+        text = text.replace(f"\x00{i}\x00", link)
+    return text
+
+def md_to_html(md):
+    out, para, lst = [], [], None
+    def flush_para():
+        if para:
+            out.append("<p>" + _md_inline(" ".join(para)) + "</p>"); para.clear()
+    def flush_list():
+        nonlocal lst
+        if lst:
+            out.append(f"<{lst[0]}>" + "".join(f"<li>{_md_inline(i)}</li>" for i in lst[1]) + f"</{lst[0]}>")
+            lst = None
+    lines = md.splitlines(); i = 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        if line.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|$", lines[i+1].strip()):
+            flush_para(); flush_list()
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
+            head, body_rows = rows[0], rows[2:]
+            out.append('<div class="table-scroll"><table><thead><tr>' +
+                       "".join(f"<th>{_md_inline(c)}</th>" for c in head) + "</tr></thead><tbody>" +
+                       "".join("<tr>" + "".join(f"<td>{_md_inline(c)}</td>" for c in r) + "</tr>" for r in body_rows) +
+                       "</tbody></table></div>")
+            continue
+        if not line.strip():
+            flush_para(); flush_list(); i += 1; continue
+        if line.strip() == "---":
+            flush_para(); flush_list(); out.append("<hr>"); i += 1; continue
+        m = re.match(r"^(#{2,3})\s+(.*)$", line)
+        if m:
+            flush_para(); flush_list()
+            lvl = len(m.group(1))
+            out.append(f'<h{lvl} id="{slugify(m.group(2))}">{_md_inline(m.group(2))}</h{lvl}>')
+            i += 1; continue
+        m = re.match(r"^[-*]\s+(.*)$", line)
+        if m:
+            flush_para()
+            if not lst or lst[0] != "ul": flush_list(); lst = ("ul", [])
+            lst[1].append(m.group(1)); i += 1; continue
+        m = re.match(r"^\d+\.\s+(.*)$", line)
+        if m:
+            flush_para()
+            if not lst or lst[0] != "ol": flush_list(); lst = ("ol", [])
+            lst[1].append(m.group(1)); i += 1; continue
+        flush_list(); para.append(line.strip()); i += 1
+    flush_para(); flush_list()
+    return "\n".join(out)
+
+def build_prices_article():
+    path = PRICES_GUIDE_PATH
+    title = "Gym Membership Prices in Bahrain 2027: Quality, Fair-Priced and Premium Gyms"
+    desc = ("What quality gyms in Bahrain actually charge in 2027 - fair-priced BD 25-45/month, "
+            "premium BD 50-75, boutique BD 80+, every price source-labelled. Confirm final pricing with the gym.")
+    body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Bahrain gym prices 2027", None)])}
+<p class="eyebrow">Bahrain price guide · 2027</p>
+<h1>{esc(title)}</h1>
+<p>Last updated: December 2026 · Prices compiled by TheFitBuddies from published sources · Always confirm final pricing, joining fees and terms directly with the gym.</p>
+</div></section>
+<div class="wrap"><article class="prose article-body">
+{md_to_html(BAHRAIN_PRICES_MD)}
+</article></div>"""
+    article_ld = {"@context": "https://schema.org", "@type": "Article",
+        "headline": title, "description": desc,
+        "datePublished": "2026-12-29", "dateModified": "2026-12-29",
+        "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
+        "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/",
+                      "logo": {"@type": "ImageObject", "url": SITE + "/assets/app-logo.svg"}},
+        "image": SITE + "/assets/app-logo.svg",
+        "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + path},
+        "about": ["Gym membership prices in Bahrain", "GCC fitness trends 2027"]}
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+        "mainEntity": [{"@type": "Question", "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in BAHRAIN_PRICES_FAQS]}
+    write_page(path, layout(f"{title} | {BRAND}", desc, path, body, og_type="article",
+        extra_head=('<meta property="article:published_time" content="2026-12-29">'
+                    '<meta property="article:modified_time" content="2026-12-29">'
+                    '<meta property="article:section" content="Bahrain gym prices">'),
+        jsonld=[article_ld, faq_ld, breadcrumb_ld(
+            [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Bahrain gym prices 2027", path)])]))
+
 def build_blog():
     article_path = "/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/"
     body = f"""
@@ -4128,6 +4452,10 @@ That is 90% of the game. Find a place to train in our
 <h3><a href="{article_path}">How Much Protein Should You Eat Per Day?</a></h3>
 <p>The complete guide: targets by goal, timing, and local protein sources.</p>
 <a class="btn btn-small" href="{article_path}">Read article</a></article>
+<article class="card tool-card"><div class="tool-ico">💰</div>
+<h3><a href="/gym-membership-prices-bahrain/">Gym Membership Prices in Bahrain 2027</a></h3>
+<p>Quality, fair-priced and premium gyms - every price source-labelled, plus GCC 2027 workout trends.</p>
+<a class="btn btn-small" href="/gym-membership-prices-bahrain/">Read guide</a></article>
 <article class="card tool-card"><div class="tool-ico">🏋️</div>
 <h3><a href="/best-gyms-in-bahrain/">Best Gyms in Bahrain</a></h3>
 <p>Our most complete listings, ranked by published detail - never invented ratings.</p>
@@ -4400,6 +4728,7 @@ def main():
     build_home(data, by_country, areas)
     build_static(data)
     build_blog()
+    build_prices_article()
     build_portals(data)
     build_redirects()
 
@@ -4454,6 +4783,7 @@ Key facts for agents:
 {_country_links}
 - [Best gyms in Bahrain]({SITE}/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness.
 - [Ladies gyms in Bahrain]({SITE}/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections.
+- [Gym membership prices in Bahrain 2027]({SITE}/gym-membership-prices-bahrain/): Quality, fair-priced (BD 25-45/month), premium (BD 50-75) and boutique (BD 80+) gyms with source-labelled published prices, GCC 2027 workout trends, median BD 34.8/month equivalent across 13 standard-plan gyms. Confirm final pricing with the gym.
 - [Supplement stores in Bahrain]({SITE}/supplements-in-bahrain/): Protein, creatine, vitamins and equipment stores.
 
 ## Gym owners

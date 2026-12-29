@@ -320,6 +320,21 @@ box-shadow:0 22px 50px rgba(0,0,0,.45)}
 /* contrast audit: dark glass panels, light cards always dark text */
 .panel h2,.panel h3,.panel h4{color:#fff}.panel p,.panel li{color:#d7e3f2}
 .prose{color:#d7e3f2}.prose p,.prose li{color:#d7e3f2}
+.article-body{max-width:84ch;line-height:1.72;font-size:1.03rem}
+.article-body h2{font-size:clamp(1.45rem,3.4vw,2rem);margin-top:2.6rem}
+.article-body h3{color:#fff;font-size:1.22rem;margin-top:2rem}
+.article-body a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.article-body .table-scroll{overflow-x:auto;margin:1.2rem 0;border:1px solid rgba(255,255,255,.16);
+border-radius:16px;background:rgba(255,255,255,.055);backdrop-filter:blur(10px)}
+.article-body table{min-width:700px;font-size:.94rem}
+.article-body th{color:var(--gold);font-family:"Oswald",sans-serif;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem}
+.article-body th,.article-body td{padding:.75rem .9rem;vertical-align:top}
+.article-body hr{border:0;border-top:1px solid rgba(255,255,255,.16);margin:2.4rem 0}
+.guide-card{margin:2.6rem 0;padding:2rem;border-radius:24px;
+background:linear-gradient(130deg,rgba(198,231,62,.15),rgba(80,150,255,.10) 60%,rgba(255,255,255,.05));
+border:1px solid rgba(198,231,62,.42);backdrop-filter:blur(12px)}
+.guide-card h2{margin:.3rem 0 .6rem;color:#fff}
+.guide-card p{color:#e6f2cf;max-width:72ch}
 .price-card h2,.price-card h3,.price-card p,.price-card li{color:var(--ink)}
 .price-card .pc-plan,.price-card .fine{color:var(--muted)}
 .steps{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1.15rem;counter-reset:step}
