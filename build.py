@@ -2141,6 +2141,30 @@ if(dash){
   '<a class="btn" href="/owner-login/">Owner login</a></p></div>';}
  else{
   $("#dash-user").textContent=u.email;
+  A.rest("shops?claimed_by=eq."+u.id+"&select=*",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(shops){
+   var el=$("#my-shops");if(!el)return;
+   if(!shops.length){el.innerHTML='<div class="panel"><p>No supplement store linked yet.</p></div>';return;}
+   el.innerHTML=shops.map(function(g){
+    return '<form class="panel form" data-shop-edit="'+esc(g.slug)+'" style="margin-bottom:1rem">'+
+    "<h3>"+esc(g.name)+"</h3>"+
+    '<div class="row"><label>Phone<input name="phone" value="'+esc(g.phone||"")+'"></label>'+
+    '<label>Address<input name="address" value="'+esc(g.address||"")+'"></label></div>'+
+    '<label>Description<textarea name="description" rows="3">'+esc(g.description||"")+"</textarea></label>"+
+    '<button class="btn" type="submit">Save changes</button>'+
+    '<p class="form-status" data-form-status></p></form>';}).join("");
+   el.querySelectorAll("[data-shop-edit]").forEach(function(form){
+    form.addEventListener("submit",function(ev){ev.preventDefault();
+     var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
+     ["phone","address","description"].forEach(function(k){patch[k]=fd.get(k)||null;});
+     setStatus(st,"Saving...",true);
+     A.rest("shops?slug=eq."+encodeURIComponent(form.getAttribute("data-shop-edit")),
+      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify(patch)})
+     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+      setStatus(st,"Saved. Your public listing updates live.",true);})
+     .catch(function(e){setStatus(st,"Save failed: "+e.message,false);});});});
+  }).catch(function(){});
   var queries=["gyms?claimed_by=eq."+u.id+"&select=*"];
   (function tryQ(i){
    if(i>=queries.length){renderGyms([]);return;}
@@ -2204,26 +2228,54 @@ if(admin){
    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
    .then(function(rows){
     $("#admin-claims").innerHTML=rows.length?rows.map(function(c){
+     var acts='';
+     if(c.status==='approved')
+      acts='<button class="btn btn-small" data-claim-approve="'+esc(c.id)+'" data-claim-label="'+esc(c.gym_slug)+'">Resend invite</button>';
+     else if(c.status==='approving')
+      acts='<span class="fine">Processing...</span>';
+     else
+      acts='<button class="btn btn-small" data-claim-approve="'+esc(c.id)+'" data-claim-label="'+esc(c.gym_slug)+'">Approve &amp; Invite</button> '+
+       (c.status==='rejected'?'':'<button class="btn btn-small btn-ghost" data-claim-reject="'+esc(c.id)+'" data-claim-label="'+esc(c.gym_slug)+'">Reject</button>');
      return "<tr><td>"+esc(c.gym_slug)+"</td><td>"+esc(c.claimant_name)+"<br>"+esc(c.claimant_phone)+
       "<br>"+esc(c.claimant_email)+"</td><td>"+esc(c.message)+"</td><td>"+esc(c.status)+"</td>"+
-      '<td><button class="btn btn-small" data-claim-approve="'+esc(c.id)+'">Approve</button> '+
-      '<button class="btn btn-small btn-ghost" data-claim-reject="'+esc(c.id)+'">Reject</button></td></tr>';
-    }).join(""):'<tr><td colspan="5">No claims.</td></tr>';
+      '<td>'+acts+'</td></tr>';
+    }).join(""):'<tr><td colspan="5">No claims yet. New gym/shop claims will appear here.</td></tr>';
     bindClaimButtons();
    }).catch(function(e){$("#admin-claims").innerHTML=
     '<tr><td colspan="5">Could not load claims: '+esc(e.message)+
     " (admin RLS policy may not grant access yet)</td></tr>";});
   }
+  function claimStatus(msg,ok){
+   var el=$("#admin-claims-status");if(!el)return;
+   el.textContent=msg;el.className="form-status "+(ok?"ok":"err");}
   function bindClaimButtons(){
    document.querySelectorAll("[data-claim-approve],[data-claim-reject]").forEach(function(b){
     b.addEventListener("click",function(){
      var approve=b.hasAttribute("data-claim-approve");
      var id=b.getAttribute(approve?"data-claim-approve":"data-claim-reject");
-     A.rest("claims?id=eq."+encodeURIComponent(id),
-      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
-       body:JSON.stringify({status:approve?"approved":"rejected"})})
-     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);loadClaims();})
-     .catch(function(e){alert("Update failed: "+e.message);});});});
+     var label=b.getAttribute("data-claim-label")||"this listing";
+     var ask=approve
+      ?"Approve claim for "+label+" and email the claimant a set-password invite (valid 24 hours)? Only do this after verifying them via the gym/shop official phone, Instagram or email."
+      :"Reject claim for "+label+"? No invite will be sent.";
+     if(!window.confirm(ask))return;
+     // Disable every claim button while in flight: double-click safe in UI,
+     // and the server also transitions the claim conditionally.
+     document.querySelectorAll("[data-claim-approve],[data-claim-reject]")
+      .forEach(function(x){x.disabled=true;});
+     b.textContent=approve?"Sending invite...":"Rejecting...";
+     claimStatus(approve?"Approving and sending invite...":"Rejecting claim...",true);
+     fetch(T.supabaseUrl+"/functions/v1/approve-claim",{method:"POST",
+      headers:{"apikey":T.supabaseKey,"Authorization":"Bearer "+token(),
+       "Content-Type":"application/json"},
+      body:JSON.stringify({claim_id:id,action:approve?"approve":"reject"})})
+     .then(function(r){return r.json().catch(function(){return {};})
+      .then(function(j){if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j;});})
+     .then(function(j){
+      claimStatus(j.message||(approve?"Approved. Invite emailed.":"Claim rejected."),true);
+      loadClaims();})
+     .catch(function(e){
+      claimStatus("Failed: "+e.message+" Nothing was approved - you can retry.",false);
+      loadClaims();});});});
   }
   loadClaims();
   A.rest("enquiries?select=*&order=created_at.desc&limit=50",{token:token()})
@@ -3682,7 +3734,7 @@ def portal_page(path, title, desc, inner, noindex=False):
 <section class="page-hero"><div class="inner">{crumbs([("Home", "/"), (title, None)])}
 <p class="eyebrow">TheFitBuddies portal</p><h1>{esc(title)}</h1><p>{esc(desc)}</p></div></section>
 <div class="wrap">{inner}</div>
-<style>.pw-wrap{{position:relative;display:block}}.pw-wrap input{{padding-right:3.1rem!important}}.pw-eye{{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:.5rem;color:#44546a;line-height:0}}.pw-eye svg{{width:22px;height:22px;display:block}}</style><script src="/assets/portal.js?v=20261229b"></script>"""
+<style>.pw-wrap{{position:relative;display:block}}.pw-wrap input{{padding-right:3.1rem!important}}.pw-eye{{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:.5rem;color:#44546a;line-height:0}}.pw-eye svg{{width:22px;height:22px;display:block}}</style><script src="/assets/portal.js?v=20261229c"></script>"""
     write_page(path, layout(f"{title} | {BRAND}", desc, path, body, noindex=noindex),
                indexable=not noindex)
 
@@ -3690,6 +3742,9 @@ def build_portals(data):
     gym_options = "".join(
         f'<option value="{esc(g["slug"])}">{esc(g["name"])} - {esc(area_label(g))}, {esc(g["country"])}</option>'
         for g in sorted(data["gyms"], key=lambda x: x["name"]))
+    shop_options = "".join(
+        f'<option value="{esc(s_["slug"])}">{esc(s_["name"])} - {esc(s_.get("area") or s_.get("city") or "")}, {esc(s_["country"])}</option>'
+        for s_ in sorted(data["shops"], key=lambda x: x["name"]))
     # list your gym
     portal_page("/list-your-gym/", "List Your Gym - Free",
         "Get your gym in front of people searching in Bahrain, the GCC and India. Free listing, verified by our team.",
@@ -3736,8 +3791,10 @@ def build_portals(data):
         </ol></div>
         <form class="panel form" data-claim-form>
         <h3>Claim form</h3>
-        <label>Your gym<select name="gym_slug" required>
-        <option value="">Select your gym...</option>{gym_options}</select></label>
+        <label>Your gym / shop<select name="gym_slug" required>
+        <option value="">Select your gym or shop...</option>
+        <optgroup label="Gyms">{gym_options}</optgroup>
+        <optgroup label="Supplement stores">{shop_options}</optgroup></select></label>
         <label>Your name<input name="name" required></label>
         <div class="row"><label>Phone / WhatsApp<input name="phone" required></label>
         <label>Email<input name="email" type="email" required></label></div>
@@ -3769,6 +3826,7 @@ def build_portals(data):
         <p>Signed in as <b id="dash-user">...</b>
         <button class="btn btn-small btn-ghost" data-signout type="button">Sign out</button></p>
         <h2 class="section">My gyms</h2><div id="my-gyms"><p>Loading...</p></div>
+        <h2 class="section">My supplement stores</h2><div id="my-shops"><p>Loading...</p></div>
         <h2 class="section">My claims</h2>
         <div class="panel admin-table"><table><tr><th>Gym</th><th>Status</th><th>Submitted</th></tr>
         <tbody id="my-claims"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
@@ -3779,7 +3837,11 @@ def build_portals(data):
         """<div data-admin>
         <p>Signed in as <b id="admin-user">...</b>
         <button class="btn btn-small btn-ghost" data-signout type="button">Sign out</button></p>
-        <h2 class="section">Gym claims</h2>
+        <h2 class="section">Gym &amp; shop claims</h2>
+        <p class="fine">Verify the claimant via the listing's official phone, Instagram or email first.
+        <b>Approve &amp; Invite</b> then emails them a one-time set-password link (valid 24 hours),
+        links the listing to their account and marks it verified. <b>Reject</b> sends no invite.</p>
+        <p class="form-status" id="admin-claims-status"></p>
         <div class="panel admin-table"><table><tr><th>Gym</th><th>Claimant</th><th>Message</th>
         <th>Status</th><th>Action</th></tr><tbody id="admin-claims">
         <tr><td colspan="5">Loading...</td></tr></tbody></table></div>
@@ -3858,7 +3920,7 @@ def main():
     with open(os.path.join(ROOT, "data", "seed.json"), encoding="utf-8") as f:
         data = json.load(f)
     # clean previously generated page dirs (keep build.py, data/, README, .git)
-    keep = {"build.py", "data", "README.md", ".git", ".gitignore"}
+    keep = {"build.py", "data", "README.md", ".git", ".gitignore", "supabase"}
     for entry in os.listdir(ROOT):
         if entry in keep:
             continue

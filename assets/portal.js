@@ -326,6 +326,30 @@ if(dash){
   '<a class="btn" href="/owner-login/">Owner login</a></p></div>';}
  else{
   $("#dash-user").textContent=u.email;
+  A.rest("shops?claimed_by=eq."+u.id+"&select=*",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(shops){
+   var el=$("#my-shops");if(!el)return;
+   if(!shops.length){el.innerHTML='<div class="panel"><p>No supplement store linked yet.</p></div>';return;}
+   el.innerHTML=shops.map(function(g){
+    return '<form class="panel form" data-shop-edit="'+esc(g.slug)+'" style="margin-bottom:1rem">'+
+    "<h3>"+esc(g.name)+"</h3>"+
+    '<div class="row"><label>Phone<input name="phone" value="'+esc(g.phone||"")+'"></label>'+
+    '<label>Address<input name="address" value="'+esc(g.address||"")+'"></label></div>'+
+    '<label>Description<textarea name="description" rows="3">'+esc(g.description||"")+"</textarea></label>"+
+    '<button class="btn" type="submit">Save changes</button>'+
+    '<p class="form-status" data-form-status></p></form>';}).join("");
+   el.querySelectorAll("[data-shop-edit]").forEach(function(form){
+    form.addEventListener("submit",function(ev){ev.preventDefault();
+     var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
+     ["phone","address","description"].forEach(function(k){patch[k]=fd.get(k)||null;});
+     setStatus(st,"Saving...",true);
+     A.rest("shops?slug=eq."+encodeURIComponent(form.getAttribute("data-shop-edit")),
+      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify(patch)})
+     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+      setStatus(st,"Saved. Your public listing updates live.",true);})
+     .catch(function(e){setStatus(st,"Save failed: "+e.message,false);});});});
+  }).catch(function(){});
   var queries=["gyms?claimed_by=eq."+u.id+"&select=*"];
   (function tryQ(i){
    if(i>=queries.length){renderGyms([]);return;}
@@ -389,26 +413,54 @@ if(admin){
    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
    .then(function(rows){
     $("#admin-claims").innerHTML=rows.length?rows.map(function(c){
+     var acts='';
+     if(c.status==='approved')
+      acts='<button class="btn btn-small" data-claim-approve="'+esc(c.id)+'" data-claim-label="'+esc(c.gym_slug)+'">Resend invite</button>';
+     else if(c.status==='approving')
+      acts='<span class="fine">Processing...</span>';
+     else
+      acts='<button class="btn btn-small" data-claim-approve="'+esc(c.id)+'" data-claim-label="'+esc(c.gym_slug)+'">Approve &amp; Invite</button> '+
+       (c.status==='rejected'?'':'<button class="btn btn-small btn-ghost" data-claim-reject="'+esc(c.id)+'" data-claim-label="'+esc(c.gym_slug)+'">Reject</button>');
      return "<tr><td>"+esc(c.gym_slug)+"</td><td>"+esc(c.claimant_name)+"<br>"+esc(c.claimant_phone)+
       "<br>"+esc(c.claimant_email)+"</td><td>"+esc(c.message)+"</td><td>"+esc(c.status)+"</td>"+
-      '<td><button class="btn btn-small" data-claim-approve="'+esc(c.id)+'">Approve</button> '+
-      '<button class="btn btn-small btn-ghost" data-claim-reject="'+esc(c.id)+'">Reject</button></td></tr>';
-    }).join(""):'<tr><td colspan="5">No claims.</td></tr>';
+      '<td>'+acts+'</td></tr>';
+    }).join(""):'<tr><td colspan="5">No claims yet. New gym/shop claims will appear here.</td></tr>';
     bindClaimButtons();
    }).catch(function(e){$("#admin-claims").innerHTML=
     '<tr><td colspan="5">Could not load claims: '+esc(e.message)+
     " (admin RLS policy may not grant access yet)</td></tr>";});
   }
+  function claimStatus(msg,ok){
+   var el=$("#admin-claims-status");if(!el)return;
+   el.textContent=msg;el.className="form-status "+(ok?"ok":"err");}
   function bindClaimButtons(){
    document.querySelectorAll("[data-claim-approve],[data-claim-reject]").forEach(function(b){
     b.addEventListener("click",function(){
      var approve=b.hasAttribute("data-claim-approve");
      var id=b.getAttribute(approve?"data-claim-approve":"data-claim-reject");
-     A.rest("claims?id=eq."+encodeURIComponent(id),
-      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
-       body:JSON.stringify({status:approve?"approved":"rejected"})})
-     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);loadClaims();})
-     .catch(function(e){alert("Update failed: "+e.message);});});});
+     var label=b.getAttribute("data-claim-label")||"this listing";
+     var ask=approve
+      ?"Approve claim for "+label+" and email the claimant a set-password invite (valid 24 hours)? Only do this after verifying them via the gym/shop official phone, Instagram or email."
+      :"Reject claim for "+label+"? No invite will be sent.";
+     if(!window.confirm(ask))return;
+     // Disable every claim button while in flight: double-click safe in UI,
+     // and the server also transitions the claim conditionally.
+     document.querySelectorAll("[data-claim-approve],[data-claim-reject]")
+      .forEach(function(x){x.disabled=true;});
+     b.textContent=approve?"Sending invite...":"Rejecting...";
+     claimStatus(approve?"Approving and sending invite...":"Rejecting claim...",true);
+     fetch(T.supabaseUrl+"/functions/v1/approve-claim",{method:"POST",
+      headers:{"apikey":T.supabaseKey,"Authorization":"Bearer "+token(),
+       "Content-Type":"application/json"},
+      body:JSON.stringify({claim_id:id,action:approve?"approve":"reject"})})
+     .then(function(r){return r.json().catch(function(){return {};})
+      .then(function(j){if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j;});})
+     .then(function(j){
+      claimStatus(j.message||(approve?"Approved. Invite emailed.":"Claim rejected."),true);
+      loadClaims();})
+     .catch(function(e){
+      claimStatus("Failed: "+e.message+" Nothing was approved - you can retry.",false);
+      loadClaims();});});});
   }
   loadClaims();
   A.rest("enquiries?select=*&order=created_at.desc&limit=50",{token:token()})
