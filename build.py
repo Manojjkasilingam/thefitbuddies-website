@@ -91,7 +91,7 @@ NAV = [
 def logo_html():
     return ('<a class="logo" href="/" aria-label="TheFitBuddies home">'
             '<img class="logo-img" src="/assets/logo.svg" alt="The Fit Buddies" '
-            'width="220" height="99"></a>')
+            'width="320" height="145"></a>')
 
 GYM_CATEGORIES = [
     ("all", "All gyms", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),
@@ -153,6 +153,9 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
 <meta name="theme-color" content="#07101f">
 <link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 {ld}{extra_head}</head>
 <body>
@@ -271,16 +274,24 @@ def gym_tags(g):
 
 def completeness(g):
     return sum(bool(g.get(k)) for k in
-               ("prices", "price_indication", "photos", "amenities", "phone",
-                "whatsapp", "instagram", "website", "address", "timings"))
+               ("prices", "price_indication", "amenities", "phone",
+                "whatsapp", "instagram", "website", "address", "timings")) + bool(real_photos(g))
 
 def gym_url(g):
     return f"/gyms-in-{COUNTRY_SLUG.get(g['country'], slugify(g['country']))}/{g['slug']}/"
 
+PLACEHOLDER_PHOTOS = {
+    # generic camera placeholder repeated across seed listings - never show it;
+    # alphabet/initial card is used instead (user direction 2026-12-29)
+    "https://res.cloudinary.com/dglyryrjn/image/upload/v1775271156/feature_spmmpp.jpg",
+}
+def real_photos(g):
+    return [u for u in (g.get("photos") or []) if u and u not in PLACEHOLDER_PHOTOS]
+
 def gym_card(g):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
-    photo = (g.get("photos") or [None])[0]
+    photo = (real_photos(g) or [None])[0]
     media = (f'<img loading="lazy" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
              if photo else f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>')
     p = pick_price(g)
@@ -352,7 +363,7 @@ CSS = r"""
 --muted:#6a6a6a;--line:#ebebeb;--soft:#f7f7f7;--ok:#12805c;--wa:#1faa55;--radius:16px;
 --shadow:0 6px 20px rgba(7,16,31,.14)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+body{margin:0;font-family:"Quicksand",sans-serif;
 background:#fff;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;display:block}button{font:inherit;cursor:pointer}
@@ -363,8 +374,8 @@ box-shadow:0 1px 0 rgba(255,255,255,.06)}
 padding:.85rem 1.5rem}
 .logo{color:#fff;display:inline-flex;align-items:center;flex:none}
 .logo:hover{text-decoration:none}
-.logo-img{height:44px;width:auto;display:block}
-.site-footer .logo-img{height:56px}
+.logo-img{height:64px;width:auto;display:block}
+.site-footer .logo-img{height:88px}
 .logo-word{font-weight:900;font-size:1.32rem;letter-spacing:-.015em;line-height:1;white-space:nowrap}
 .logo-word em{font-style:italic;color:var(--gold)}
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:.4rem;flex:none}
@@ -555,7 +566,7 @@ border-top:1px solid rgba(255,255,255,.12);padding-top:1.2rem}
 }
 @media(max-width:820px){
  .header-inner{padding:.75rem 1rem;gap:.8rem;flex-wrap:wrap}
- .logo-img{height:36px}.logo-word{font-size:1.12rem}
+ .logo-img{height:50px}.logo-word{font-size:1.12rem}
  .search-pill{order:3;flex-basis:100%;max-width:none}
  .search-pill .sp-seg:nth-child(2){display:none}
  .sp-btn span{display:none}.sp-btn{padding:0 1rem}
@@ -729,6 +740,92 @@ border:1px solid rgba(198,231,62,.4);margin:1rem 0}
   backdrop-filter:blur(14px)}
  .bottom-nav a{color:#9fb4cc}.bottom-nav a:hover{color:var(--gold)}
 }
+/* ===== 2026-12-29 tweaks: Oswald + Quicksand only, bigger logo,
+   balanced hero, alphabet cards, softer geo bar ===== */
+body,input,select,textarea,button{font-family:"Quicksand",sans-serif}
+h1,h2,h3,h4,.eyebrow,.logo-word,.stat b,.card-price b,.btn,.sp-btn,.badge,
+.card-art span,.gallery-art span,.host-avatar,.result .big,.timer-display,
+.price-card .pc-price,.steps .step-n,.philosophy .point b,.geo-bar [data-geo-label]{
+font-family:"Oswald",sans-serif}
+h1,h2,h3,h4{font-weight:600;letter-spacing:.01em}
+.hero h1{font-size:clamp(2.6rem,5.2vw,4.4rem);line-height:1.04;text-transform:uppercase}
+.page-hero h1,.detail-title h1{text-transform:uppercase}
+.eyebrow{letter-spacing:.22em}
+.btn,.sp-btn{text-transform:uppercase;letter-spacing:.06em}
+.card-body h3{font-size:1.12rem;text-transform:uppercase;letter-spacing:.02em}
+/* alphabet / initial card (no camera placeholder, ever) */
+.card-art,.gallery-art{position:relative;overflow:hidden;
+background:radial-gradient(90% 90% at 78% 12%,rgba(198,231,62,.28),transparent 55%),
+radial-gradient(70% 80% at 12% 88%,rgba(80,150,255,.30),transparent 60%),
+linear-gradient(145deg,#10294a,#071830 58%,#040b18)}
+.card-art::before,.gallery-art::before{content:"";position:absolute;inset:0;opacity:.9;
+background-image:
+ radial-gradient(3px 3px at 18% 24%,rgba(255,255,255,.95),transparent 60%),
+ radial-gradient(2.4px 2.4px at 38% 14%,rgba(198,231,62,.95),transparent 60%),
+ radial-gradient(2.6px 2.6px at 66% 30%,rgba(255,255,255,.85),transparent 60%),
+ radial-gradient(2.2px 2.2px at 84% 16%,rgba(255,255,255,.75),transparent 60%),
+ radial-gradient(2.4px 2.4px at 26% 78%,rgba(198,231,62,.8),transparent 60%),
+ radial-gradient(2px 2px at 78% 82%,rgba(255,255,255,.7),transparent 60%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='360' viewBox='0 0 400 360'%3E%3Cg stroke='rgba(170,205,245,0.35)' stroke-width='1.2'%3E%3Cpath d='M72 86 L152 50 L264 108 L336 58' fill='none'/%3E%3Cpath d='M104 281 L200 190 L312 295' fill='none'/%3E%3Cpath d='M152 50 L200 190 L264 108' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+background-size:auto,auto,auto,auto,auto,auto,100% 100%;background-repeat:no-repeat}
+.card-art span,.gallery-art span{position:relative;z-index:1;font-style:normal;font-weight:700;
+color:#fff;width:118px;height:118px;border-radius:50%;display:flex;align-items:center;
+justify-content:center;background:rgba(198,231,62,.14);border:2px solid rgba(198,231,62,.65);
+box-shadow:0 0 44px rgba(198,231,62,.35),inset 0 0 30px rgba(198,231,62,.18);
+text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.card-art span{font-size:3.6rem}
+.gallery-art span{width:168px;height:168px;font-size:5.2rem}
+/* balanced two-column hero */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);
+gap:3rem;align-items:center;margin-bottom:1.6rem}
+.hero-copy p{font-size:1.12rem}
+.hero-visual{position:relative;border-radius:32px;padding:1.4rem;overflow:hidden;
+background:linear-gradient(150deg,rgba(198,231,62,.16),rgba(80,150,255,.12) 52%,rgba(255,255,255,.05));
+border:1px solid rgba(198,231,62,.42);backdrop-filter:blur(14px);
+box-shadow:0 30px 70px rgba(0,0,0,.42)}
+.hero-visual::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.95;
+background-image:
+ radial-gradient(3px 3px at 14% 18%,rgba(255,255,255,.95),transparent 60%),
+ radial-gradient(2.4px 2.4px at 42% 10%,rgba(198,231,62,.95),transparent 60%),
+ radial-gradient(2.8px 2.8px at 74% 22%,rgba(255,255,255,.9),transparent 60%),
+ radial-gradient(2.2px 2.2px at 90% 44%,rgba(198,231,62,.85),transparent 60%),
+ radial-gradient(2.4px 2.4px at 22% 82%,rgba(255,255,255,.75),transparent 60%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='520' viewBox='0 0 620 520'%3E%3Cg stroke='rgba(170,205,245,0.38)' stroke-width='1.3'%3E%3Cpath d='M87 94 L260 52 L459 114 L558 229' fill='none'/%3E%3Cpath d='M260 52 L330 230 L459 114' fill='none'/%3E%3Cpath d='M136 426 L330 230 L520 410' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+background-size:auto,auto,auto,auto,auto,100% 100%;background-repeat:no-repeat}
+.hero-visual>*{position:relative;z-index:1}
+.hv-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.hv-head b{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.14em;
+font-size:.82rem;color:var(--gold)}
+.hv-badge{background:var(--gold);color:var(--navy);font-family:"Oswald",sans-serif;font-weight:700;
+border-radius:999px;padding:.32rem .8rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.hv-gym{display:flex;align-items:center;gap:1rem;padding:.85rem;border-radius:22px;
+background:rgba(4,11,24,.52);border:1px solid rgba(255,255,255,.16);margin-top:.75rem;
+backdrop-filter:blur(10px);transition:transform .25s,border-color .25s}
+.hv-gym:hover{transform:translateY(-2px);border-color:rgba(198,231,62,.65);text-decoration:none}
+.hv-initial{width:58px;height:58px;flex:none;border-radius:50%;display:flex;align-items:center;
+justify-content:center;font-family:"Oswald",sans-serif;font-size:1.7rem;font-weight:700;color:#fff;
+background:rgba(198,231,62,.16);border:2px solid rgba(198,231,62,.65);
+box-shadow:0 0 26px rgba(198,231,62,.32)}
+.hv-gym b{display:block;font-family:"Oswald",sans-serif;text-transform:uppercase;
+letter-spacing:.02em;font-size:1.02rem;color:#fff;line-height:1.2}
+.hv-gym span{color:#b9c9dd;font-size:.9rem}
+.hv-gym em{margin-left:auto;font-style:normal;font-family:"Oswald",sans-serif;font-weight:700;
+color:var(--gold);white-space:nowrap}
+.hv-foot{margin:1rem .2rem 0;color:#d7e3f2;font-size:.95rem;line-height:1.55}
+.hv-foot b{color:var(--gold)}
+/* softer, less boxy geo bar */
+.geo-bar{border-radius:26px;padding:.8rem 1.1rem;gap:.55rem 1rem;max-width:none;
+background:linear-gradient(120deg,rgba(198,231,62,.16),rgba(80,150,255,.10));
+border-color:rgba(198,231,62,.38);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.geo-bar select{border-radius:999px;padding:.5rem 1rem}
+.geo-note{flex-basis:100%;font-size:.8rem}
+.stats-strip{max-width:none;border-radius:26px}
+.country-pills a{padding:.58rem 1.1rem}
+@media(max-width:1020px){.hero-grid{grid-template-columns:1fr;gap:1.6rem}
+ .hero-visual{max-width:640px}}
+@media(max-width:820px){.hero{padding-top:2.2rem}.hero-visual{padding:1.1rem;border-radius:26px}
+ .hv-gym em{display:none}.card-art span{width:96px;height:96px;font-size:3rem}}
+
 """
 
 APP_JS = r"""
@@ -1982,7 +2079,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
     path = gym_url(g)
-    photos = g.get("photos") or []
+    photos = real_photos(g)
     if len(photos) >= 3:
         gallery = (f'<div class="gallery"><img src="{esc(photos[0])}" alt="{esc(g["name"])} gym in {esc(place)}">'
                    f'<div class="g-side"><img loading="lazy" src="{esc(photos[1])}" alt="{esc(g["name"])} training area">'
@@ -2167,7 +2264,7 @@ outperform any supplement stack.</p></div></div>"""
 def build_home(data, by_country, areas):
     gyms = data["gyms"]
     ranked = {name: sorted(by_country.get(name, []),
-                      key=lambda x: -(completeness(x) + (2 if x.get("photos") else 0)))[:12]
+                      key=lambda x: -(completeness(x) + (2 if real_photos(x) else 0)))[:12]
               for name, _s, _c, _b in COUNTRIES}
     featured = []
     for i in range(12):
@@ -2183,18 +2280,37 @@ def build_home(data, by_country, areas):
 <a class="btn btn-small" href="/gyms-in-{slug}/">Browse gyms</a></article>"""
     chips = ""
     for name, slug, _c, _b in COUNTRIES:
-        top = Counter(area_label(g) for g in by_country.get(name, [])).most_common(14)
+        top = [(a,n) for a,n in Counter(area_label(g) for g in by_country.get(name, [])).most_common(20) if a and "multiple" not in a.lower()][:14]
         inner = "".join(f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
                         for a, n in top) or '<span class="chip">Listings being verified - list your gym free</span>'
         chips += f'<div class="chips{" hidden" if slug != "bahrain" else ""}" data-areas-for="{slug}">{inner}</div>'
     tool_cards = "".join(tool_card(t) for t in TOOLS[:6])
+    hv_gyms = ""
+    for g in (ranked.get("Bahrain") or featured)[:3]:
+        _p = pick_price(g)
+        _price = fmt_price(_p, g.get("country", "")) if _p else "Ask us"
+        hv_gyms += (f'<a class="hv-gym" href="{gym_url(g)}">'
+                    f'<span class="hv-initial" aria-hidden="true">{esc(g["name"][:1])}</span>'
+                    f'<span><b>{esc(g["name"])}</b>'
+                    f'<span>{esc(area_label(g))} &middot; {esc(g["country"])}</span></span>'
+                    f'<em>{esc(_price)}</em></a>')
     body = f"""
 <section class="hero"><div class="hero-inner">
+<div class="hero-grid">
+<div class="hero-copy">
 <p class="eyebrow">Bahrain &middot; GCC &middot; India</p>
 <h1>Find your gym.<br>Find your <span class="lime">buddies.</span></h1>
 <p>Fitness is a habit woven into your DNA - the right company protects it.
 {len(gyms)} gyms across Bahrain, India, UAE and Saudi Arabia, with published prices,
 direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
+</div>
+<aside class="hero-visual" aria-label="Featured gyms">
+<div class="hv-head"><b>Connected under one sky</b><span class="hv-badge">{len(gyms)} gyms</span></div>
+{hv_gyms}
+<p class="hv-foot">Every dot is a buddy. Every line is a habit protected.
+<b>Find your people, keep the habit.</b></p>
+</aside>
+</div>
 {search_pill(large=True)}
 <div class="geo-bar" data-geo-bar>
 <span data-geo-label>Showing highlights across all countries - change</span>
