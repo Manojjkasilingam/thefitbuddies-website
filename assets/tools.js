@@ -48,7 +48,7 @@ if(tool==="protein")onCalc(function(f){
  var per={general:1.2,active:1.6,muscle:2.0,fatloss:2.2,athlete:2.4}[goal]||1.6;
  out('<p class="big">'+r0(w*per)+' g/day</p><p>Based on '+per+' g per kg bodyweight. '+
   'Spread it over 3-4 meals ('+r0(w*per/4)+'-'+r0(w*per/3)+' g each) for best muscle protein synthesis. '+
-  'Read our <a href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">protein guide</a>.</p>');});
+  'Read our <a href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">protein guide</a> or <a href="/ecommerce/">shop whey &amp; protein in Ecommerce</a>.</p>');});
 
 if(tool==="water")onCalc(function(f){
  var w=num(f,"weight"),act=num(f,"activity")||0,climate=val(f,"climate");
