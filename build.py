@@ -21,6 +21,7 @@ SUPABASE_URL = "https://gafkcrgpgwuyplacuijl.supabase.co"
 # Publishable (anon) key - safe for browsers; RLS protects the data.
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Kj6BFKvxce4qiG52GdswUw_IBm1oLpX"
 TODAY = date.today().isoformat()
+INDEXNOW_KEY = "7f3a9c1e4b8d42a6a5f0c9d2e6b81347"  # public IndexNow key, hosted at /<key>.txt
 
 COUNTRIES = [
     # name, slug, currency, blurb
@@ -163,9 +164,9 @@ def search_pill(large=False):
   <button class="sp-btn" type="submit" aria-label="Search gyms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
 </form>"""
 
-def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
-    canonical = SITE + path
-    robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow">'
+def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", canonical_path=None):
+    canonical = SITE + (canonical_path or path)
+    robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
     ld = ""
     if jsonld:
         if isinstance(jsonld, dict):
@@ -187,7 +188,9 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{SITE}/assets/app-logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/assets/app-logo.svg">
 <meta name="theme-color" content="#07101f">
 <link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
@@ -220,7 +223,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
     <div><h4>Find a gym</h4>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
-      <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
+      <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-dubai/">Gyms in Dubai</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
       <a href="/gyms-in-bahrain/?saved=1">Saved Gyms</a>
       <a href="/supplements-in-bahrain/?saved=1">Saved Stores</a></div>
     <div><h4>Tools</h4>
@@ -230,7 +233,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
     <div><h4>Gym owners</h4>
       <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
       <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
-      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a></div>
+      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/supplements/">Supplements guide</a></div>
     <div><h4>Company</h4>
       <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
@@ -3189,7 +3192,46 @@ def area_pages(gyms):
                 pages[s][2].append(g)
     return pages
 
-def listing_body(title, intro, gyms, crumb_items, listing_country=""):
+
+def listing_faq(place, gyms):
+    """Data-driven, unique FAQ per listing page (no invented facts)."""
+    ladies = sum(1 for g in gyms if "ladies" in (g.get("type") or "").lower())
+    priced = sum(1 for g in gyms if g.get("prices") or g.get("price_indication"))
+    areas = sorted({area_label(g) for g in gyms if area_label(g)})
+    top_areas = ", ".join(areas[:6])
+    qa = [
+        (f"How many gyms are listed in {place}?",
+         f"TheFitBuddies lists {len(gyms)} gyms in {place}" + (f", across areas including {top_areas}." if top_areas else ".")),
+        (f"How much does a gym membership cost in {place}?",
+         (f"{priced} of the {len(gyms)} gyms in {place} publish prices on their listing page. "
+          "Prices change and offers vary, so confirm the current membership fee, joining fee and taxes directly with the gym on WhatsApp before you visit.")
+         if priced else
+         f"Most gyms in {place} do not publish prices online. Use the WhatsApp button on each listing to ask the gym for current membership fees, joining fees and offers."),
+    ]
+    if ladies:
+        qa.append((f"Are there ladies-only gyms in {place}?",
+                   f"Yes - {ladies} of the gyms listed in {place} are ladies-only or have ladies sections/hours. "
+                   "Use the Ladies Only category filter on this page to see them."))
+    qa.append((f"How do I choose the best gym in {place}?",
+               "Start with location and travel time - the best gym is the one you will reach four times a week. "
+               "Then compare timings against your routine, published prices, equipment and classes, and message the gym "
+               "on WhatsApp to confirm details and book a trial before joining."))
+    html_faq = ('<h2 class="section">Frequently asked questions</h2><div class="prose">' +
+        "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in qa) + "</div>")
+    ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q,
+                          "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    return html_faq, ld
+
+def itemlist_ld(place, path, gyms):
+    return {"@context": "https://schema.org", "@type": "ItemList",
+            "name": f"Gyms in {place}", "url": SITE + path,
+            "numberOfItems": len(gyms),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1,
+                                 "name": g["name"], "url": SITE + gym_url(g)}
+                                for i, g in enumerate(gyms[:50])]}
+
+def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place=""):
     ordered = sorted(gyms, key=lambda x: -completeness(x))
     cards = "".join(gym_card(g) for g in ordered)
     by_area = {}
@@ -3212,6 +3254,7 @@ def listing_body(title, intro, gyms, crumb_items, listing_country=""):
 <p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
 <div class="grid" data-gym-grid>{cards}</div>
 <div class="area-view hidden" data-area-view>{area_html}</div>
+{listing_faq(faq_place, gyms)[0] if faq_place and gyms else ""}
 <div class="cta-band"><h2>Own a gym here?</h2>
 <p>List it free or claim your existing listing to update prices, timings and photos.</p>
 <a class="btn" href="/list-your-gym/">List your gym</a>
@@ -3251,12 +3294,12 @@ def build_directory(data):
             body = listing_body(f"Gyms in {name}",
                 f"{len(cg)} gyms listed across {name} ({currency}). {blurb} "
                 "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
-                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name)
+                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, faq_place=name)
             body = body.replace('<div class="cta-band">',
                 browse_html + '<div class="cta-band">')
             write_page(path, layout(f"Gyms in {name} - {len(cg)} Listings, Prices & WhatsApp | {BRAND}",
                 f"Find gyms in {name}: {len(cg)} listings with areas, timings, prices where available and direct WhatsApp contact.",
-                path, body, jsonld=breadcrumb_ld([("Home", "/"), (f"Gyms in {name}", path)])))
+                path, body, jsonld=[breadcrumb_ld([("Home", "/"), (f"Gyms in {name}", path)]), itemlist_ld(name, path, cg), listing_faq(name, cg)[1]]))
         else:
             soon = [c for c, co in COMING_SOON_CITIES if co == name]
             chips = "".join(f'<a class="chip" href="/gyms-in-{slugify(c)}/">{esc(c)}</a>' for c in soon)
@@ -3281,11 +3324,13 @@ def build_directory(data):
             f"{len(gs)} gym{'s' if len(gs) != 1 else ''} in {label}, {country}. "
             "Prices shown where the gym or source published them - otherwise ask on WhatsApp.",
             gs, [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, None)],
-            listing_country=country)
+            listing_country=country, faq_place=f"{label}, {country}")
         write_page(path, layout(f"Gyms in {label}, {country} - Prices & WhatsApp | {BRAND}",
             f"{len(gs)} gyms in {label}, {country} with timings, prices where listed and direct WhatsApp contact.",
-            path, body, jsonld=breadcrumb_ld(
-                [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, path)])))
+            path, body, jsonld=[breadcrumb_ld(
+                [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, path)]),
+                itemlist_ld(f"{label}, {country}", path, gs),
+                listing_faq(f"{label}, {country}", gs)[1]]))
 
     # coming-soon city pages
     for city, country in COMING_SOON_CITIES:
@@ -3343,7 +3388,7 @@ contact, so you can confirm details with the gym before you visit.</p></div>
         listing_body("Ladies Gyms in Bahrain",
             f"{len(ladies)} ladies-only gyms and mixed gyms with ladies sections in Bahrain.",
             ladies, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Ladies gyms", None)],
-            listing_country="Bahrain")))
+            listing_country="Bahrain", faq_place="Bahrain (ladies gyms)")))
     best = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:24]
     write_page("/best-gyms-in-bahrain/", layout(
         f"Best Gyms in Bahrain - Most Complete Listings | {BRAND}",
@@ -3353,7 +3398,7 @@ contact, so you can confirm details with the gym before you visit.</p></div>
             "Ranked by listing completeness (prices, timings, photos, contact details published) - "
             "we never invent ratings. The gyms that tell you the most, first.",
             best, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Best gyms", None)],
-            listing_country="Bahrain")))
+            listing_country="Bahrain", faq_place="Bahrain")))
 
     # gym detail pages
     offers_by_gym = defaultdict(list)
@@ -3484,7 +3529,7 @@ Claim it free to update photos, prices, hours and offers.</p>
 <h2 class="section">More gyms near {esc(area)}</h2>
 <div class="grid">{''.join(gym_card(x) for x in similar)}</div>
 </div>"""
-    ld = {"@context": "https://schema.org", "@type": "ExerciseGym", "name": g["name"],
+    ld = {"@context": "https://schema.org", "@type": ["ExerciseGym", "HealthClub", "LocalBusiness"], "name": g["name"],
           "url": SITE + path,
           "address": {"@type": "PostalAddress", "streetAddress": g.get("address") or area,
                       "addressLocality": city, "addressCountry": country}}
@@ -3494,12 +3539,19 @@ Claim it free to update photos, prices, hours and offers.</p>
         ld["image"] = photos[0]
     if g.get("website"):
         ld["sameAs"] = [g["website"]] + ([g["instagram"]] if g.get("instagram") else [])
+    # Duplicate listing (same name+area, slug suffix -2): canonicalize to primary, keep out of sitemap
+    dup_of = None
+    if g["slug"].endswith("-2"):
+        base = g["slug"][:-2]
+        if any(x["slug"] == base and x["name"] == g["name"] for x in all_gyms):
+            dup_of = f"/gyms-in-{cslug}/{base}/"
     write_page(path, layout(
         f"{g['name']} - Gym in {place}, {country} | Prices & WhatsApp | {BRAND}",
         f"{g['name']} in {place}, {country}. {('Prices: ' + price[:110] + '. ') if price else 'Ask on WhatsApp for prices. '}"
         f"Timings, contact and directions on TheFitBuddies.",
-        path, body, jsonld=[ld, breadcrumb_ld(
-            [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (g["name"], path)])]))
+        path, body, canonical_path=dup_of, jsonld=[ld, breadcrumb_ld(
+            [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (g["name"], path)])]),
+        indexable=not dup_of)
 
 def shop_card(s):
     place = ", ".join(x for x in [s.get("area"), s.get("city")] if x)
@@ -3530,7 +3582,9 @@ def build_shops(shops):
 <div class="cta-band"><h2>Run a supplement store?</h2>
 <p>Get listed free and reach gym-goers across Bahrain.</p>
 <a class="btn" href="/list-your-gym/">List your store</a></div></div>"""
-        write_page(path, layout(f"{title} - {len(shops)} Stores | {BRAND}", intro, path, body))
+        dup = path == "/fitness-shops-in-bahrain/"
+        write_page(path, layout(f"{title} - {len(shops)} Stores | {BRAND}", intro, path, body,
+            canonical_path="/supplements-in-bahrain/" if dup else None), indexable=not dup)
     # supplements hub (guides)
     body = f"""
 <section class="page-hero"><div class="inner">
@@ -4131,7 +4185,7 @@ def build_portals(data):
         <label>Why you<textarea name="details" rows="3"
         placeholder="Gyms you know, fitness background, languages..."></textarea></label>
         <button class="btn" type="submit">Apply</button>
-        <p class="form-status" data-form-status></p></form></div></div>""")
+        <p class="form-status" data-form-status></p></form></div></div>""", noindex=True)
 
 # ---------------------------------------------------------------- redirects + main
 REDIRECTS = {
@@ -4240,7 +4294,8 @@ def main():
     write_file("sitemap.xml", "\n".join(sitemap) + "\n")
     write_file("robots.txt",
         f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /owner-dashboard/\n"
-        f"Disallow: /owner-login/\nSitemap: {SITE}/sitemap.xml\n")
+        f"Disallow: /owner-login/\nDisallow: /area-rep/\nSitemap: {SITE}/sitemap.xml\n")
+    write_file(INDEXNOW_KEY + ".txt", INDEXNOW_KEY + "\n")
     write_file("CNAME", "thefitbuddies.com\n")
     write_file(".nojekyll", "")
     total = len(PAGES)
