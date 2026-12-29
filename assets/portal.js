@@ -77,13 +77,18 @@ document.querySelectorAll("[data-listing-form]").forEach(function(form){
   var payload={name:fd.get("name")||fd.get("gym_name")||"",phone:fd.get("phone")||"",
    email:fd.get("email")||null,message:lines.join("\n"),
    gym_slug:null,source:location.pathname,status:"new"};
+  var mailHref="mailto:manojj@ashvions.com?subject="+encodeURIComponent(
+   "TheFitBuddies listing enquiry - "+(fd.get("gym_name")||fd.get("name")||""))+
+   "&body="+encodeURIComponent(lines.join("\n"));
+  var mailLink=' <a href="'+mailHref+'" target="_blank" rel="noopener">Email a copy to manojj@ashvions.com</a>';
   setStatus(st,"Sending...",true);
   A.rest("enquiries",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
    body:JSON.stringify(payload)})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-   setStatus(st,"Received! We will review and get back to you.",true);form.reset();})
-  .catch(function(e){setStatus(st,"Could not send ("+e.message+"). WhatsApp "+
-   T.whatsappDisplay+" instead.",false);});});
+   st.innerHTML="Received! We will review and get back to you."+mailLink;
+   st.className="form-status ok";form.reset();})
+  .catch(function(e){st.innerHTML="Could not send ("+e.message+")."+mailLink+
+   " or WhatsApp "+T.whatsappDisplay+" instead.";st.className="form-status err";});});
 });
 
 // ---- owner dashboard

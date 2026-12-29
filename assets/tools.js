@@ -126,7 +126,7 @@ if(tool==="split")onCalc(function(f){
           goal==="fatloss"?"8-15 reps, short rests, finish with 10 min conditioning.":
           "6-12 reps, 2-3 min rests, add weight or reps weekly.";
  out("<ol>"+plan.map(function(d){return "<li><b>"+d+"</b></li>";}).join("")+"</ol><p>"+note+
-  ' Need a place to train? <a href="/find-my-gym/">Find your gym</a>.</p>');});
+  ' Need a place to train? <a href="/gyms-in-bahrain/">Browse gyms</a>.</p>');});
 
 var EXERCISES={
  chest:["Barbell bench press","Incline dumbbell press","Push-ups","Cable fly","Dips"],
@@ -174,7 +174,7 @@ if(tool==="gym-readiness")onCalc(function(f){
   s.pct>=55?"Almost there - a trial week will settle it.":
   "Start small: home workouts + daily walks for 2 weeks, then join.";
  out('<p class="big">'+s.pct+'%</p><p><b>'+verdict+'</b></p><p>'+
-  '<a href="/find-my-gym/">Find a gym near you</a> or try the '+
+  '<a href="/gyms-in-bahrain/">Browse gyms near you</a> or try the '+
   '<a href="/home-workout/">home workout planner</a>.</p>');});
 if(tool==="daily-check")onCalc(function(f){
  var s=quizScore(f,["sleep","energy","soreness","mood","hydration"]);

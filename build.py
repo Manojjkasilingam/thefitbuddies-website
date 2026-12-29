@@ -82,10 +82,48 @@ NAV = [
     ("India", "/gyms-in-india/"),
     ("UAE", "/gyms-in-uae/"),
     ("Saudi", "/gyms-in-saudi-arabia/"),
-    ("Supplements", "/supplements-in-bahrain/"),
+    ("Supplement Stores", "/supplements-in-bahrain/"),
     ("Smart Tools", "/smart-fitness-tools/"),
     ("Blog", "/bahrain-fitness-trends/"),
 ]
+
+
+def logo_html():
+    return ('<a class="logo" href="/" aria-label="TheFitBuddies home">'
+            '<img class="logo-img" src="/assets/logo.svg" alt="The Fit Buddies" '
+            'width="220" height="99"></a>')
+
+GYM_CATEGORIES = [
+    ("all", "All gyms", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),
+    ("ladies", "Ladies Only", "M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM12 13v8M8.5 17.5h7"),
+    ("24/7", "24/7", "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3.5 2"),
+    ("pool", "Pool", "M2 16c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 20c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M7 15V6a2.5 2.5 0 0 1 5 0M14 15V6a2.5 2.5 0 0 1 5 0"),
+    ("classes", "Classes", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"),
+    ("personal training", "Personal Training", "M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"),
+    ("budget", "Budget", "M12 2v20M17 5.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 3.2 10 8 0 2.3-2.2 3.9-5 3.9-2.5 0-4.4-.9-5.2-2.4"),
+    ("premium", "Premium", "M3 18h18M4 18L2.5 8l5.5 4L12 5l4 7 5.5-4L20 18z"),
+]
+def category_row(link_mode=False):
+    out = []
+    for key, label, path in GYM_CATEGORIES:
+        icon = (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+                f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>')
+        if link_mode:
+            href = "/gyms-in-bahrain/" if key == "all" else f"/gyms-in-bahrain/?cat={key.replace(' ', '%20')}"
+            out.append(f'<a class="cat-item" data-geo-cat="{esc(key)}" href="{href}">{icon}<span>{label}</span></a>')
+        else:
+            active = ' active' if key == "all" else ''
+            out.append(f'<button type="button" class="cat-item{active}" data-cat="{esc(key)}">{icon}<span>{label}</span></button>')
+    return '<nav class="cat-row" aria-label="Gym categories">' + "".join(out) + '</nav>'
+
+def search_pill(large=False):
+    cls = "search-pill large" if large else "search-pill"
+    return f"""<form class="{cls}" action="/gyms-in-bahrain/" method="get" role="search"{" data-geo-search" if large else ""}>
+  <label class="sp-seg sp-where"><span>Where</span><input name="q" type="search" placeholder="Area, city or gym name" aria-label="Where"></label>
+  <label class="sp-seg"><span>Type</span><select name="type" aria-label="Gym type"><option value="">Any type</option><option value="mixed">Mixed</option><option value="ladies">Ladies</option><option value="men">Men only</option></select></label>
+  <label class="sp-seg sp-area"><span>Explore</span><select name="cat" aria-label="Category"><option value="">All gyms</option><option value="ladies">Ladies Only</option><option value="24/7">24/7</option><option value="pool">Pool</option><option value="classes">Classes</option><option value="personal training">Personal Training</option><option value="budget">Budget</option><option value="premium">Premium</option></select></label>
+  <button class="sp-btn" type="submit" aria-label="Search gyms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Search</span></button>
+</form>"""
 
 def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
     canonical = SITE + path
@@ -112,29 +150,38 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#14100e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff5a3c'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#07101f">
+<link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
+<link rel="apple-touch-icon" href="/assets/app-logo.svg">
 <link rel="stylesheet" href="/assets/style.css">
 {ld}{extra_head}</head>
 <body>
-<header class="site-header">
-  <a class="logo" href="/"><span class="logo-mark">F</span>TheFit<span>Buddies</span></a>
-  <button class="nav-toggle" aria-label="Menu" data-nav-toggle>&#9776;</button>
-  <nav class="site-nav" data-nav>{nav}<a class="nav-cta" href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
+<header class="site-header"><canvas id="constellation" aria-hidden="true"></canvas>
+  <div class="header-inner">
+  {logo_html()}
+  {search_pill()}
+  <div class="header-actions">
+    <a class="header-link" href="/list-your-gym/">List your gym</a>
+    <a class="header-link hide-sm" href="/owner-login/">Owner login</a>
+    <button class="nav-toggle" aria-label="Menu" data-nav-toggle>&#9776;</button>
+  </div>
+  </div>
+  <nav class="site-nav" data-nav>{nav}<a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
 </header>
 <main>
 {body}
 </main>
 <footer class="site-footer">
   <div class="footer-grid">
-    <div><a class="logo" href="/"><span class="logo-mark">F</span>TheFit<span>Buddies</span></a>
+    <div>{logo_html()}
     <p>Gym discovery and free smart fitness tools for Bahrain, the GCC and India. An Ashvions initiative.</p>
-    <p>WhatsApp <a href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a><br>Email <a href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a></p></div>
+    <p>WhatsApp <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a><br>Email <a target="_blank" rel="noopener" href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a></p></div>
     <div><h4>Find a gym</h4>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
       <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
-      <a href="/find-my-gym/">Find My Gym</a></div>
+      <a href="/gyms-in-bahrain/?saved=1">Saved Gyms</a>
+      <a href="/supplements-in-bahrain/?saved=1">Saved Stores</a></div>
     <div><h4>Tools</h4>
       <a href="/smart-fitness-tools/">Smart Fitness Tools</a><a href="/bmi-calculator/">BMI Calculator</a>
       <a href="/protein-intake-calculator/">Protein Calculator</a><a href="/tdee-calculator/">TDEE Calculator</a>
@@ -142,15 +189,21 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
     <div><h4>Gym owners</h4>
       <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
       <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
-      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplements in Bahrain</a></div>
+      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a></div>
     <div><h4>Company</h4>
       <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
   </div>
-  <p class="footer-note">&copy; {date.today().year} TheFitBuddies. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
+  <p class="footer-note">&copy; {date.today().year} TheFitBuddies by Ashvions. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
 </footer>
-<a class="wa-float" href="https://wa.me/{WHATSAPP}?text=Hi%20TheFitBuddies%2C%20I%20need%20help%20finding%20a%20gym" aria-label="Chat on WhatsApp">WhatsApp us</a>
+<nav class="bottom-nav" aria-label="Mobile">
+  <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
+  <a href="/gyms-in-bahrain/?saved=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
+  <a href="/smart-fitness-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
+  <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}?text=Hi%20TheFitBuddies%2C%20I%20need%20help%20finding%20a%20gym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg>WhatsApp</a>
+  <a href="/owner-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
+</nav>
 <script src="/assets/config.js"></script>
 <script src="/assets/app.js"></script>
 </body>
@@ -176,13 +229,45 @@ def wa_link(number, text):
     from urllib.parse import quote
     return f"https://wa.me/{digits}?text={quote(text)}"
 
+CURRENCY = {c[0]: c[2] for c in COUNTRIES}
+def fmt_price(p, country=""):
+    if p.get("price"):
+        return str(p["price"])
+    if p.get("price_bhd") is not None:
+        v = p["price_bhd"]
+        v = int(v) if float(v) == int(v) else v
+        return f"{CURRENCY.get(country, 'BHD')} {v}"
+    return ""
+def pick_price(g):
+    prices = g.get("prices") or []
+    if not prices:
+        return None
+    for p in prices:
+        plan = (p.get("plan") or "").lower()
+        if ("1 month" in plan or "01 month" in plan or plan.startswith("monthly")) and "couples" not in plan and "ladies" not in plan:
+            return p
+    return prices[0]
 def price_text(g):
-    if g.get("prices"):
-        p = g["prices"][0]
-        return f"{p.get('plan','')}: {p.get('price','')}".strip(": ")
+    p = pick_price(g)
+    if p:
+        return f"{fmt_price(p, g.get('country',''))} - {p.get('plan','')}".strip(" -")
     if g.get("price_indication"):
         return g["price_indication"]
     return None
+def gym_tags(g):
+    blob = " ".join([g.get("type") or "", " ".join(g.get("amenities") or []),
+                     " ".join(str(v) for v in (g.get("timings") or {}).values()),
+                     g.get("name") or ""]).lower()
+    tags = []
+    if "ladies" in blob: tags.append("ladies")
+    if "24" in blob: tags.append("24/7")
+    if "pool" in blob: tags.append("pool")
+    if "class" in blob or "zumba" in blob or "yoga" in blob or "hiit" in blob: tags.append("classes")
+    if "personal train" in blob or "trainer" in blob: tags.append("personal training")
+    vals = [p["price_bhd"] for p in (g.get("prices") or []) if p.get("price_bhd") is not None]
+    if vals and min(vals) <= 20: tags.append("budget")
+    if (vals and max(vals) >= 150) or "premium" in blob: tags.append("premium")
+    return tags
 
 def completeness(g):
     return sum(bool(g.get(k)) for k in
@@ -195,31 +280,57 @@ def gym_url(g):
 def gym_card(g):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
-    price = price_text(g)
     photo = (g.get("photos") or [None])[0]
     media = (f'<img loading="lazy" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
-             if photo else f'<div class="card-art" aria-hidden="true">{esc(g["name"][:1])}</div>')
-    price_html = (f'<p class="card-price">{esc(price[:110])}</p>' if price
-                  else '<p class="card-price ask">Price on request - ask on WhatsApp</p>')
-    return f"""<article class="card gym-card" data-search="{esc((g['name']+' '+place+' '+g['country']+' '+(g.get('type') or '')).lower())}" data-type="{esc((g.get('type') or '').lower())}" data-gym-card="{esc(g['slug'])}">
-  <a class="card-media" href="{gym_url(g)}">{media}<span class="badge">{esc(g.get('type') or 'Gym')}</span></a>
+             if photo else f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>')
+    p = pick_price(g)
+    if p:
+        plan = (p.get("plan") or "")[:64]
+        price_html = (f'<p class="card-price"><b>{esc(fmt_price(p, g.get("country","")))}</b> '
+                      f'<span>{esc(plan)}</span></p>')
+    elif g.get("price_indication"):
+        price_html = f'<p class="card-price"><b>{esc(g["price_indication"][:72])}</b></p>'
+    else:
+        price_html = '<p class="card-price ask"><b>Price on request</b> <span>ask on WhatsApp</span></p>'
+    tags = gym_tags(g)
+    search_blob = (g['name'] + ' ' + place + ' ' + g['country'] + ' ' + (g.get('type') or '')
+                   + ' ' + ' '.join(g.get('amenities') or []) + ' ' + ' '.join(tags)).lower()
+    return f"""<article class="card gym-card" data-search="{esc(search_blob)}" data-type="{esc((g.get('type') or '').lower())}" data-tags="{esc(','.join(tags))}" data-area="{esc(area)}" data-country="{esc(COUNTRY_SLUG.get(g['country'], slugify(g['country'])))}" data-gym-card="{esc(g['slug'])}">
+  <div class="card-media-wrap">
+    <a class="card-media" href="{gym_url(g)}">{media}</a>
+    <span class="badge">{esc(g.get('type') or 'Gym')}</span>
+    <button type="button" class="heart" data-save="{esc(g['slug'])}" aria-label="Save {esc(g['name'])}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
+  </div>
   <div class="card-body">
     <h3><a href="{gym_url(g)}">{esc(g['name'])}</a></h3>
     <p class="card-place">{esc(place)} &middot; {esc(g['country'])}</p>
     {price_html}
-    <p class="card-meta">{esc(g.get('verification_status') or 'Listed')}</p>
-    <div class="card-actions"><a class="btn btn-small" href="{gym_url(g)}">View gym</a>
-    <a class="btn btn-small btn-ghost" href="{wa_link(g.get('whatsapp'), 'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')}">WhatsApp</a></div>
+    <p class="card-meta">{esc(g.get('verification_status') or 'Listed')} &middot; <a target="_blank" rel="noopener" href="{wa_link(g.get('whatsapp'), 'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')}">WhatsApp</a></p>
   </div>
 </article>"""
 
-def listing_controls(placeholder="Search gyms, areas..."):
+def country_selector(current=""):
+    opts = "".join(
+        f'<option value="/gyms-in-{slug}/"{" selected" if name == current else ""}>{name}</option>'
+        for name, slug, _cur, _blurb in COUNTRIES)
+    return (f'<select class="country-select" aria-label="Country" '
+            f'onchange="if(this.value)location.href=this.value">{opts}</select>')
+
+def listing_controls(placeholder="Search gyms, areas...", country=""):
     return f"""<div class="listing-tools">
+  <div class="filter-bar">
+  {country_selector(country)}
   <input type="search" data-filter-search placeholder="{placeholder}" aria-label="Search listings">
   <select data-filter-type aria-label="Filter by type">
     <option value="">All types</option><option value="mixed">Mixed</option>
     <option value="ladies">Ladies</option><option value="men">Men only</option>
   </select>
+  <div class="view-toggle" role="group" aria-label="View">
+    <button type="button" class="active" data-view="list">List</button>
+    <button type="button" data-view="areas">By area</button>
+  </div>
+  </div>
+  {category_row()}
   <p class="result-count" data-result-count></p>
 </div>"""
 
@@ -232,121 +343,391 @@ def enquiry_form(gym_slug="", heading="Ask about membership"):
   <label>Message<textarea name="message" rows="3" placeholder="Hi, please share membership prices and timings."></textarea></label>
   <button class="btn" type="submit">Send enquiry</button>
   <p class="form-status" data-form-status role="status"></p>
-  <p class="fine">Or message us directly on <a href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a>.</p>
+  <p class="fine">Or message us directly on <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a>.</p>
 </form>"""
 
 # ---------------------------------------------------------------- assets
 CSS = r"""
-:root{--ink:#14100e;--ink2:#241c18;--coral:#ff5a3c;--coral-d:#e8432a;--amber:#ffb03a;
---cream:#fff7ef;--paper:#fffdf9;--muted:#6f6157;--line:#f0e2d4;--ok:#12805c;--radius:18px}
+:root{--navy:#07101f;--navy2:#0d1d33;--gold:#c6e73e;--gold-d:#6f9a12;--lime:#c6e73e;--lime-d:#6f9a12;--ink:#222;
+--muted:#6a6a6a;--line:#ebebeb;--soft:#f7f7f7;--ok:#12805c;--wa:#1faa55;--radius:16px;
+--shadow:0 6px 20px rgba(7,16,31,.14)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-background:var(--cream);color:var(--ink);line-height:1.55}
-a{color:var(--coral-d);text-decoration:none}a:hover{text-decoration:underline}
-img{max-width:100%;display:block}
-.site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;
-padding:.7rem 1rem;background:rgba(20,16,14,.96);color:#fff}
-.logo{font-weight:900;font-size:1.25rem;color:#fff;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:.45rem}
-.logo span{color:var(--amber)}.logo:hover{text-decoration:none}
-.logo-mark{background:linear-gradient(135deg,var(--coral),var(--amber));color:#fff!important;
-width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem}
-.site-nav{margin-left:auto;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap}
-.site-nav a{color:#f5e9dc;font-weight:600;font-size:.95rem}
-.nav-cta{background:var(--coral);padding:.45rem .9rem;border-radius:999px;color:#fff!important}
-.nav-toggle{display:none;margin-left:auto;background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+background:#fff;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;display:block}button{font:inherit;cursor:pointer}
+/* header: dark navy band, exact wordmark, white Airbnb search pill */
+.site-header{position:sticky;top:0;z-index:60;background:var(--navy);color:#fff;
+box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:1.4rem;
+padding:.85rem 1.5rem}
+.logo{color:#fff;display:inline-flex;align-items:center;flex:none}
+.logo:hover{text-decoration:none}
+.logo-img{height:44px;width:auto;display:block}
+.site-footer .logo-img{height:56px}
+.logo-word{font-weight:900;font-size:1.32rem;letter-spacing:-.015em;line-height:1;white-space:nowrap}
+.logo-word em{font-style:italic;color:var(--gold)}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:.4rem;flex:none}
+.header-link{color:#fff;font-weight:600;font-size:.92rem;padding:.55rem .85rem;border-radius:999px}
+.header-link:hover{background:rgba(255,255,255,.12);text-decoration:none}
+.nav-toggle{display:none;background:none;border:0;color:#fff;font-size:1.45rem;padding:.3rem .5rem}
+.site-nav{display:none;max-width:1400px;margin:0 auto;padding:0 1.5rem .9rem;gap:1.3rem;flex-wrap:wrap}
+.site-nav.open{display:flex}
+.site-nav a{color:#dbe4ee;font-weight:600;font-size:.93rem}
+.site-nav a:hover{color:var(--gold);text-decoration:none}
+/* search pill */
+.search-pill{display:flex;align-items:stretch;background:#fff;color:var(--ink);border-radius:999px;
+border:1px solid var(--line);box-shadow:0 3px 12px rgba(0,0,0,.28);padding:.28rem;flex:1;max-width:640px}
+.search-pill.large{max-width:780px;box-shadow:var(--shadow);border-color:#ddd}
+.sp-seg{display:flex;flex-direction:column;justify-content:center;padding:.32rem 1rem;border-radius:999px;
+flex:1;min-width:0;cursor:text}
+.sp-seg+.sp-seg{border-left:1px solid var(--line)}
+.sp-seg:hover{background:var(--soft)}
+.sp-seg span{font-size:.68rem;font-weight:800;letter-spacing:.04em}
+.sp-seg input,.sp-seg select{border:0;outline:0;background:transparent;font:inherit;font-size:.9rem;
+color:var(--muted);width:100%;padding:0;appearance:none}
+.sp-btn{display:flex;align-items:center;gap:.45rem;background:var(--gold);color:var(--navy);border:0;
+border-radius:999px;padding:0 1.25rem;font-weight:800}
+.sp-btn svg{width:17px;height:17px}.sp-btn:hover{filter:brightness(1.05)}
 main{min-height:60vh}
-.wrap{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 3rem}
-.hero{background:radial-gradient(900px 420px at 85% -10%,rgba(255,176,58,.45),transparent 60%),
-radial-gradient(700px 400px at 0% 110%,rgba(255,90,60,.5),transparent 55%),var(--ink);color:#fff;
-padding:3.2rem 1rem 3rem}
-.hero-inner{max-width:1180px;margin:0 auto}
-.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:800;color:var(--amber)}
-.hero h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;margin:.4rem 0 .8rem;letter-spacing:-.03em;max-width:16ch}
-.hero p{max-width:62ch;color:#f3e4d3;font-size:1.08rem}
-.hero .btn{margin:.4rem .5rem 0 0}
-.page-hero{background:linear-gradient(120deg,var(--ink),#3a2118);color:#fff;padding:2.4rem 1rem}
-.page-hero .inner{max-width:1180px;margin:0 auto}
-.page-hero h1{margin:.3rem 0 .5rem;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:-.02em}
-.page-hero p{color:#f3e4d3;max-width:70ch;margin:.2rem 0}
-.crumbs{font-size:.88rem;color:var(--muted);margin-bottom:.6rem}
-.page-hero .crumbs,.page-hero .crumbs a{color:#e8cdb2}
-.btn{display:inline-block;background:linear-gradient(135deg,var(--coral),#ff7a3c);color:#fff!important;
-font-weight:800;padding:.75rem 1.35rem;border-radius:999px;border:0;cursor:pointer;font-size:1rem;
-box-shadow:0 8px 20px rgba(255,90,60,.3)}
-.btn:hover{text-decoration:none;filter:brightness(1.06)}
-.btn-amber{background:linear-gradient(135deg,var(--amber),#ff8a3c);color:var(--ink)!important}
-.btn-ghost{background:#fff;color:var(--ink)!important;border:1.5px solid var(--line);box-shadow:none}
-.btn-small{padding:.45rem .95rem;font-size:.9rem}
-.stats{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.6rem}
-.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:.8rem 1.1rem}
-.stat b{font-size:1.5rem;display:block;color:var(--amber)}
-h2.section{font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.02em;margin:2.2rem 0 .4rem}
-.sub{color:var(--muted);max-width:70ch;margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:1.1rem;margin-top:1.2rem}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-box-shadow:0 4px 18px rgba(60,35,15,.06);display:flex;flex-direction:column}
-.card-media{position:relative;display:block}
-.card-media img{height:170px;width:100%;object-fit:cover}
-.card-art{height:150px;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:900;
-color:#fff;background:linear-gradient(135deg,var(--coral),var(--amber))}
-.badge{position:absolute;top:.7rem;left:.7rem;background:rgba(20,16,14,.85);color:#fff;font-size:.75rem;
-font-weight:700;padding:.25rem .6rem;border-radius:999px}
-.card-body{padding:1rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
-.card-body h3{margin:0;font-size:1.12rem}.card-body h3 a{color:var(--ink)}
-.card-place{color:var(--muted);margin:0;font-size:.93rem}
-.card-price{font-weight:700;margin:.2rem 0 0}.card-price.ask{color:var(--coral-d)}
-.card-meta{color:var(--muted);font-size:.82rem;margin:0;text-transform:capitalize}
-.card-actions{margin-top:auto;padding-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap}
-.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.4rem .9rem;
-font-weight:600;color:var(--ink);font-size:.92rem}
-.chip:hover{border-color:var(--coral);text-decoration:none}
-.country-card{padding:1.3rem}.country-card h3{margin:.1rem 0}.country-card p{color:var(--muted)}
-.tool-card{padding:1.2rem}.tool-card h3{margin:.2rem 0}.tool-card p{color:var(--muted);margin:.2rem 0 .8rem}
+.wrap{max-width:1400px;margin:0 auto;padding:1.4rem 1.5rem 3.5rem}
+.wrap.narrow{max-width:1120px}
+/* hero / page hero: clean white, Airbnb spacious */
+.hero{background:#fff;padding:3rem 1.5rem .4rem}
+.hero-inner{max-width:1400px;margin:0 auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:800;color:var(--gold-d);margin:0}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.06;margin:.45rem 0 .7rem;letter-spacing:-.03em;max-width:18ch;color:var(--navy)}
+.hero p{max-width:64ch;color:var(--muted);font-size:1.06rem;margin:.2rem 0 1.4rem}
+.page-hero{background:#fff;padding:2rem 1.5rem .2rem}
+.page-hero .inner{max-width:1400px;margin:0 auto}
+.page-hero h1{margin:.35rem 0 .5rem;font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.025em;color:var(--navy)}
+.page-hero p{color:var(--muted);max-width:72ch;margin:.2rem 0}
+.crumbs{font-size:.87rem;color:var(--muted);margin-bottom:.5rem}
+.crumbs a{color:var(--muted);text-decoration:underline}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;margin-top:1.5rem}
+.stat{color:var(--muted);font-size:.9rem}.stat b{font-size:1.45rem;display:block;color:var(--navy)}
+/* category icon row */
+.cat-row{display:flex;gap:1.9rem;overflow-x:auto;padding:1rem .2rem .7rem;scrollbar-width:none;
+border-bottom:1px solid var(--line)}
+.cat-row::-webkit-scrollbar{display:none}
+.cat-item{display:flex;flex-direction:column;align-items:center;gap:.42rem;background:none;border:0;
+color:var(--muted);font-size:.8rem;font-weight:600;padding:.2rem .1rem .55rem;white-space:nowrap;
+border-bottom:2px solid transparent}
+.cat-item svg{width:25px;height:25px}
+.cat-item:hover{color:var(--ink);text-decoration:none;border-bottom-color:#c9c9c9}
+.cat-item.active{color:var(--navy);border-bottom-color:var(--gold)}
+/* buttons */
+.btn{display:inline-block;background:var(--gold);color:var(--navy)!important;font-weight:800;
+padding:.8rem 1.5rem;border-radius:12px;border:0;cursor:pointer;font-size:1rem;text-align:center}
+.btn:hover{text-decoration:none;filter:brightness(1.05)}
+.btn-amber{background:var(--navy);color:#fff!important}
+.btn-ghost{background:#fff;color:var(--ink)!important;border:1.5px solid var(--ink)}
+.btn-wa{background:var(--wa);color:#fff!important}
+.btn-small{padding:.5rem 1rem;font-size:.9rem;border-radius:10px}
+h2.section{font-size:clamp(1.4rem,3.5vw,1.9rem);letter-spacing:-.02em;margin:2.4rem 0 .35rem;color:var(--navy)}
+.sub{color:var(--muted);max-width:72ch;margin-top:0}
+/* listing grid + cards: large photo, no box */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:2.4rem 1.5rem;margin-top:1.4rem}
+.card{display:flex;flex-direction:column;background:#fff}
+.card-media-wrap{position:relative}
+.card-media{display:block;border-radius:var(--radius);overflow:hidden}
+.card-media img{width:100%;aspect-ratio:1/.92;object-fit:cover;transition:transform .35s}
+.card:hover .card-media img{transform:scale(1.035)}
+.card-art{aspect-ratio:1/.92;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(140deg,var(--navy2),var(--navy) 60%,#1b3355);color:#fff}
+.card-art span{font-size:4rem;font-weight:900;font-style:italic;color:var(--gold)}
+.badge{position:absolute;top:.8rem;left:.8rem;background:rgba(255,255,255,.95);color:var(--navy);
+font-size:.74rem;font-weight:800;padding:.32rem .7rem;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.heart{position:absolute;top:.65rem;right:.65rem;background:none;border:0;padding:.25rem;line-height:0}
+.heart svg{width:25px;height:25px;fill:rgba(7,16,31,.45);stroke:#fff;stroke-width:1.8;
+filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.heart.saved svg{fill:var(--gold);stroke:#fff}
+.heart-inline{position:static;vertical-align:-4px;padding:0 .1rem}
+.heart-inline svg{width:21px;height:21px;fill:rgba(255,255,255,.15);stroke:rgba(255,255,255,.85)}
+.card-body{padding:.8rem .1rem 0;display:flex;flex-direction:column;gap:.14rem}
+.card-body h3{margin:0;font-size:1.02rem;font-weight:700}
+.card-place{color:var(--muted);margin:0;font-size:.94rem}
+.card-price{margin:.28rem 0 0;font-size:.98rem}
+.card-price b{font-size:1.12rem;color:var(--navy)}
+.card-price span{color:var(--muted);font-size:.88rem}
+.card-price.ask b{color:var(--gold-d)}
+.card-meta{color:var(--muted);font-size:.82rem;margin:.15rem 0 0;text-transform:capitalize}
+.card-meta a{font-weight:700;color:var(--wa)}
+.card-actions{margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+.chip{background:#fff;border:1px solid #ddd;border-radius:999px;padding:.5rem 1rem;font-weight:600;
+color:var(--ink);font-size:.92rem}
+.chip:hover{border-color:var(--navy);text-decoration:none}
+.country-card,.tool-card{border:1px solid var(--line);border-radius:var(--radius);padding:1.35rem}
+.country-card h3,.tool-card h3{margin:.15rem 0}
+.country-card p,.tool-card p{color:var(--muted)}
+.country-card:hover,.tool-card:hover{box-shadow:var(--shadow)}
 .tool-ico{font-size:1.7rem}
-.listing-tools{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
-.listing-tools input,.listing-tools select,.form input,.form select,.form textarea{
-padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;width:100%}
-.listing-tools input{flex:2;min-width:200px;width:auto}.listing-tools select{flex:1;min-width:150px;width:auto}
-.result-count{color:var(--muted);margin:0}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;
-box-shadow:0 4px 18px rgba(60,35,15,.06)}
-.form{display:grid;gap:.85rem}.form label{display:grid;gap:.3rem;font-weight:600;font-size:.94rem}
-.form .row{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+/* filter bar */
+.listing-tools{margin-top:.4rem}
+.filter-bar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.filter-bar input[type=search],.filter-bar select{padding:.75rem 1rem;border:1px solid #ccc;
+border-radius:999px;font:inherit;background:#fff}
+.filter-bar input[type=search]{flex:2;min-width:210px}
+.filter-bar select{flex:1;min-width:150px}
+.filter-bar select.country-select{flex:0 1 190px;background:var(--navy2);color:#fff;border:1px solid rgba(198,231,62,.55);font-weight:700}
+.filter-bar select.country-select option{background:#0d1d33;color:#eef4fb}
+.view-toggle{display:flex;border:1px solid #ccc;border-radius:999px;overflow:hidden}
+.view-toggle button{background:#fff;border:0;padding:.72rem 1.05rem;font-weight:700;color:var(--muted)}
+.view-toggle button.active{background:var(--navy);color:#fff}
+.result-count{color:var(--muted);margin:.8rem 0 0;font-size:.92rem}
+.area-view{margin-top:1.4rem;display:grid;gap:1.6rem}
+.area-group h3{margin:0 0 .5rem;color:var(--navy)}
+.area-group h3 span{color:var(--muted);font-weight:600;font-size:.88rem}
+.area-rows{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.area-row{display:flex;gap:1rem;align-items:center;justify-content:space-between;
+padding:.85rem 1.1rem;border-bottom:1px solid var(--line)}
+.area-row:last-child{border-bottom:0}.area-row:hover{background:var(--soft);text-decoration:none}
+.area-row b{color:var(--navy)}.area-row span{color:var(--muted);font-size:.9rem;text-align:right}
+/* panels / forms / tools / portals */
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.5rem;
+box-shadow:0 6px 24px rgba(7,16,31,.07)}
+.form{display:grid;gap:.9rem}.form label{display:grid;gap:.32rem;font-weight:600;font-size:.93rem}
+.form input,.form select,.form textarea{padding:.78rem .95rem;border:1px solid #ccc;border-radius:12px;
+font:inherit;background:#fff;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
 .form-status{font-weight:700;margin:0}.form-status.ok{color:var(--ok)}.form-status.err{color:#c0392b}
 .fine{color:var(--muted);font-size:.88rem}
-.detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.2rem;align-items:start;margin-top:1.2rem}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--line)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}.kv dt{font-weight:700}.kv dd{margin:0}
-.tag{display:inline-block;background:#ffe9df;color:#a63a1f;border-radius:999px;padding:.2rem .7rem;
-font-size:.83rem;font-weight:700;margin:.15rem .2rem .15rem 0}
-.cta-band{background:linear-gradient(120deg,var(--coral),#ff8a3c);color:#fff;border-radius:22px;
-padding:1.8rem;margin:2.4rem 0}.cta-band h2{margin:.1rem 0}.cta-band .btn{background:var(--ink);box-shadow:none}
-.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start;margin-top:1.2rem}
-.result{font-size:1.05rem}.result .big{font-size:2.2rem;font-weight:900;color:var(--coral-d);line-height:1.1}
-.timer-display{font-size:clamp(3rem,12vw,5rem);font-weight:900;text-align:center;letter-spacing:.02em}
-.timer-phase{text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--coral-d)}
-.prose{max-width:76ch}.prose h2{margin-top:1.8rem}.prose li{margin:.3rem 0}
-.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.6rem 0}
-.faq summary{font-weight:800;cursor:pointer}
-.site-footer{background:var(--ink);color:#e9d9c8;padding:2.6rem 1rem 1.4rem;margin-top:3rem}
-.footer-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:1.6rem}
-.site-footer h4{color:#fff;margin:.2rem 0 .7rem}
-.site-footer a{display:block;color:#e9d9c8;margin:.32rem 0;font-size:.94rem}
-.site-footer .logo{display:inline-flex}
-.footer-note{max-width:1180px;margin:1.8rem auto 0;color:#b9a48f;font-size:.86rem}
-.wa-float{position:fixed;right:1rem;bottom:1rem;z-index:60;background:#25d366;color:#fff!important;
-font-weight:800;padding:.7rem 1.1rem;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:3rem;
+align-items:start;margin-top:1.6rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.65rem .4rem;border-bottom:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1.2rem}.kv dt{font-weight:700}.kv dd{margin:0}
+.tag{display:inline-block;background:var(--soft);border:1px solid var(--line);color:var(--ink);
+border-radius:999px;padding:.3rem .8rem;font-size:.85rem;font-weight:600;margin:.18rem .25rem .18rem 0}
+.cta-band{background:var(--navy);color:#fff;border-radius:24px;padding:2.2rem;margin:2.8rem 0}
+.cta-band h2{margin:.1rem 0;color:#fff}.cta-band p{color:#c7d3e2}
+.cta-band .btn{margin:.4rem .5rem 0 0}
+.cta-band .btn-amber{background:#fff;color:var(--navy)!important}
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:start;margin-top:1.4rem}
+.result{font-size:1.05rem}.result .big{font-size:2.3rem;font-weight:900;color:var(--navy);line-height:1.1}
+.timer-display{font-size:clamp(3rem,12vw,5rem);font-weight:900;text-align:center;color:var(--navy)}
+.timer-phase{text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--gold-d)}
+.prose{max-width:76ch}.prose h2{margin-top:1.9rem;color:var(--navy)}.prose li{margin:.3rem 0}
+.faq details{border-bottom:1px solid var(--line);padding:1.1rem .2rem}
+.faq summary{font-weight:700;cursor:pointer;font-size:1.02rem}
+/* detail listing */
+.detail-title h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.025em;margin:.4rem 0 .3rem;color:var(--navy)}
+.detail-sub{color:var(--muted);margin:0}
+.gallery{display:grid;grid-template-columns:2fr 1fr;gap:.6rem;margin-top:1.3rem;border-radius:20px;overflow:hidden}
+.gallery img{width:100%;height:100%;min-height:340px;object-fit:cover}
+.gallery .g-side{display:grid;gap:.6rem}.gallery .g-side img{min-height:167px}
+.gallery.single{grid-template-columns:1fr}
+.gallery-art{min-height:340px;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(140deg,var(--navy2),var(--navy) 60%,#1b3355)}
+.gallery-art span{font-size:6rem;font-weight:900;font-style:italic;color:var(--gold)}
+.detail-section{border-bottom:1px solid var(--line);padding:1.7rem 0}
+.detail-section:first-child{padding-top:.4rem}
+.detail-section h2{margin:0 0 .9rem;font-size:1.35rem;color:var(--navy);letter-spacing:-.015em}
+.amen-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem 2rem}
+.amen-item{display:flex;gap:.7rem;align-items:center;text-transform:capitalize}
+.amen-item svg{width:22px;height:22px;flex:none;color:var(--gold-d)}
+.host-row{display:flex;gap:1rem;align-items:center}
+.host-avatar{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);
+display:flex;align-items:center;justify-content:center;font-weight:900;font-style:italic;font-size:1.3rem;flex:none}
+.price-card{position:sticky;top:96px}
+.price-card .pc-price{font-size:1.5rem;font-weight:900;color:var(--navy);margin:0}
+.price-card .pc-plan{color:var(--muted);margin:.15rem 0 1rem}
+.price-card .btn{display:block;width:100%;margin:.55rem 0}
+.price-card .form{margin-top:1.1rem;border-top:1px solid var(--line);padding-top:1.1rem}
+/* footer + bottom nav */
+.site-footer{background:var(--navy);color:#c7d3e2;padding:3rem 1.5rem 2rem;margin-top:3.5rem}
+.footer-grid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:1.8rem}
+.site-footer h4{color:#fff;margin:.2rem 0 .75rem}
+.site-footer a{display:block;color:#c7d3e2;margin:.35rem 0;font-size:.94rem}
+.site-footer a:hover{color:var(--gold)}
+.site-footer .logo{display:inline-flex;margin-bottom:.8rem}
+.footer-note{max-width:1400px;margin:2rem auto 0;color:#8fa0b3;font-size:.86rem;
+border-top:1px solid rgba(255,255,255,.12);padding-top:1.2rem}
+.bottom-nav{display:none}
 .hidden{display:none!important}
 .admin-table{overflow-x:auto}.admin-table td{font-size:.9rem;vertical-align:top}
-@media(max-width:860px){
- .nav-toggle{display:block}
- .site-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--ink);
-  flex-direction:column;align-items:flex-start;padding:1rem}
- .site-nav.open{display:flex}
- .detail-grid,.tool-layout{grid-template-columns:1fr}
+@media(max-width:1020px){
+ .search-pill .sp-area{display:none}
+ .detail-grid{grid-template-columns:1fr;gap:1.6rem}
+ .price-card{position:static}
+}
+@media(max-width:820px){
+ .header-inner{padding:.75rem 1rem;gap:.8rem;flex-wrap:wrap}
+ .logo-img{height:36px}.logo-word{font-size:1.12rem}
+ .search-pill{order:3;flex-basis:100%;max-width:none}
+ .search-pill .sp-seg:nth-child(2){display:none}
+ .sp-btn span{display:none}.sp-btn{padding:0 1rem}
+ .nav-toggle{display:block}.hide-sm{display:none}
+ .wrap{padding:1.1rem 1rem 3rem}.hero,.page-hero{padding-left:1rem;padding-right:1rem}
+ .grid{grid-template-columns:1fr;gap:2rem}
+ .tool-layout{grid-template-columns:1fr}
  .footer-grid{grid-template-columns:1fr 1fr}
- .form .row{grid-template-columns:1fr}
+ .form .row,.amen-grid{grid-template-columns:1fr}
+ .gallery{grid-template-columns:1fr}.gallery .g-side{grid-template-columns:1fr 1fr}
+ .gallery img{min-height:260px}
+ body{padding-bottom:68px}
+ .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;
+  border-top:1px solid var(--line);padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom))}
+ .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.18rem;
+  font-size:.68rem;font-weight:700;color:var(--muted)}
+ .bottom-nav a:hover{text-decoration:none;color:var(--navy)}
+ .bottom-nav svg{width:23px;height:23px}
+}
+
+/* ===== SKY CONNECTING SPACE theme (supersedes white) =====
+   Deep navy night-sky to dawn, airy blues, glass cards floating in open
+   space, subtle stars + constellation lines (buddies connected). */
+body{background:linear-gradient(180deg,#040b18 0%,#071830 34%,#0d2c52 62%,#1a4470 82%,#2c4a1e 130%) fixed;
+color:#eef4fb;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.85;
+background-image:
+ radial-gradient(1.6px 1.6px at 12% 18%,rgba(255,255,255,.9),transparent 60%),
+ radial-gradient(1.2px 1.2px at 28% 8%,rgba(255,255,255,.7),transparent 60%),
+ radial-gradient(2px 2px at 46% 22%,rgba(198,231,62,.85),transparent 60%),
+ radial-gradient(1.3px 1.3px at 63% 12%,rgba(255,255,255,.75),transparent 60%),
+ radial-gradient(1.7px 1.7px at 78% 28%,rgba(255,255,255,.85),transparent 60%),
+ radial-gradient(1.2px 1.2px at 90% 10%,rgba(255,255,255,.65),transparent 60%),
+ radial-gradient(1.4px 1.4px at 6% 46%,rgba(255,255,255,.55),transparent 60%),
+ radial-gradient(1.5px 1.5px at 88% 52%,rgba(198,231,62,.6),transparent 60%),
+ radial-gradient(1.2px 1.2px at 36% 58%,rgba(255,255,255,.5),transparent 60%),
+ radial-gradient(1.4px 1.4px at 70% 66%,rgba(255,255,255,.5),transparent 60%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='620' viewBox='0 0 900 620'%3E%3Cg stroke='rgba(150,190,235,0.16)' stroke-width='1'%3E%3Cpath d='M110 110 L260 60 L430 140 L600 75 L760 170' fill='none'/%3E%3Cpath d='M260 60 L350 250 L600 75' fill='none'/%3E%3Cpath d='M120 430 L330 350 L560 440 L790 360' fill='none'/%3E%3C/g%3E%3Cg fill='rgba(255,255,255,0.75)'%3E%3Ccircle cx='110' cy='110' r='2.4'/%3E%3Ccircle cx='260' cy='60' r='3'/%3E%3Ccircle cx='430' cy='140' r='2.4'/%3E%3Ccircle cx='600' cy='75' r='3'/%3E%3Ccircle cx='760' cy='170' r='2.4'/%3E%3Ccircle cx='350' cy='250' r='2.2'/%3E%3Ccircle cx='120' cy='430' r='2.2'/%3E%3Ccircle cx='330' cy='350' r='2.8'/%3E%3Ccircle cx='560' cy='440' r='2.2'/%3E%3Ccircle cx='790' cy='360' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+background-size:auto,auto,auto,auto,auto,auto,auto,auto,auto,auto,900px 620px;
+background-repeat:no-repeat}
+a{color:#eef4fb}
+.site-header{background:rgba(4,11,24,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-bottom:1px solid rgba(255,255,255,.09)}
+.hero,.page-hero{background:transparent}
+.hero h1,.page-hero h1,h2.section,.detail-title h1,.detail-section h2,.prose h2{color:#fff}
+.hero p,.page-hero p,.sub,.crumbs,.crumbs a{color:#b9c9dd}
+.eyebrow{color:var(--gold)}
+.stat{color:#b9c9dd}.stat b{color:#fff}
+.cat-row{border-bottom-color:rgba(255,255,255,.14)}
+.cat-item{color:#b9c9dd}.cat-item:hover{color:#fff;border-bottom-color:rgba(255,255,255,.5)}
+.cat-item.active{color:#fff;border-bottom-color:var(--gold)}
+.card{background:transparent}
+.card-body h3 a{color:#fff}
+.card-place{color:#b9c9dd}
+.card-price b{color:var(--gold);font-size:1.16rem}
+.card-price span,.card-meta{color:#9fb4cc}
+.card-price.ask b{color:var(--gold)}
+.card-meta a{color:#4ade80}
+.card-media{box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.country-card,.tool-card,.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#eef4fb;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.country-card p,.tool-card p{color:#b9c9dd}
+.country-card:hover,.tool-card:hover{box-shadow:0 16px 40px rgba(0,0,0,.4);border-color:rgba(198,231,62,.45)}
+.chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#eef4fb}
+.chip:hover{border-color:var(--gold)}
+.filter-bar input[type=search],.filter-bar select{background:rgba(255,255,255,.96);color:var(--ink);border-color:transparent}
+.view-toggle{border-color:rgba(255,255,255,.3)}
+.view-toggle button{background:rgba(255,255,255,.08);color:#b9c9dd}
+.view-toggle button.active{background:var(--gold);color:var(--navy)}
+.result-count{color:#b9c9dd}
+.listing-note{background:rgba(198,231,62,.1);border:1px solid rgba(198,231,62,.35);
+border-radius:14px;padding:.95rem 1.15rem;color:#e6f2cf;font-size:.94rem;margin:1rem 0 0}
+select{color-scheme:dark}
+select option{background:#0d1d33;color:#eef4fb}
+.sp-seg select,.filter-bar select,.form select{color-scheme:light}
+.sp-seg select option,.filter-bar select option,.form select option{background:#fff;color:#222}
+.area-group h3{color:#fff}.area-group h3 span{color:#9fb4cc}
+.area-rows{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+.area-row{border-bottom-color:rgba(255,255,255,.1)}
+.area-row:hover{background:rgba(255,255,255,.1)}
+.area-row b{color:#fff}.area-row span{color:#b9c9dd}
+.form label{color:#eef4fb}
+.form input,.form select,.form textarea{background:rgba(255,255,255,.96);color:var(--ink);border-color:transparent}
+.fine{color:#9fb4cc}.fine a{color:var(--gold);text-decoration:underline}
+th,td{border-bottom-color:rgba(255,255,255,.13)}
+.tag{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);color:#eef4fb}
+.cta-band{background:linear-gradient(125deg,rgba(198,231,62,.16),rgba(255,255,255,.07));
+border:1px solid rgba(198,231,62,.4);backdrop-filter:blur(12px)}
+.cta-band .btn-amber{background:#fff;color:var(--navy)!important}
+.btn-ghost{background:transparent;color:#fff!important;border-color:rgba(255,255,255,.65)}
+.result .big,.timer-display{color:#fff}
+.timer-phase{color:var(--gold)}
+.faq details{border-bottom-color:rgba(255,255,255,.14)}
+.detail-sub{color:#b9c9dd}
+.detail-section{border-bottom-color:rgba(255,255,255,.14)}
+.amen-item svg{color:var(--gold)}
+.host-avatar{background:rgba(255,255,255,.1);border:1px solid rgba(198,231,62,.5)}
+/* sticky pricing card: light glass focal point, dark text */
+.price-card{background:rgba(255,255,255,.97);color:var(--ink);border:0;
+box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.price-card .pc-price{color:var(--navy)}
+.price-card .pc-plan,.price-card .fine{color:var(--muted)}
+.price-card .form label{color:var(--ink)}
+.price-card .form input,.price-card .form textarea{border:1px solid #ccc;background:#fff}
+.price-card .form{border-top-color:var(--line)}
+.site-footer{background:rgba(3,8,17,.92);border-top:1px solid rgba(255,255,255,.1)}
+/* contrast audit: dark glass panels, light cards always dark text */
+.panel h2,.panel h3,.panel h4{color:#fff}.panel p,.panel li{color:#d7e3f2}
+.prose{color:#d7e3f2}.prose p,.prose li{color:#d7e3f2}
+.price-card h2,.price-card h3,.price-card p,.price-card li{color:var(--ink)}
+.price-card .pc-plan,.price-card .fine{color:var(--muted)}
+.steps{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1.15rem;counter-reset:step}
+.steps li{display:grid;grid-template-columns:38px 1fr;gap:.9rem;align-items:start;color:#d7e3f2}
+.steps .step-n{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--navy);
+display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;flex:none}
+.steps b{display:block;color:#fff;font-size:1.05rem;margin:.15rem 0 .25rem}
+.steps span{color:#b9c9dd;line-height:1.55}
+.cta-band h2{color:#fff}.cta-band p{color:#e6f2cf}
+/* header / hero constellation space */
+.site-header{position:relative;overflow:hidden}
+.site-header::after{content:"";position:absolute;inset:auto -10% -70% -10%;height:180px;pointer-events:none;
+background:radial-gradient(50% 100% at 50% 0%,rgba(198,231,62,.22),transparent 70%)}
+#constellation{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.header-inner,.site-nav{position:relative;z-index:1}
+.header-actions .header-link{border:1px solid rgba(255,255,255,.22);border-radius:999px;
+padding:.5rem 1rem;background:rgba(255,255,255,.06);backdrop-filter:blur(8px)}
+.header-actions .header-link:hover{border-color:var(--gold);color:var(--gold);text-decoration:none}
+.site-nav a{border-radius:999px;padding:.35rem .8rem}
+.site-nav a:hover{background:rgba(198,231,62,.14);color:var(--gold);text-decoration:none}
+.hero{position:relative;overflow:hidden;padding-top:3.6rem}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto;height:560px;pointer-events:none;
+background:radial-gradient(42% 60% at 72% 20%,rgba(198,231,62,.20),transparent 70%),
+radial-gradient(38% 55% at 18% 8%,rgba(80,150,255,.22),transparent 70%)}
+.hero-inner{position:relative;z-index:1}
+.hero h1 .lime{color:var(--gold);font-style:italic;text-shadow:0 0 34px rgba(198,231,62,.45)}
+.country-pills{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.15rem 0 .2rem}
+.country-pills a{display:inline-flex;gap:.45rem;align-items:center;padding:.5rem 1rem;border-radius:999px;
+background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:.92rem;
+backdrop-filter:blur(8px)}
+.country-pills a:hover{border-color:var(--gold);color:var(--gold);text-decoration:none;
+box-shadow:0 0 22px rgba(198,231,62,.25)}
+.stats-strip{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:1.35rem;padding:1rem 1.25rem;
+border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+backdrop-filter:blur(12px);max-width:780px}
+.stats-strip .stat b{color:var(--gold)}
+.philosophy{margin:3rem 0;padding:2.6rem;border-radius:28px;position:relative;overflow:hidden;
+background:linear-gradient(130deg,rgba(198,231,62,.14),rgba(80,150,255,.10) 55%,rgba(255,255,255,.05));
+border:1px solid rgba(198,231,62,.38);backdrop-filter:blur(12px)}
+.philosophy h2{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.12;margin:.4rem 0 .9rem;color:#fff;max-width:22ch}
+.philosophy h2 .lime{color:var(--gold);font-style:italic}
+.philosophy p{color:#d7e3f2;max-width:68ch;font-size:1.05rem;line-height:1.65}
+.philosophy .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1.6rem}
+.philosophy .point{background:rgba(4,11,24,.45);border:1px solid rgba(255,255,255,.14);
+border-radius:18px;padding:1.15rem}
+.philosophy .point b{color:var(--gold);display:block;margin-bottom:.35rem}
+.philosophy .point span{color:#b9c9dd;font-size:.94rem;line-height:1.55}
+
+.geo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin:1rem 0 .2rem;
+padding:.65rem 1rem;border-radius:999px;background:rgba(198,231,62,.12);
+border:1px solid rgba(198,231,62,.45);backdrop-filter:blur(10px);max-width:780px}
+.geo-bar [data-geo-label]{font-weight:800;color:#fff}
+.geo-bar label{display:inline-flex;align-items:center;gap:.45rem;color:#d7e3f2;font-weight:700;font-size:.9rem}
+.geo-bar select{background:#0d1d33;color:#eef4fb;border:1px solid rgba(255,255,255,.35);
+border-radius:999px;padding:.4rem .8rem;font:inherit;font-weight:700;color-scheme:dark}
+.geo-note{color:#9fb4cc;font-size:.8rem}
+.country-pills a.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 22px rgba(198,231,62,.3)}
+.geo-empty{padding:1rem 1.25rem;border-radius:16px;background:rgba(198,231,62,.1);
+border:1px solid rgba(198,231,62,.4);margin:1rem 0}
+@media(max-width:820px){
+ .bottom-nav{background:rgba(4,11,24,.94);border-top-color:rgba(255,255,255,.14);
+  backdrop-filter:blur(14px)}
+ .bottom-nav a{color:#9fb4cc}.bottom-nav a:hover{color:var(--gold)}
 }
 """
 
@@ -354,6 +735,30 @@ APP_JS = r"""
 (function(){
 "use strict";
 var T=window.TFB||{};
+// animated constellation: glowing buddies connected in the sky header
+(function(){var cv=document.getElementById("constellation");if(!cv)return;
+var ctx=cv.getContext("2d"),pts=[],W=0,H=0;
+var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){var r=cv.parentElement.getBoundingClientRect();
+ W=cv.width=Math.max(320,r.width);H=cv.height=Math.max(90,r.height);
+ var n=Math.min(70,Math.round(W/22));pts=[];
+ for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,
+  vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.16,
+  r:Math.random()*1.7+.7,lime:Math.random()<.28});}
+function draw(){ctx.clearRect(0,0,W,H);
+ for(var i=0;i<pts.length;i++){var a=pts[i];
+  for(var j=i+1;j<pts.length;j++){var b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+   if(d<12100){ctx.strokeStyle="rgba(160,200,240,"+(0.20*(1-d/12100))+")";
+    ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+  ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,6.283);
+  ctx.fillStyle=a.lime?"rgba(198,231,62,.95)":"rgba(235,244,255,.85)";
+  ctx.shadowColor=a.lime?"rgba(198,231,62,.9)":"rgba(160,200,255,.8)";
+  ctx.shadowBlur=a.lime?9:5;ctx.fill();ctx.shadowBlur=0;
+  if(!still){a.x+=a.vx;a.y+=a.vy;
+   if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1;}}
+ if(!still)requestAnimationFrame(draw);}
+size();draw();window.addEventListener("resize",function(){size();if(still)draw();});
+})();
 function sbHeaders(token){var h={"apikey":T.supabaseKey,"Authorization":"Bearer "+(token||T.supabaseKey),
 "Content-Type":"application/json"};return h;}
 window.TFBApi={
@@ -367,18 +772,104 @@ window.TFBApi={
 // mobile nav
 var toggle=document.querySelector("[data-nav-toggle]"),nav=document.querySelector("[data-nav]");
 if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("open");});
+
+// ---- hybrid homepage geo-personalization (privacy-light, no cookies, no redirect)
+// Order: saved choice > timezone > language region > IP geo fallback.
+(function(){
+ var bar=document.querySelector("[data-geo-bar]");if(!bar)return;
+ var COUNTRIES={
+  "bahrain":{name:"Bahrain",tz:["Asia/Bahrain"],cc:"BH"},
+  "india":{name:"India",tz:["Asia/Kolkata","Asia/Calcutta"],cc:"IN"},
+  "uae":{name:"UAE",tz:["Asia/Dubai"],cc:"AE"},
+  "saudi-arabia":{name:"Saudi Arabia",tz:["Asia/Riyadh"],cc:"SA"},
+  "kuwait":{name:"Kuwait",tz:["Asia/Kuwait"],cc:"KW"},
+  "qatar":{name:"Qatar",tz:["Asia/Qatar"],cc:"QA"},
+  "oman":{name:"Oman",tz:["Asia/Muscat"],cc:"OM"}};
+ function fromTimezone(tz){for(var k in COUNTRIES)if(COUNTRIES[k].tz.indexOf(tz)>-1)return k;return null;}
+ function fromLanguage(lang){var m=/[-_]([A-Za-z]{2})\b/.exec(lang||"");if(!m)return null;
+  var cc=m[1].toUpperCase();for(var k in COUNTRIES)if(COUNTRIES[k].cc===cc)return k;return null;}
+ function fromCode(cc){cc=(cc||"").toUpperCase();for(var k in COUNTRIES)if(COUNTRIES[k].cc===cc)return k;return null;}
+ var label=bar.querySelector("[data-geo-label]"),sel=bar.querySelector("[data-geo-select]");
+ function apply(slug){
+  var c=slug?COUNTRIES[slug]:null;
+  if(label)label.textContent=c?("Showing "+c.name+" \u2014 change"):"Showing highlights across all countries \u2014 change";
+  if(sel)sel.value=slug||"global";
+  document.querySelectorAll("[data-geo-search]").forEach(function(f){
+   f.action=c?("/gyms-in-"+slug+"/"):"/gyms-in-bahrain/";});
+  document.querySelectorAll("[data-geo-cat]").forEach(function(a){
+   var cat=a.getAttribute("data-geo-cat"),base=c?("/gyms-in-"+slug+"/"):"/gyms-in-bahrain/";
+   a.href=cat==="all"?base:(base+"?cat="+encodeURIComponent(cat));});
+  document.querySelectorAll(".country-pills a").forEach(function(a){
+   a.classList.toggle("active",!!c&&a.getAttribute("href")==="/gyms-in-"+slug+"/");});
+  var cards=[].slice.call(document.querySelectorAll("[data-featured-grid] [data-gym-card]"));
+  var shown=0;
+  cards.forEach(function(card){
+   var ok=c?(card.getAttribute("data-country")===slug):(shown<12);
+   // global: first 12 in DOM order (interleaved across countries)
+   if(!c&&ok)shown++;
+   card.classList.toggle("hidden",!ok);if(c&&ok)shown++;});
+  var empty=document.querySelector("[data-geo-empty]");
+  if(empty)empty.classList.toggle("hidden",!(c&&shown===0));
+  if(c&&shown===0){var n=0;cards.forEach(function(card){
+   var ok=n<12;if(ok)n++;card.classList.toggle("hidden",!ok);});}
+  var h=document.querySelector("[data-featured-heading]");
+  if(h)h.textContent=c?("Featured gyms in "+c.name):"Highlights across Bahrain, India & the GCC";
+  var sub=document.querySelector("[data-featured-sub]");
+  if(sub)sub.textContent=c?("Top listings near you in "+c.name+" - prices, timings and contact details up front. No invented ratings, ever.")
+   :"Our most complete listings across countries - prices, timings and contact details up front. No invented ratings, ever.";
+  var all=document.querySelector("[data-geo-all]");
+  if(all){all.href=c?("/gyms-in-"+slug+"/"):"/gyms-in-bahrain/";
+   all.textContent=c?("All "+c.name+" gyms"):"Browse gyms by country";}
+  var best=document.querySelector("[data-geo-best]");
+  if(best)best.classList.toggle("hidden",!!c&&slug!=="bahrain");
+  var ah=document.querySelector("[data-areas-heading]");
+  if(ah)ah.textContent=c?("Popular areas in "+c.name):"Popular areas";
+  document.querySelectorAll("[data-areas-for]").forEach(function(el){
+   el.classList.toggle("hidden",c?(el.getAttribute("data-areas-for")!==slug)
+    :(el.getAttribute("data-areas-for")!=="bahrain"));});
+  bar.setAttribute("data-geo-applied",slug||"global");
+ }
+ window.TFBGeo={fromTimezone:fromTimezone,fromLanguage:fromLanguage,fromCode:fromCode,apply:apply};
+ if(sel)sel.addEventListener("change",function(){
+  try{localStorage.setItem("tfb_country_choice",sel.value);}catch(e){}
+  apply(sel.value==="global"?null:sel.value);});
+ var saved=null;try{saved=localStorage.getItem("tfb_country_choice");}catch(e){}
+ if(saved==="global"){apply(null);return;}
+ if(saved&&COUNTRIES[saved]){apply(saved);return;}
+ var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+ var guess=fromTimezone(tz)||fromLanguage(navigator.language);
+ if(guess){apply(guess);return;}
+ apply(null);
+ // IP geo fallback only when heuristics are inconclusive; result not stored.
+ try{
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},2500):null;
+  fetch("https://ipapi.co/json/",ctl?{signal:ctl.signal}:{})
+   .then(function(r){return r.ok?r.json():null;})
+   .then(function(d){if(timer)clearTimeout(timer);
+    var slug=d&&fromCode(d.country_code);if(slug)apply(slug);})
+   .catch(function(){});
+ }catch(e){}
+})();
 // listing search/filter
 var search=document.querySelector("[data-filter-search]"),
     typeSel=document.querySelector("[data-filter-type]"),
     count=document.querySelector("[data-result-count]"),
     cards=[].slice.call(document.querySelectorAll("[data-search]"));
+var activeCat="all",savedOnly=false;
+function savedSlugs(){try{return JSON.parse(localStorage.getItem("tfb_saved")||"[]");}catch(e){return[];}}
+function savedStores(){try{return JSON.parse(localStorage.getItem("tfb_saved_stores")||"[]");}catch(e){return[];}}
 function applyFilter(){
- var q=search?search.value.trim().toLowerCase():"",t=typeSel?typeSel.value:"",shown=0;
+ var q=search?search.value.trim().toLowerCase():"",t=typeSel?typeSel.value:"",shown=0,saved=savedSlugs();
  cards.forEach(function(c){
+  var tags=(c.getAttribute("data-tags")||"").split(",");
   var ok=(!q||c.getAttribute("data-search").indexOf(q)>-1)&&
-         (!t||(c.getAttribute("data-type")||"").indexOf(t)>-1);
+         (!t||(c.getAttribute("data-type")||"").indexOf(t)>-1)&&
+         (activeCat==="all"||tags.indexOf(activeCat)>-1)&&
+         (!savedOnly||saved.indexOf(c.getAttribute("data-gym-card"))>-1||savedStores().indexOf(c.getAttribute("data-store-card"))>-1);
   c.classList.toggle("hidden",!ok);if(ok)shown++;});
- if(count)count.textContent=shown+" of "+cards.length+" shown";
+ var isStores=cards.length&&cards[0].hasAttribute("data-store-card");
+ if(count)count.textContent=(savedOnly?(isStores?"Saved Stores: ":"Saved Gyms: "):"")+shown+" of "+cards.length+(isStores?" stores shown":" gyms shown");
 }
 if(cards.length){if(search)search.addEventListener("input",applyFilter);
  if(typeSel)typeSel.addEventListener("change",applyFilter);applyFilter();}
@@ -397,7 +888,7 @@ document.querySelectorAll("[data-enquiry-form]").forEach(function(form){
    if(status){status.textContent="Thanks! Your enquiry is in - we will get back to you shortly.";
     status.className="form-status ok";}form.reset();})
   .catch(function(){if(status){status.innerHTML="Could not send just now. Please WhatsApp us at "+
-   '<a href="https://wa.me/'+T.whatsapp+'">'+T.whatsappDisplay+"</a> instead.";
+   '<a target="_blank" rel="noopener" href="https://wa.me/'+T.whatsapp+'">'+T.whatsappDisplay+"</a> instead.";
    status.className="form-status err";}});
  });
 });
@@ -448,6 +939,51 @@ if(listing&&cards.length){
   applyFilter();
  }).catch(function(){});
 }
+
+// category chips, saved hearts, view toggle, URL params (search pill)
+document.querySelectorAll("[data-cat]").forEach(function(b){
+ b.addEventListener("click",function(){
+  activeCat=b.getAttribute("data-cat");
+  document.querySelectorAll("[data-cat]").forEach(function(x){x.classList.toggle("active",x===b);});
+  applyFilter();});});
+function paintHearts(){var saved=savedSlugs();
+ document.querySelectorAll("[data-save]").forEach(function(h){
+  var on=saved.indexOf(h.getAttribute("data-save"))>-1;
+  h.classList.toggle("saved",on);h.setAttribute("aria-pressed",on?"true":"false");});}
+document.querySelectorAll("[data-save]").forEach(function(h){
+ h.addEventListener("click",function(){
+  var slug=h.getAttribute("data-save"),saved=savedSlugs(),i=saved.indexOf(slug);
+  if(i>-1)saved.splice(i,1);else saved.push(slug);
+  try{localStorage.setItem("tfb_saved",JSON.stringify(saved));}catch(e){}
+  paintHearts();if(savedOnly)applyFilter();});});
+function paintStoreHearts(){var saved=savedStores();
+ document.querySelectorAll("[data-save-store]").forEach(function(h){
+  var on=saved.indexOf(h.getAttribute("data-save-store"))>-1;
+  h.classList.toggle("saved",on);h.setAttribute("aria-pressed",on?"true":"false");});}
+paintStoreHearts();
+document.querySelectorAll("[data-save-store]").forEach(function(h){
+ h.addEventListener("click",function(){
+  var slug=h.getAttribute("data-save-store"),saved=savedStores(),i=saved.indexOf(slug);
+  if(i>-1)saved.splice(i,1);else saved.push(slug);
+  try{localStorage.setItem("tfb_saved_stores",JSON.stringify(saved));}catch(e){}
+  paintStoreHearts();if(savedOnly)applyFilter();});});
+paintHearts();
+document.querySelectorAll("[data-view]").forEach(function(b){
+ b.addEventListener("click",function(){
+  var v=b.getAttribute("data-view");
+  document.querySelectorAll("[data-view]").forEach(function(x){x.classList.toggle("active",x===b);});
+  var grid=document.querySelector("[data-gym-grid]"),areas=document.querySelector("[data-area-view]");
+  if(grid)grid.classList.toggle("hidden",v!=="list");
+  if(areas)areas.classList.toggle("hidden",v!=="areas");});});
+try{var params=new URLSearchParams(location.search);
+ if(params.get("q")&&search)search.value=params.get("q");
+ if(params.get("type")&&typeSel)typeSel.value=params.get("type");
+ if(params.get("saved")==="1")savedOnly=true;
+ var cat=params.get("cat");
+ if(cat){activeCat=cat;document.querySelectorAll("[data-cat]").forEach(function(x){
+  x.classList.toggle("active",x.getAttribute("data-cat")===cat);});}
+ if(cards.length)applyFilter();
+}catch(e){}
 })();
 """
 
@@ -530,13 +1066,18 @@ document.querySelectorAll("[data-listing-form]").forEach(function(form){
   var payload={name:fd.get("name")||fd.get("gym_name")||"",phone:fd.get("phone")||"",
    email:fd.get("email")||null,message:lines.join("\n"),
    gym_slug:null,source:location.pathname,status:"new"};
+  var mailHref="mailto:manojj@ashvions.com?subject="+encodeURIComponent(
+   "TheFitBuddies listing enquiry - "+(fd.get("gym_name")||fd.get("name")||""))+
+   "&body="+encodeURIComponent(lines.join("\n"));
+  var mailLink=' <a href="'+mailHref+'" target="_blank" rel="noopener">Email a copy to manojj@ashvions.com</a>';
   setStatus(st,"Sending...",true);
   A.rest("enquiries",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
    body:JSON.stringify(payload)})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-   setStatus(st,"Received! We will review and get back to you.",true);form.reset();})
-  .catch(function(e){setStatus(st,"Could not send ("+e.message+"). WhatsApp "+
-   T.whatsappDisplay+" instead.",false);});});
+   st.innerHTML="Received! We will review and get back to you."+mailLink;
+   st.className="form-status ok";form.reset();})
+  .catch(function(e){st.innerHTML="Could not send ("+e.message+")."+mailLink+
+   " or WhatsApp "+T.whatsappDisplay+" instead.";st.className="form-status err";});});
 });
 
 // ---- owner dashboard
@@ -818,7 +1359,7 @@ if(tool==="split")onCalc(function(f){
           goal==="fatloss"?"8-15 reps, short rests, finish with 10 min conditioning.":
           "6-12 reps, 2-3 min rests, add weight or reps weekly.";
  out("<ol>"+plan.map(function(d){return "<li><b>"+d+"</b></li>";}).join("")+"</ol><p>"+note+
-  ' Need a place to train? <a href="/find-my-gym/">Find your gym</a>.</p>');});
+  ' Need a place to train? <a href="/gyms-in-bahrain/">Browse gyms</a>.</p>');});
 
 var EXERCISES={
  chest:["Barbell bench press","Incline dumbbell press","Push-ups","Cable fly","Dips"],
@@ -866,7 +1407,7 @@ if(tool==="gym-readiness")onCalc(function(f){
   s.pct>=55?"Almost there - a trial week will settle it.":
   "Start small: home workouts + daily walks for 2 weeks, then join.";
  out('<p class="big">'+s.pct+'%</p><p><b>'+verdict+'</b></p><p>'+
-  '<a href="/find-my-gym/">Find a gym near you</a> or try the '+
+  '<a href="/gyms-in-bahrain/">Browse gyms near you</a> or try the '+
   '<a href="/home-workout/">home workout planner</a>.</p>');});
 if(tool==="daily-check")onCalc(function(f){
  var s=quizScore(f,["sleep","energy","soreness","mood","hydration"]);
@@ -1149,11 +1690,6 @@ TOOLS = [
               ("Muscle freshness (3 = no soreness)", "soreness"), ("Mood / motivation", "mood"),
               ("Hydration & food so far", "hydration")]),
   "Autoregulate: match today's effort to today's recovery."),
- ("find-my-gym", "Find My Gym", "📍", "Filter every listed gym by country, type and area.", "workout",
-  sel("Country", "country", [("", "All countries")] + [(c[0], c[0]) for c in COUNTRIES]) +
-  sel("Type", "type", [("", "All types"), ("mixed", "Mixed"), ("ladies", "Ladies"), ("men", "Men only")]) +
-  fld("Search name or area", "query", typ="search"),
-  "Every gym on TheFitBuddies in one filterable list."),
  ("fitquest", "FitQuest", "🎮", "A 14-day fitness quest. Tick off each day.", "cardio",
   "", "Small daily wins compound. Complete the quest, then start again harder."),
  ("workout-consistency-tracker", "Workout Consistency Tracker", "📅", "Check in daily and protect your streak.", "cardio",
@@ -1300,13 +1836,28 @@ def area_pages(gyms):
     return pages
 
 def listing_body(title, intro, gyms, crumb_items, listing_country=""):
-    cards = "".join(gym_card(g) for g in sorted(gyms, key=lambda x: -completeness(x)))
+    ordered = sorted(gyms, key=lambda x: -completeness(x))
+    cards = "".join(gym_card(g) for g in ordered)
+    by_area = {}
+    for g in ordered:
+        by_area.setdefault(area_label(g) or g.get("city") or "Other", []).append(g)
+    area_html = ""
+    for area, gs in sorted(by_area.items(), key=lambda kv: -len(kv[1])):
+        rows = "".join(
+            f'<a class="area-row" href="{gym_url(g)}"><b>{esc(g["name"])}</b>'
+            f'<span>{esc(g.get("type") or "Gym")} &middot; {esc((price_text(g) or "Price on request")[:56])}</span></a>'
+            for g in gs)
+        area_html += (f'<div class="area-group"><h3>{esc(area)} '
+                      f'<span>{len(gs)} gym{"s" if len(gs) != 1 else ""}</span></h3>'
+                      f'<div class="area-rows">{rows}</div></div>')
     return f"""
 <section class="page-hero"><div class="inner">{crumbs(crumb_items)}
 <p class="eyebrow">Gym directory</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
 <div class="wrap" data-gym-listing="{esc(listing_country)}">
-{listing_controls()}
+{listing_controls(country=listing_country)}
+<p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
 <div class="grid" data-gym-grid>{cards}</div>
+<div class="area-view hidden" data-area-view>{area_html}</div>
 <div class="cta-band"><h2>Own a gym here?</h2>
 <p>List it free or claim your existing listing to update prices, timings and photos.</p>
 <a class="btn" href="/list-your-gym/">List your gym</a>
@@ -1344,21 +1895,18 @@ def build_directory(data):
         else:
             soon = [c for c, co in COMING_SOON_CITIES if co == name]
             chips = "".join(f'<a class="chip" href="/gyms-in-{slugify(c)}/">{esc(c)}</a>' for c in soon)
-            body = f"""
-<section class="page-hero"><div class="inner">
-{crumbs([("Home", "/"), (f"Gyms in {name}", None)])}
-<p class="eyebrow">Coming soon</p><h1>Gyms in {name}</h1>
-<p>{esc(blurb)} We are verifying {name} gyms now ({currency}) - no invented listings, ever.
-Own a gym in {name}? Be first on the page.</p></div></section>
-<div class="wrap"><h2 class="section">Cities coming soon</h2><div class="chips">{chips}</div>
-<div class="cta-band"><h2>List your {name} gym free</h2>
-<p>Early listings get founding-member placement when {name} launches.</p>
-<a class="btn" href="/list-your-gym/">List your gym</a></div>
-<p>Meanwhile, explore <a href="/gyms-in-bahrain/">gyms in Bahrain</a> and our
-<a href="/smart-fitness-tools/">free fitness tools</a>.</p></div>"""
-            write_page(path, layout(f"Gyms in {name} - Coming Soon | {BRAND}",
-                f"Gyms in {name} are coming to TheFitBuddies. List your gym free to be featured at launch.",
-                path, body))
+            body = listing_body(f"Gyms in {name}",
+                f"Gyms across {name} ({currency}). {blurb} "
+                "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
+                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name)
+            body = body.replace('<div class="cta-band">',
+                f'<h2 class="section">Browse by area</h2><div class="chips">{chips}</div>'
+                '<p class="sub">Listings for these areas are being added. Own a gym here? '
+                'List it free and be first on the page.</p>'
+                '<div class="cta-band">')
+            write_page(path, layout(f"Gyms in {name} - Listings, Prices & WhatsApp | {BRAND}",
+                f"Find gyms in {name}: areas, timings, prices where available and direct WhatsApp contact.",
+                path, body, jsonld=breadcrumb_ld([("Home", "/"), (f"Gyms in {name}", path)])))
 
     # city / area pages with listings
     for s, (label, country, gs) in sorted(areas.items()):
@@ -1384,7 +1932,7 @@ Own a gym in {name}? Be first on the page.</p></div></section>
         body = f"""
 <section class="page-hero"><div class="inner">
 {crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (city, None)])}
-<p class="eyebrow">Coming soon</p><h1>Gyms in {esc(city)}</h1>
+<p class="eyebrow">Gym directory</p><h1>Gyms in {esc(city)}</h1>
 <p>We are verifying gyms in {esc(city)}, {esc(country)} right now. We only publish real,
 sourced listings - so this page launches when the data is ready.</p></div></section>
 <div class="wrap"><div class="cta-band"><h2>Own a gym in {esc(city)}?</h2>
@@ -1393,7 +1941,7 @@ sourced listings - so this page launches when the data is ready.</p></div></sect
 <p>Explore live listings: <a href="/gyms-in-bahrain/">Bahrain</a> &middot;
 <a href="/gyms-in-india/">India</a> &middot; <a href="/gyms-in-uae/">UAE</a> &middot;
 <a href="/gyms-in-saudi-arabia/">Saudi Arabia</a></p></div>"""
-        write_page(path, layout(f"Gyms in {city} - Coming Soon | {BRAND}",
+        write_page(path, layout(f"Gyms in {city} | {BRAND}",
             f"Gyms in {city}, {country} coming soon to TheFitBuddies. Gym owners: list free.",
             path, body, noindex=True), indexable=False)
 
@@ -1434,22 +1982,29 @@ def build_gym_detail(g, all_gyms, gym_offers):
     area, city = area_label(g), g.get("city") or ""
     place = area if area == city else f"{area}, {city}"
     path = gym_url(g)
-    photo = (g.get("photos") or [None])[0]
-    hero_media = (f'<img src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}" '
-                  'style="border-radius:18px;max-height:380px;width:100%;object-fit:cover">'
-                  if photo else "")
-    price = price_text(g)
-    prices_html = ""
-    if g.get("prices"):
-        rows = "".join(f"<tr><td>{esc(p.get('plan',''))}</td><td><b>{esc(p.get('price',''))}</b></td></tr>"
-                       for p in g["prices"])
-        prices_html = f"<h2>Membership prices</h2><table>{rows}</table>"
-    elif g.get("price_indication"):
-        prices_html = (f'<h2>Membership prices</h2><p data-live="price_indication">'
-                       f'{esc(g["price_indication"])}</p>')
+    photos = g.get("photos") or []
+    if len(photos) >= 3:
+        gallery = (f'<div class="gallery"><img src="{esc(photos[0])}" alt="{esc(g["name"])} gym in {esc(place)}">'
+                   f'<div class="g-side"><img loading="lazy" src="{esc(photos[1])}" alt="{esc(g["name"])} training area">'
+                   f'<img loading="lazy" src="{esc(photos[2])}" alt="{esc(g["name"])} equipment"></div></div>')
+    elif photos:
+        gallery = (f'<div class="gallery single"><img src="{esc(photos[0])}" '
+                   f'alt="{esc(g["name"])} gym in {esc(place)}"></div>')
     else:
-        prices_html = (f'<h2>Membership prices</h2><p>Not published yet. '
-                       f'<a href="{wa_link(g.get("whatsapp"), "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership prices.")}">'
+        gallery = f'<div class="gallery single"><div class="gallery-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div></div>'
+    price = price_text(g)
+    p = pick_price(g)
+    if g.get("prices"):
+        rows = ""
+        for pr in g["prices"]:
+            src = (f' <a class="fine" href="{esc(pr["source"])}" target="_blank" rel="noopener">source</a>'
+                   if pr.get("source") else "")
+            rows += f"<tr><td>{esc(pr.get('plan',''))}{src}</td><td><b>{esc(fmt_price(pr, country))}</b></td></tr>"
+        prices_html = f"<table>{rows}</table>"
+    elif g.get("price_indication"):
+        prices_html = f'<p data-live="price_indication">{esc(g["price_indication"])}</p>'
+    else:
+        prices_html = (f'<p>Not published yet. <a target="_blank" rel="noopener" href="{wa_link(g.get("whatsapp"), "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership prices.")}">'
                        f'Ask on WhatsApp</a> for current prices.</p>')
     timings = g.get("timings") or {}
     tlabels = {"sun_thu": "Sunday - Thursday", "fri": "Friday", "sat": "Saturday",
@@ -1458,59 +2013,78 @@ def build_gym_detail(g, all_gyms, gym_offers):
     if timings:
         rows = "".join(f"<tr><td>{esc(tlabels.get(k, k.replace('_',' ').title()))}</td><td>{esc(v)}</td></tr>"
                        for k, v in timings.items() if v)
-        timings_html = f"<h2>Timings</h2><table>{rows}</table>"
+        timings_html = f'<div class="detail-section"><h2>Timings</h2><table>{rows}</table></div>'
     amen_html = ""
     if g.get("amenities"):
-        amen_html = "<h2>Amenities</h2><p>" + "".join(
-            f'<span class="tag">{esc(a)}</span>' for a in g["amenities"]) + "</p>"
+        check = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                 'stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>')
+        amen_html = ('<div class="detail-section"><h2>What this gym offers</h2><div class="amen-grid">'
+                     + "".join(f'<div class="amen-item">{check}<span>{esc(a)}</span></div>'
+                               for a in g["amenities"]) + "</div></div>")
     offers_html = ""
     if gym_offers:
-        offers_html = "<h2>Current offers</h2>" + "".join(
+        offers_html = '<div class="detail-section"><h2>Current offers</h2>' + "".join(
             f'<div class="panel" style="margin:.6rem 0"><b>{esc(o.get("title",""))}</b>'
             f'<p>{esc(o.get("details",""))}</p>'
             f'<p class="fine">Valid till {esc(str(o.get("valid_till",""))[:10])} - confirm with the gym.</p></div>'
-            for o in gym_offers)
+            for o in gym_offers) + "</div>"
     contact_rows = ""
     if g.get("phone"):
         contact_rows += f'<dt>Phone</dt><dd data-live="phone">{esc(g["phone"])}</dd>'
     if g.get("address"):
         contact_rows += f'<dt>Address</dt><dd data-live="address">{esc(g["address"])}</dd>'
-    links = [f'<a class="btn" href="{wa_link(g.get("whatsapp"), "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership details.")}">WhatsApp the gym</a>']
+    extra_links = ""
     if g.get("instagram"):
-        links.append(f'<a class="btn btn-ghost" href="{esc(g["instagram"])}" rel="noopener">Instagram</a>')
+        extra_links += f'<a class="btn btn-ghost" href="{esc(g["instagram"])}" target="_blank" rel="noopener">Instagram</a> '
     if g.get("website"):
-        links.append(f'<a class="btn btn-ghost" href="{esc(g["website"])}" rel="noopener">Website</a>')
+        extra_links += f'<a class="btn btn-ghost" href="{esc(g["website"])}" target="_blank" rel="noopener">Website</a> '
     if g.get("maps_url"):
-        links.append(f'<a class="btn btn-ghost" href="{esc(g["maps_url"])}" rel="noopener">Directions</a>')
+        extra_links += f'<a class="btn btn-ghost" href="{esc(g["maps_url"])}" target="_blank" rel="noopener">Directions</a>'
     sources = g.get("sources") or []
     source_html = (f'<p class="fine">Source: {esc(g.get("source") or "TheFitBuddies directory")} &middot; '
                    f'Status: {esc(g.get("verification_status") or "listed")}'
                    + (". References: " + " &middot; ".join(
-                       f'<a href="{esc(s)}" rel="noopener">{esc(s.split("/")[2] if "//" in s else s)}</a>'
-                       for s in sources[:4]) if sources else "") + "</p>")
+                       f'<a href="{esc(x)}" target="_blank" rel="noopener">{esc(x.split("/")[2] if "//" in x else x)}</a>'
+                       for x in sources[:4]) if sources else "") + "</p>")
     similar = [x for x in all_gyms if x["slug"] != g["slug"] and
                x["country"] == country and area_label(x) == area][:3] or \
               [x for x in all_gyms if x["slug"] != g["slug"] and x["country"] == country][:3]
+    if p:
+        pc_price, pc_plan = fmt_price(p, country), (p.get("plan") or "")
+    elif g.get("price_indication"):
+        pc_price, pc_plan = g["price_indication"][:60], "As listed - confirm with the gym"
+    else:
+        pc_price, pc_plan = "Price on request", "Ask the gym on WhatsApp"
     body = f"""
-<section class="page-hero"><div class="inner">
+<div class="wrap narrow" data-gym-detail="{esc(g['slug'])}">
 {crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"),
          (area if "multiple" not in area.lower() else city,
           f"/gyms-in-{slugify(area if 'multiple' not in area.lower() else city)}/"),
          (g["name"], None)])}
-<p class="eyebrow">{esc(g.get('type') or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
+<div class="detail-title"><p class="eyebrow">{esc(g.get('type') or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
 <h1 data-live="name">{esc(g['name'])}</h1>
-<p>{esc(price[:160]) if price else 'Membership prices on request - ask on WhatsApp.'}</p>
-<p>{' '.join(links)}</p></div></section>
-<div class="wrap" data-gym-detail="{esc(g['slug'])}">
-{hero_media}
-<div class="detail-grid"><div class="panel">
-{prices_html}{offers_html}{timings_html}{amen_html}
-<h2>Contact &amp; location</h2><dl class="kv">{contact_rows}
+<p class="detail-sub">{esc(g.get('verification_status') or 'Listed')} &middot; {esc(place)}, {esc(country)}</p></div>
+{gallery}
+<div class="detail-grid"><div>
+<div class="detail-section"><h2>Membership prices</h2>{prices_html}
+<p class="fine">Prices as published by the gym or cited source - confirm before you join. We never invent prices or ratings.</p></div>
+{offers_html}{amen_html}{timings_html}
+<div class="detail-section"><h2>Meet your host</h2>
+<div class="host-row"><div class="host-avatar">{esc(g['name'][:1])}</div><div>
+<b>{esc(g['name'])} team</b><p class="fine" style="margin:.15rem 0">Listed on TheFitBuddies &middot; {esc(g.get('verification_status') or 'owner verification pending')}</p></div></div>
+<p>This listing is managed through TheFitBuddies. Own or manage this gym?
+Claim it free to update photos, prices, hours and offers.</p>
+<p><a class="btn btn-small" href="/claim-your-gym/">Claim this gym</a>
+<a class="btn btn-small btn-ghost" href="/owner-login/">Owner login</a></p></div>
+<div class="detail-section"><h2>Location</h2><dl class="kv">{contact_rows}
 <dt>Area</dt><dd>{esc(place)}</dd><dt>Country</dt><dd>{esc(country)}</dd></dl>
-{source_html}<p class="fine" data-live-note></p>
-<p class="fine">Own this gym? <a href="/claim-your-gym/?gym={esc(g['slug'])}">Claim this listing</a>
-to update prices, timings and photos.</p>
-</div><div>{enquiry_form(g["slug"], "Ask " + g["name"])}</div></div>
+<p>{extra_links}</p>{source_html}<p class="fine" data-live-note></p></div>
+</div>
+<aside><div class="panel price-card">
+<p class="pc-price">{esc(pc_price)}</p><p class="pc-plan">{esc(pc_plan)}</p>
+<a class="btn btn-wa" target="_blank" rel="noopener" href="{wa_link(g.get('whatsapp'), 'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')}">WhatsApp the gym</a>
+{enquiry_form(g["slug"], "Ask " + g["name"])}
+</div></aside></div>
 <h2 class="section">More gyms near {esc(area)}</h2>
 <div class="grid">{''.join(gym_card(x) for x in similar)}</div>
 </div>"""
@@ -1520,8 +2094,8 @@ to update prices, timings and photos.</p>
                       "addressLocality": city, "addressCountry": country}}
     if g.get("phone"):
         ld["telephone"] = str(g["phone"])
-    if photo:
-        ld["image"] = photo
+    if photos:
+        ld["image"] = photos[0]
     if g.get("website"):
         ld["sameAs"] = [g["website"]] + ([g["instagram"]] if g.get("instagram") else [])
     write_page(path, layout(
@@ -1533,32 +2107,33 @@ to update prices, timings and photos.</p>
 
 def shop_card(s):
     place = ", ".join(x for x in [s.get("area"), s.get("city")] if x)
-    return f"""<article class="card" data-search="{esc((s['name']+' '+place).lower())}" data-type="">
-<div class="card-body"><h3>{esc(s['name'])}</h3>
+    return f"""<article class="card" data-search="{esc((s['name']+' '+place).lower())}" data-type="" data-store-card="{esc(slugify(s['name']))}">
+<div class="card-body"><h3>{esc(s['name'])} <button type="button" class="heart heart-inline" data-save-store="{esc(slugify(s['name']))}" aria-label="Save {esc(s['name'])}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button></h3>
 <p class="card-place">{esc(place)}, {esc(s.get('country') or 'Bahrain')}</p>
 <p>{esc(s.get('description') or '')}</p>
 <p class="card-meta">{esc(s.get('address') or '')}</p>
 <div class="card-actions">{f'<a class="btn btn-small" href="tel:{esc(s["phone"])}">Call {esc(s["phone"])}</a>' if s.get('phone') else ''}
-<a class="btn btn-small btn-ghost" href="{wa_link(None, 'Hi TheFitBuddies, I am looking for supplements/equipment - can you help?')}">Ask on WhatsApp</a>
+<a class="btn btn-small btn-ghost" target="_blank" rel="noopener" href="{wa_link(None, 'Hi TheFitBuddies, I am looking for supplements/equipment - can you help?')}">Ask on WhatsApp</a>
 </div></div></article>"""
 
 def build_shops(shops):
     cards = "".join(shop_card(s) for s in shops)
     for path, title, intro in [
-        ("/supplements-in-bahrain/", "Supplements in Bahrain",
+        ("/supplements-in-bahrain/", "Supplement Stores in Bahrain",
          f"{len(shops)} supplement and fitness stores across Bahrain - protein, creatine, "
          "vitamins and equipment. Call ahead to confirm stock and prices."),
-        ("/fitness-shops-in-bahrain/", "Fitness Shops in Bahrain",
-         f"{len(shops)} fitness shops in Bahrain for supplements, gym equipment and accessories.")]:
+        ("/fitness-shops-in-bahrain/", "Supplement Stores in Bahrain",
+         f"{len(shops)} supplement stores in Bahrain for supplements, gym equipment and accessories.")]:
         body = f"""
 <section class="page-hero"><div class="inner">
 {crumbs([("Home", "/"), (title, None)])}
-<p class="eyebrow">Shops directory</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
-<div class="wrap">{listing_controls("Search shops or areas...")}
+<p class="eyebrow">Supplement Stores</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
+<div class="wrap">{listing_controls("Search supplement stores or areas...", country="Bahrain")}
+<p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
 <div class="grid">{cards}</div>
-<div class="cta-band"><h2>Run a supplement or fitness shop?</h2>
+<div class="cta-band"><h2>Run a supplement store?</h2>
 <p>Get listed free and reach gym-goers across Bahrain.</p>
-<a class="btn" href="/list-your-gym/">List your shop</a></div></div>"""
+<a class="btn" href="/list-your-gym/">List your store</a></div></div>"""
         write_page(path, layout(f"{title} - {len(shops)} Stores | {BRAND}", intro, path, body))
     # supplements hub (guides)
     body = f"""
@@ -1570,7 +2145,7 @@ def build_shops(shops):
 <article class="card tool-card"><div class="tool-ico">🥩</div><h3>Protein first</h3>
 <p>Hit your daily protein target before buying anything else.</p>
 <a class="btn btn-small" href="/protein-intake-calculator/">Protein calculator</a></article>
-<article class="card tool-card"><div class="tool-ico">🛒</div><h3>Supplements in Bahrain</h3>
+<article class="card tool-card"><div class="tool-ico">🛒</div><h3>Supplement Stores in Bahrain</h3>
 <p>{len(shops)} stores for whey, creatine, vitamins and more.</p>
 <a class="btn btn-small" href="/supplements-in-bahrain/">Browse stores</a></article>
 <article class="card tool-card"><div class="tool-ico">📖</div><h3>Protein guide</h3>
@@ -1591,56 +2166,102 @@ outperform any supplement stack.</p></div></div>"""
 # ---------------------------------------------------------------- home + static
 def build_home(data, by_country, areas):
     gyms = data["gyms"]
-    featured = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:6]
+    ranked = {name: sorted(by_country.get(name, []),
+                      key=lambda x: -(completeness(x) + (2 if x.get("photos") else 0)))[:12]
+              for name, _s, _c, _b in COUNTRIES}
+    featured = []
+    for i in range(12):
+        for name, _s, _c, _b in COUNTRIES:
+            if i < len(ranked[name]):
+                featured.append(ranked[name][i])
     country_cards = ""
     for name, slug, currency, blurb in COUNTRIES:
         n = len(by_country.get(name, []))
         country_cards += f"""<article class="card country-card">
 <h3><a href="/gyms-in-{slug}/">Gyms in {name}</a></h3>
 <p>{esc(blurb)}</p><p><b>{n} gyms listed</b> &middot; {currency}</p>
-<a class="btn btn-small" href="/gyms-in-{slug}/">{'Browse gyms' if n else 'Coming soon'}</a></article>"""
-    top_areas = Counter(area_label(g) for g in by_country["Bahrain"]).most_common(14)
-    chips = "".join(f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
-                    for a, n in top_areas)
+<a class="btn btn-small" href="/gyms-in-{slug}/">Browse gyms</a></article>"""
+    chips = ""
+    for name, slug, _c, _b in COUNTRIES:
+        top = Counter(area_label(g) for g in by_country.get(name, [])).most_common(14)
+        inner = "".join(f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
+                        for a, n in top) or '<span class="chip">Listings being verified - list your gym free</span>'
+        chips += f'<div class="chips{" hidden" if slug != "bahrain" else ""}" data-areas-for="{slug}">{inner}</div>'
     tool_cards = "".join(tool_card(t) for t in TOOLS[:6])
     body = f"""
 <section class="hero"><div class="hero-inner">
 <p class="eyebrow">Bahrain &middot; GCC &middot; India</p>
-<h1>Find your gym. Train smarter.</h1>
-<p>{len(gyms)} gyms listed across Bahrain, India, UAE and Saudi Arabia - with areas, timings,
-published prices and direct WhatsApp contact. Plus {len(TOOLS)} free smart fitness tools.</p>
-<a class="btn" href="/gyms-in-bahrain/">Gyms in Bahrain</a>
-<a class="btn btn-amber" href="/find-my-gym/">Find My Gym</a>
-<a class="btn btn-ghost" href="/smart-fitness-tools/">Free tools</a>
-<div class="stats">
+<h1>Find your gym.<br>Find your <span class="lime">buddies.</span></h1>
+<p>Fitness is a habit woven into your DNA - the right company protects it.
+{len(gyms)} gyms across Bahrain, India, UAE and Saudi Arabia, with published prices,
+direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
+{search_pill(large=True)}
+<div class="geo-bar" data-geo-bar>
+<span data-geo-label>Showing highlights across all countries - change</span>
+<label>Country <select data-geo-select aria-label="Choose country">
+<option value="global">All countries</option>
+<option value="bahrain">Bahrain</option><option value="india">India</option>
+<option value="uae">UAE</option><option value="saudi-arabia">Saudi Arabia</option>
+<option value="kuwait">Kuwait</option><option value="qatar">Qatar</option>
+<option value="oman">Oman</option></select></label>
+<span class="geo-note">Guessed from your device settings - no tracking, change anytime.</span>
+</div>
+<nav class="country-pills" aria-label="Countries">
+<a href="/gyms-in-bahrain/">&#127463;&#127469; Bahrain</a>
+<a href="/gyms-in-india/">&#127470;&#127475; India</a>
+<a href="/gyms-in-uae/">&#127462;&#127466; UAE</a>
+<a href="/gyms-in-saudi-arabia/">&#127480;&#127462; Saudi Arabia</a>
+<a href="/gyms-in-kuwait/">&#127472;&#127484; Kuwait</a>
+<a href="/gyms-in-qatar/">&#127478;&#127462; Qatar</a>
+<a href="/gyms-in-oman/">&#127476;&#127474; Oman</a>
+</nav>
+<div class="stats-strip">
 <div class="stat"><b>{len(gyms)}</b>gyms listed</div>
-<div class="stat"><b>{len(by_country['Bahrain'])}</b>in Bahrain</div>
-<div class="stat"><b>{len(data['shops'])}</b>supplement shops</div>
+<div class="stat"><b>7</b>countries</div>
+<div class="stat"><b>{len(data['shops'])}</b>supplement stores</div>
 <div class="stat"><b>{len(TOOLS)}</b>free tools</div>
 </div></div></section>
 <div class="wrap">
-<h2 class="section">Browse by country</h2>
+{category_row(link_mode=True)}
+<h2 class="section" data-featured-heading>Highlights across Bahrain, India &amp; the GCC</h2>
+<p class="sub" data-featured-sub>Our most complete listings across countries - prices, timings and contact details up front. No invented ratings, ever.</p>
+<p class="geo-empty hidden" data-geo-empty>Listings here are being verified now - showing global highlights meanwhile. <a href="/list-your-gym/">List your gym free</a></p>
+<div class="grid" data-featured-grid>{''.join(gym_card(g) for g in featured)}</div>
+<p style="margin-top:1.6rem"><a class="btn btn-ghost" data-geo-best href="/best-gyms-in-bahrain/">See best gyms in Bahrain</a>
+<a class="btn" data-geo-all href="/gyms-in-bahrain/">Browse gyms by country</a></p>
+<h2 class="section">Explore by country</h2>
 <p class="sub">Real, sourced listings only. Where a price is not published, we say so - ask on WhatsApp.</p>
 <div class="grid">{country_cards}</div>
-<h2 class="section">Popular areas in Bahrain</h2>
-<div class="chips">{chips}</div>
-<h2 class="section">Featured gyms in Bahrain</h2>
-<p class="sub">Our most complete listings - prices, timings and contact details up front.</p>
-<div class="grid">{''.join(gym_card(g) for g in featured)}</div>
-<p><a class="btn btn-ghost" href="/best-gyms-in-bahrain/">See best gyms in Bahrain</a></p>
+<h2 class="section" data-areas-heading>Popular areas</h2>
+{chips}
 <h2 class="section">Smart fitness tools</h2>
 <p class="sub">Calculators and planners that tell you the numbers that matter.</p>
 <div class="grid">{tool_cards}</div>
-<p><a class="btn btn-ghost" href="/smart-fitness-tools/">All {len(TOOLS)} tools</a></p>
-<div class="cta-band"><h2>Own a gym? Get listed free.</h2>
-<p>Reach people actively searching for gyms in your area. Claim your listing to control
-prices, timings and photos.</p>
-<a class="btn" href="/list-your-gym/">List your gym</a>
-<a class="btn btn-amber" href="/claim-your-gym/">Claim your gym</a></div>
+<p style="margin-top:1.6rem"><a class="btn btn-ghost" href="/smart-fitness-tools/">All {len(TOOLS)} tools</a></p>
+<section class="philosophy"><p class="eyebrow">Why FitBuddies?</p>
+<h2>Fitness is in your DNA. <span class="lime">Keep the right company.</span></h2>
+<p>Fitness is not a phase. It is a habit - woven into who we are. But habits are
+fragile: the wrong company can quietly destroy them, one skipped session at a time.
+The right people do the opposite. They show up, they pull you along, they make
+staying fit feel natural.</p>
+<p>That is the constellation in our logo: buddies connected. TheFitBuddies exists to
+connect you with the right gym, the right tools and the right people around you -
+so the habit survives busy weeks, bad days and changing cities.</p>
+<div class="points">
+<div class="point"><b>The right place</b><span>A gym near you, with honest prices and timings - no guesswork, no invented ratings.</span></div>
+<div class="point"><b>The right people</b><span>Buddies, trainers and owners who keep the habit alive when motivation dips.</span></div>
+<div class="point"><b>The right numbers</b><span>Free tools for calories, protein, strength and sleep - progress you can see.</span></div>
+</div></section>
+<div class="cta-band"><h2>Own a gym?</h2>
+<p>Your listing may already be here. Claim it to manage photos, prices, hours and
+offers - verified by admin, password set by you. New gym? List free.</p>
+<a class="btn" href="/list-your-gym/">List Your Gym - Free</a>
+<a class="btn btn-amber" href="/claim-your-gym/">Claim Your Gym</a>
+<a class="btn btn-ghost" href="/owner-login/">Owner Login</a></div>
 </div>"""
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND,
           "url": SITE + "/", "potentialAction": {"@type": "SearchAction",
-          "target": SITE + "/find-my-gym/", "query-input": "required name=query"}}
+          "target": SITE + "/gyms-in-bahrain/", "query-input": "required name=query"}}
     write_page("/", layout(
         f"{BRAND} - Gyms in Bahrain, GCC & India + Free Fitness Tools",
         f"Find {len(gyms)} gyms in Bahrain, India, UAE and Saudi Arabia with prices and WhatsApp contact, "
@@ -1678,16 +2299,23 @@ def build_static(data):
     pages = [
      ("/about-us/", "About Us",
       "TheFitBuddies helps people in Bahrain, the GCC and India find the right gym and train smarter.",
-      f"""<div class="prose"><p>TheFitBuddies is a gym-discovery and fitness-tools platform
+      f"""<div class="prose"><h2>Why FitBuddies?</h2>
+      <p><b>Fitness is in your DNA. Keep the right company.</b></p>
+      <p>Fitness is a habit, woven into us - but bad company can destroy a habit.
+      The people around us decide whether we show up or slowly drift away. That is why
+      our logo is a constellation: buddies, connected. TheFitBuddies connects you with
+      the right gym, the right tools and the right people, so staying fit becomes the
+      natural thing to do - in Bahrain, across the GCC, in India, wherever life moves you.</p>
+      <p>TheFitBuddies is a gym-discovery and fitness-tools platform
       built in Bahrain, covering the GCC and India. We list real gyms with sourced details -
       areas, timings, published prices and direct WhatsApp contact - and we never invent
       prices or ratings.</p>
       <p>Alongside the directory, our {len(TOOLS)} free smart fitness tools (BMI, TDEE, protein,
       FitPulse timer and more) help you train with numbers, not guesswork.</p>
-      <p>TheFitBuddies is an initiative of <a href="https://www.ashvions.com">Ashvions</a>,
+      <p>TheFitBuddies is an initiative of <a target="_blank" rel="noopener" href="https://www.ashvions.com">Ashvions</a>,
       founded by Manojj Kasilingam. Talk to us on
-      <a href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a> or
-      <a href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a>.</p></div>"""),
+      <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a> or
+      <a target="_blank" rel="noopener" href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a>.</p></div>"""),
      ("/faq/", "Frequently Asked Questions",
       "Answers about listings, prices, claiming your gym and our free tools.",
       f'<div class="faq">{faqs}</div>'),
@@ -1726,8 +2354,8 @@ def build_static(data):
     body = f"""
 <section class="page-hero"><div class="inner">{crumbs([("Home", "/"), ("Contact", None)])}
 <h1>Contact TheFitBuddies</h1>
-<p>WhatsApp <a href="https://wa.me/{WHATSAPP}" style="color:#ffb03a">{WHATSAPP_DISPLAY}</a>
-&middot; Email <a href="mailto:{ADMIN_EMAIL}" style="color:#ffb03a">{ADMIN_EMAIL}</a></p>
+<p>WhatsApp <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}" style="color:#ffb03a">{WHATSAPP_DISPLAY}</a>
+&middot; Email <a target="_blank" rel="noopener" href="mailto:{ADMIN_EMAIL}" style="color:#ffb03a">{ADMIN_EMAIL}</a></p>
 </div></section>
 <div class="wrap"><div class="detail-grid"><div class="prose">
 <h2>How can we help?</h2>
@@ -1844,25 +2472,34 @@ def build_portals(data):
         <label>Gym / shop name<input name="gym_name" required></label>
         <div class="row"><label>Country<select name="country">
         {''.join(f'<option>{c[0]}</option>' for c in COUNTRIES)}</select></label>
-        <label>City / area<input name="area" required></label></div>
-        <label>Address<input name="address"></label>
-        <div class="row"><label>Your name<input name="name" required></label>
+        <label>City<input name="city" required></label></div>
+        <div class="row"><label>Area<input name="area" required></label>
+        <label>Address<input name="address"></label></div>
+        <div class="row"><label>Owner name<input name="name" required></label>
         <label>Phone / WhatsApp<input name="phone" required></label></div>
-        <label>Email<input name="email" type="email" required></label>
-        <label>Membership prices &amp; timings<textarea name="details" rows="4"
+        <div class="row"><label>Email<input name="email" type="email" required></label>
+        <label>Instagram<input name="instagram" placeholder="@yourgym"></label></div>
+        <label>Plans / prices<textarea name="plans" rows="3"
         placeholder="e.g. BHD 20/month, BHD 180/year. Open 5am-11pm. Ladies section available."></textarea></label>
+        <label>Message<textarea name="message" rows="3"
+        placeholder="Anything else we should know about your gym?"></textarea></label>
         <button class="btn" type="submit">Submit free listing</button>
         <p class="form-status" data-form-status></p></form></div>""")
     # claim
     portal_page("/claim-your-gym/", "Claim Your Gym",
         "Own a listed gym? Claim it to update prices, timings, photos and contact details yourself.",
-        f"""<div class="detail-grid"><div class="prose">
+        f"""<div class="detail-grid"><div class="panel">
         <h2>How claiming works</h2>
-        <ol><li>Create a free owner account on the <a href="/owner-login/">owner login</a> page.</li>
-        <li>Submit this claim for your gym.</li>
-        <li>We verify ownership (a quick WhatsApp check) and link the gym to your account.</li>
-        <li>Edit your listing any time from the <a href="/owner-dashboard/">owner dashboard</a> -
-        changes appear on your public page live.</li></ol></div>
+        <ol class="steps">
+        <li><span class="step-n">1</span><div><b>Find your gym</b>
+        <span>Search the directory and select your branch by name and area.</span></div></li>
+        <li><span class="step-n">2</span><div><b>Prove it is you</b>
+        <span>Give your official phone, Instagram or business email for verification.</span></div></li>
+        <li><span class="step-n">3</span><div><b>Admin approves</b>
+        <span>manojj@ashvions.com verifies via your official channels, then sends a one-time invite link.</span></div></li>
+        <li><span class="step-n">4</span><div><b>You set your password</b>
+        <span>Only you ever know it. Then your dashboard opens - your listing only.</span></div></li>
+        </ol></div>
         <form class="panel form" data-claim-form>
         <h3>Claim form</h3>
         <label>Your gym<select name="gym_slug" required>
@@ -1889,7 +2526,7 @@ def build_portals(data):
         <button class="btn" type="submit">Sign in</button>
         <a class="btn btn-ghost" href="/claim-your-gym/">Claim your gym</a>
         <p class="form-status" data-form-status></p>
-        <p class="fine">Trouble signing in? WhatsApp <a href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a>.</p>
+        <p class="fine">Trouble signing in? WhatsApp <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a>.</p>
         </form></div>""", noindex=True)
     # owner dashboard
     portal_page("/owner-dashboard/", "Owner Dashboard",
@@ -1949,6 +2586,7 @@ def build_portals(data):
 
 # ---------------------------------------------------------------- redirects + main
 REDIRECTS = {
+    "/find-my-gym/": "/gyms-in-bahrain/",
  "/fitpulse-workout-partner/": "/fitpulse-timer/",
  "/bahrain-fitness-trends-1/": "/bahrain-fitness-trends/",
  "/bahrain-fitness-trends-1/f/": "/bahrain-fitness-trends/",
@@ -1993,6 +2631,18 @@ def main():
         p = os.path.join(ROOT, entry)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 
+    # Logos shipped as SVG wrappers with embedded PNG data: snapshot push is UTF-8 only.
+    import base64 as _b64
+    for _img, _w, _h in (("logo.png", 1000, 452), ("app-logo.png", 322, 322)):
+        _src = os.path.join(ROOT, "data", _img)
+        if os.path.exists(_src):
+            os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
+            with open(_src, "rb") as _f:
+                _data = _b64.b64encode(_f.read()).decode()
+            _svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{_w}" height="{_h}" '
+                    f'viewBox="0 0 {_w} {_h}"><image width="{_w}" height="{_h}" '
+                    f'href="data:image/png;base64,{_data}"/></svg>')
+            write_file("assets/" + _img.replace(".png", ".svg"), _svg)
     write_file("assets/style.css", CSS)
     write_file("assets/config.js",
         "window.TFB=" + json.dumps({
