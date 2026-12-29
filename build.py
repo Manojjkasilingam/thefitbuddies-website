@@ -945,7 +945,7 @@ radial-gradient(38% 55% at 18% 8%,rgba(80,150,255,.22),transparent 70%)}
 .hero-inner{position:relative;z-index:1}
 .hero h1 .lime{color:var(--gold);font-style:italic;text-shadow:0 0 34px rgba(198,231,62,.45)}
 .country-pills{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.15rem 0 .2rem;width:100%;justify-content:space-between}
-.country-pills a,.country-pills button{flex:1 1 auto;display:inline-flex;gap:.45rem;align-items:center;justify-content:center;text-align:center;padding:.5rem 1rem;border-radius:999px;font:inherit;font-weight:700;font-size:.92rem;color:#eef4fb;cursor:pointer;white-space:nowrap}
+.country-pills a,.country-pills button{flex:1 1 auto;display:inline-flex;gap:.45rem;align-items:center;justify-content:center;text-align:center;padding:.5rem 1rem;border-radius:999px;font:inherit;font-weight:700;font-size:.92rem;color:#eef4fb;cursor:pointer;white-space:nowrap;
 background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:.92rem;
 backdrop-filter:blur(8px)}
 .country-pills a:hover{border-color:var(--gold);color:var(--gold);text-decoration:none;
@@ -1131,6 +1131,63 @@ text-transform:uppercase;color:#8496ab}
  .ac-item{min-height:54px}
  .ac-kind{display:none}
 }
+
+/* ===== workout constellation animations in stats card (right side) =====
+   Original lime line-art figures: run / lift / ride / stretch.
+   Joint dots + connecting lines echo the constellation logo. */
+.stats-strip{align-items:center;overflow:hidden}
+.stats-anim{margin-left:auto;display:flex;align-items:flex-end;gap:.35rem;
+flex:0 1 540px;min-width:0;justify-content:flex-end}
+.stats-anim figure{margin:0;text-align:center;flex:1 1 0;min-width:0}
+.stats-anim svg{width:100%;max-width:128px;height:auto;display:block;margin:0 auto;
+overflow:visible}
+.stats-anim figcaption{font-family:"Oswald",sans-serif;font-size:.62rem;font-weight:600;
+letter-spacing:.24em;text-transform:uppercase;color:rgba(198,231,62,.85);margin-top:.1rem}
+.wa-line{stroke:#eaf4ff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wa-lime{stroke:var(--gold)}
+.wa-thin{stroke-width:2.2}
+.wa-head{fill:rgba(198,231,62,.16);stroke:#eaf4ff;stroke-width:3}
+.wa-hair{fill:var(--gold);stroke:none}
+.wa-dot{fill:var(--gold);stroke:none;filter:drop-shadow(0 0 5px rgba(198,231,62,.95))}
+.wa-ground{stroke:rgba(170,205,245,.55);stroke-width:1.6;stroke-dasharray:3 7;
+stroke-linecap:round;animation:wa-dash 1.1s linear infinite}
+.wa-star{fill:#fff;opacity:.8;animation:wa-pulse 2.4s ease-in-out infinite}
+.wa-plate{fill:rgba(4,11,24,.65);stroke:var(--gold);stroke-width:2.6}
+.wa-wheel{fill:none;stroke:rgba(234,244,255,.9);stroke-width:2.6}
+.wa-spoke{stroke:rgba(170,205,245,.75);stroke-width:1.5;stroke-linecap:round}
+.wa g{transform-box:view-box}
+@keyframes wa-dash{to{stroke-dashoffset:-20}}
+@keyframes wa-pulse{0%,100%{opacity:.25}50%{opacity:.95}}
+@keyframes wa-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes wa-swing-a{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}
+@keyframes wa-swing-b{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes wa-lift{0%,100%{transform:translateY(3px)}45%,60%{transform:translateY(-7px)}}
+@keyframes wa-spin{to{transform:rotate(360deg)}}
+@keyframes wa-pedal{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}
+@keyframes wa-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes wa-reach{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.wa-runner{animation:wa-bob .52s ease-in-out infinite}
+.wa-arm-a{animation:wa-swing-a .52s ease-in-out infinite}
+.wa-arm-b{animation:wa-swing-b .52s ease-in-out infinite}
+.wa-leg-a{animation:wa-swing-b .52s ease-in-out infinite}
+.wa-leg-b{animation:wa-swing-a .52s ease-in-out infinite}
+.wa-lifter{animation:wa-lift 1.9s ease-in-out infinite}
+.wa-cyclist{animation:wa-bob .9s ease-in-out infinite}
+.wa-spokes{animation:wa-spin 1.15s linear infinite}
+.wa-pedal-leg{animation:wa-pedal .58s ease-in-out infinite}
+.wa-pedal-leg2{animation:wa-pedal .58s ease-in-out -.29s infinite}
+.wa-stretch-body{animation:wa-sway 2.6s ease-in-out infinite}
+.wa-stretch-arms{animation:wa-reach 2.6s ease-in-out infinite}
+@media(max-width:1100px){.stats-anim{flex-basis:430px}
+ .stats-anim figure:nth-child(4){display:none}}
+@media(max-width:820px){.stats-anim{flex:1 1 100%;margin:.35rem 0 0;justify-content:center}
+ .stats-anim figure:nth-child(4){display:block}
+ .stats-anim svg{max-width:104px}}
+@media(max-width:480px){.stats-anim figure:nth-child(3),
+ .stats-anim figure:nth-child(4){display:none}
+ .stats-anim svg{max-width:118px}}
+@media(prefers-reduced-motion:reduce){
+ .stats-anim *,.stats-anim svg *{animation:none!important}}
 
 """
 
@@ -3094,6 +3151,74 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <div class="stat"><b>7</b>countries</div>
 <div class="stat"><b>{len(data['shops'])}</b>supplement stores</div>
 <div class="stat"><b>{len(TOOLS)}</b>free tools</div>
+<div class="stats-anim" aria-hidden="true">
+<figure><svg class="wa" viewBox="0 0 120 92" role="presentation">
+<circle class="wa-star" cx="16" cy="14" r="1.8"/><circle class="wa-star" cx="102" cy="10" r="1.5"/>
+<path class="wa-ground" d="M6 84 H114"/>
+<g class="wa-runner">
+<path class="wa-hair" d="M60 10 L66 2 L68 9 L76 3 L75 11 L83 9 L77 16 L62 17 Z"/>
+<circle class="wa-head" cx="69" cy="19" r="7.5"/>
+<path class="wa-line wa-lime" d="M65 26 L53 47"/>
+<g class="wa-arm-b" style="transform-origin:63px 30px">
+<path class="wa-line" d="M63 30 L52 41 L61 50"/></g>
+<g class="wa-leg-b" style="transform-origin:53px 47px">
+<path class="wa-line" d="M53 47 L39 58 L31 75 L38 77"/></g>
+<g class="wa-leg-a" style="transform-origin:53px 47px">
+<path class="wa-line" d="M53 47 L69 57 L64 75 L72 76"/></g>
+<g class="wa-arm-a" style="transform-origin:63px 30px">
+<path class="wa-line" d="M63 30 L75 39 L67 50"/></g>
+<circle class="wa-dot" cx="63" cy="30" r="2.6"/><circle class="wa-dot" cx="53" cy="47" r="2.8"/>
+</g>
+<path class="wa-line wa-thin wa-lime" d="M8 34 H28 M4 46 H22 M10 58 H26"/>
+</svg><figcaption>Run</figcaption></figure>
+<figure><svg class="wa" viewBox="0 0 120 92" role="presentation">
+<circle class="wa-star" cx="14" cy="12" r="1.7"/><circle class="wa-star" cx="106" cy="16" r="1.5"/>
+<path class="wa-ground" d="M6 84 H114"/>
+<g class="wa-lifter">
+<path class="wa-hair" d="M51 9 L57 1 L60 8 L67 2 L67 10 L74 8 L68 15 L53 16 Z"/>
+<circle class="wa-head" cx="60" cy="18" r="7.5"/>
+<path class="wa-line wa-lime" d="M60 26 L60 46"/>
+<path class="wa-line" d="M60 31 L47 45 L45 60 M60 31 L73 45 L75 60"/>
+<path class="wa-line" d="M60 46 L47 63 L45 80 M60 46 L73 63 L75 80"/>
+<path class="wa-line wa-thin" d="M18 60 H102"/>
+<circle class="wa-plate" cx="22" cy="60" r="12"/><circle class="wa-plate" cx="33" cy="60" r="8.5"/>
+<circle class="wa-plate" cx="98" cy="60" r="12"/><circle class="wa-plate" cx="87" cy="60" r="8.5"/>
+<circle class="wa-dot" cx="60" cy="31" r="2.6"/><circle class="wa-dot" cx="60" cy="46" r="2.8"/>
+</g></svg><figcaption>Lift</figcaption></figure>
+<figure><svg class="wa" viewBox="0 0 120 92" role="presentation">
+<circle class="wa-star" cx="18" cy="10" r="1.6"/><circle class="wa-star" cx="104" cy="12" r="1.8"/>
+<path class="wa-ground" d="M4 84 H116"/>
+<circle class="wa-wheel" cx="32" cy="67" r="16"/><circle class="wa-wheel" cx="90" cy="67" r="16"/>
+<g class="wa-spokes" style="transform-origin:32px 67px">
+<path class="wa-spoke" d="M32 52 V82 M17 67 H47 M22 57 L42 77 M42 57 L22 77"/></g>
+<g class="wa-spokes" style="transform-origin:90px 67px">
+<path class="wa-spoke" d="M90 52 V82 M75 67 H105 M80 57 L100 77 M100 57 L80 77"/></g>
+<path class="wa-line wa-thin wa-lime" d="M32 67 L54 45 L82 45 L90 67 L61 67 L54 45 M61 67 L32 67 M82 45 L86 38 H94 M48 42 H58"/>
+<g class="wa-cyclist">
+<path class="wa-hair" d="M59 8 L65 1 L68 8 L75 3 L74 11 L81 10 L75 16 L61 16 Z"/>
+<circle class="wa-head" cx="68" cy="18" r="7.5"/>
+<path class="wa-line wa-lime" d="M64 25 L51 39"/>
+<path class="wa-line" d="M61 29 L76 36 L88 40"/>
+<g class="wa-pedal-leg2" style="transform-origin:51px 39px">
+<path class="wa-line" d="M51 39 L43 55 L52 66"/></g>
+<g class="wa-pedal-leg" style="transform-origin:51px 39px">
+<path class="wa-line" d="M51 39 L65 51 L61 66 L69 67"/></g>
+<circle class="wa-dot" cx="61" cy="29" r="2.6"/><circle class="wa-dot" cx="51" cy="39" r="2.8"/>
+</g></svg><figcaption>Ride</figcaption></figure>
+<figure><svg class="wa" viewBox="0 0 120 92" role="presentation">
+<circle class="wa-star" cx="16" cy="16" r="1.7"/><circle class="wa-star" cx="104" cy="14" r="1.6"/>
+<path class="wa-ground" d="M6 84 H114"/>
+<path class="wa-line" d="M60 48 L43 68 L40 81 M60 48 L77 68 L80 81"/>
+<g class="wa-stretch-body" style="transform-origin:60px 48px">
+<path class="wa-hair" d="M51 10 L57 2 L60 9 L67 3 L67 11 L74 9 L68 16 L53 17 Z"/>
+<circle class="wa-head" cx="60" cy="19" r="7.5"/>
+<path class="wa-line wa-lime" d="M60 27 L60 48"/>
+<g class="wa-stretch-arms" style="transform-origin:60px 31px">
+<path class="wa-line" d="M60 31 L38 15 L33 6 M60 31 L82 15 L87 6"/>
+<circle class="wa-dot" cx="33" cy="6" r="2.4"/><circle class="wa-dot" cx="87" cy="6" r="2.4"/></g>
+<circle class="wa-dot" cx="60" cy="31" r="2.6"/><circle class="wa-dot" cx="60" cy="48" r="2.8"/>
+</g></svg><figcaption>Stretch</figcaption></figure>
+</div>
 </div></div></section>
 <div class="wrap">
 {category_row(link_mode=True)}
