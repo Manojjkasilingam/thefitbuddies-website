@@ -6,7 +6,7 @@ Base URL: https://thefitbuddies.com/
 
 Key facts for agents:
 - Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. Listings are deepest in Bahrain and India; Kuwait, Qatar and Oman listings are being verified.
-- Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published, with sources. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
+- Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
 - Contact is by web form only; no email address or phone number for TheFitBuddies itself is published. Gyms show their own WhatsApp or phone contact on their listing where available.
 - Search works by city, area or gym name, for example https://thefitbuddies.com/gyms-in-bahrain/?q=Saar or the search form on any page. Category filters include ladies only, 24/7, pool, classes, personal training, budget and premium.
 - Full URL list: https://thefitbuddies.com/sitemap.xml. Machine-readable gym index: https://thefitbuddies.com/assets/gyms.json and https://thefitbuddies.com/assets/search-index.json.
