@@ -50,7 +50,9 @@ INDIA_STATE_BY_CITY = {
     "Vijayawada": "Andhra Pradesh", "Goa": "Goa", "Dehradun": "Uttarakhand",
 }
 def india_state(g):
-    return INDIA_STATE_BY_CITY.get(g.get("city") or "") if g.get("country") == "India" else None
+    if g.get("country") != "India":
+        return None
+    return g.get("state") or INDIA_STATE_BY_CITY.get(g.get("city") or "")
 POPULAR_INDIA_CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai",
     "Pune", "Coimbatore", "Kochi"]
 CITY_AREAS = {
@@ -193,6 +195,8 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/assets/app-logo.svg">
 <meta name="theme-color" content="#07101f">
+<meta name="mitgo-verification" content="50f05d8d-466d-456d-986f-8f5c8abcb048">
+<meta name="cuelinks-verification" content="VERIFY-CL-LAUBWL8P">
 <link rel="icon" type="image/svg+xml" href="/assets/app-logo.svg">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="TheFitBuddies llms.txt">
 <link rel="apple-touch-icon" href="/assets/app-logo.svg">
@@ -208,14 +212,11 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <header class="site-header"><canvas id="constellation" aria-hidden="true"></canvas>
   <div class="header-inner">
   {logo_html()}
-  {search_pill()}
   <div class="header-actions">
     <a class="header-link" href="/list-your-gym/">List your gym</a>
-    <a class="header-link hide-sm" href="/owner-login/">Owner login</a>
-    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>&#9776;</button>
+    <a class="header-link header-ecom" href="/ecommerce/">Ecommerce</a>
   </div>
   </div>
-  <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav>{nav}<a href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
 </header>
 <main id="main">
 {body}
@@ -238,7 +239,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
     <div><h2 class="footer-heading">Gym owners</h2>
       <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
       <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
-      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/supplements/">Supplements guide</a></div>
+      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplement Stores</a><a href="/supplements/">Supplements guide</a><a href="/ecommerce/">Ecommerce</a><a href="/affiliate-disclosure/">Affiliate disclosure</a></div>
     <div><h2 class="footer-heading">Company</h2>
       <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
@@ -249,8 +250,8 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
 <nav class="bottom-nav" aria-label="Mobile">
   <a href="/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
   <a href="/gyms-in-bahrain/?saved=1"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
+  <a class="bottom-ecom" href="/ecommerce/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L21 8H7"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>Ecommerce</a>
   <a href="/smart-fitness-tools/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
-  <a href="/contact/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
   <a href="/owner-login/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
 </nav>
 <script src="/assets/config.js"></script>
@@ -305,6 +306,89 @@ def price_text(g):
     if g.get("price_indication"):
         return g["price_indication"]
     return None
+
+def _short_amount(text):
+    """First currency amount in text, normalized (INR/Rs -> rupee sign)."""
+    m = re.search(r"(₹|INR|Rs\.?|BHD|BD|AED|SAR|KWD|QAR|OMR)\s*([0-9][0-9,]*(?:\.[0-9]+)?)", str(text or ""), re.I)
+    if not m:
+        return None
+    cur = m.group(1).upper().replace(".", "")
+    cur = "₹" if cur in ("₹", "INR", "RS") else ("BD" if cur == "BHD" else cur)
+    sep = "" if cur == "₹" else " "
+    return f"{cur}{sep}{m.group(2)}", m.end()
+
+def _period_label(text):
+    t = str(text or "").lower()
+    if re.search(r"(/|per\s+|a\s+)month|monthly|/mo\b", t): return "/month"
+    if re.search(r"(/|per\s+|a\s+)year|yearly|annual|/yr\b|12\s*months|1\s*year", t): return "/year"
+    m = re.search(r"\b(3|6|9)\s*months?\b", t)
+    if m: return f"/{m.group(1)} months"
+    if re.search(r"(/|per\s+)week|weekly", t): return "/week"
+    if re.search(r"(/|per\s+)day|daily|day pass", t): return "/day"
+    return ""
+
+def short_card_price(g):
+    """(amount, label) for cards: amount + period only, never source notes.
+    Full price text stays on the detail page."""
+    p = pick_price(g)
+    if p:
+        raw = fmt_price(p, g.get("country", ""))
+        plan = p.get("plan") or ""
+        amt = _short_amount(raw)
+        amount = amt[0] if amt else (raw[:24].strip() or "Price on request")
+        period = _period_label(plan) or _period_label(raw)
+        if period:
+            label = {"/month": "monthly", "/year": "1 year"}.get(period, period.lstrip("/"))
+            return amount + period, label
+        clean = re.sub(r"\([^)]*\)", "", plan).strip(" -–—")
+        return amount, (clean if 0 < len(clean) <= 28 else "as listed")
+    if g.get("price_indication"):
+        txt = g["price_indication"]
+        amt = _short_amount(txt)
+        if amt:
+            period = _period_label(txt[amt[1]:amt[1] + 40]) or _period_label(txt)
+            return amt[0] + period, "as listed - confirm"
+        return "Price on request", "ask the gym"
+    return None
+
+def badge_label(g):
+    t = (g.get("type") or "").lower()
+    if "ladies" in t:
+        return "Ladies section" if "mixed" in t else "Ladies only"
+    if "men" in t:
+        return "Men only"
+    return None  # hide generic mixed/gym badge
+
+def _norm_place(v):
+    v = re.sub(r"\s+", " ", str(v or "")).strip().lower()
+    return {"bengaluru": "bangalore"}.get(v, v)
+
+def nearby_gyms(g, all_gyms, limit=3):
+    """Same area > same city > same district > same state > same country.
+    Returns (gyms, heading). Heading honestly names the widest tier used,
+    so other-city gyms never appear under 'near <area>'."""
+    area, city = area_label(g), g.get("city") or ""
+    district, state = g.get("district") or "", india_state(g) or g.get("state") or ""
+    tiers = [
+        (lambda x: _norm_place(area_label(x)) == _norm_place(area) and _norm_place(x.get("city")) == _norm_place(city),
+         f"More gyms near {area}"),
+        (lambda x: bool(city) and _norm_place(x.get("city")) == _norm_place(city),
+         f"More gyms in {city}"),
+        (lambda x: bool(district) and _norm_place(x.get("district")) == _norm_place(district),
+         f"More gyms in {district}"),
+        (lambda x: bool(state) and _norm_place(india_state(x) or x.get("state")) == _norm_place(state),
+         f"More gyms in {state}"),
+        (lambda x: True, f"More gyms in {g['country']}"),
+    ]
+    picked, seen, heading = [], {g["slug"]}, ""
+    for match, head in tiers:
+        if len(picked) >= limit:
+            break
+        cands = [x for x in all_gyms if x["slug"] not in seen and x["country"] == g["country"] and match(x)]
+        cands.sort(key=lambda x: -completeness(x))
+        for x in cands[:limit - len(picked)]:
+            picked.append(x); seen.add(x["slug"]); heading = head
+    return picked, heading
 def gym_tags(g):
     blob = " ".join([g.get("type") or "", " ".join(g.get("amenities") or []),
                      " ".join(str(v) for v in (g.get("timings") or {}).values()),
@@ -342,13 +426,10 @@ def gym_card(g, hidden=False):
     photo = (real_photos(g) or [None])[0]
     media = (f'<img loading="lazy" width="1200" height="1104" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
              if photo else f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>')
-    p = pick_price(g)
-    if p:
-        plan = (p.get("plan") or "")[:64]
-        price_html = (f'<p class="card-price"><b>{esc(fmt_price(p, g.get("country","")))}</b> '
-                      f'<span>{esc(plan)}</span></p>')
-    elif g.get("price_indication"):
-        price_html = f'<p class="card-price"><b>{esc(g["price_indication"][:72])}</b></p>'
+    sp = short_card_price(g)
+    if sp:
+        price_html = (f'<p class="card-price" title="{esc(price_text(g) or "")}">'
+                      f'<b>{esc(sp[0])}</b> <span>{esc(sp[1])}</span></p>')
     else:
         price_html = '<p class="card-price ask"><b>Price on request</b> <span>ask the gym</span></p>'
     gym_wa = wa_link(g.get('whatsapp'),
@@ -361,7 +442,7 @@ def gym_card(g, hidden=False):
     return f"""<article class="card gym-card{' hidden' if hidden else ''}" data-search="{esc(search_blob)}" data-type="{esc((g.get('type') or '').lower())}" data-tags="{esc(','.join(tags))}" data-area="{esc(area)}" data-country="{esc(COUNTRY_SLUG.get(g['country'], slugify(g['country'])))}" data-gym-card="{esc(g['slug'])}">
   <div class="card-media-wrap">
     <a class="card-media" href="{gym_url(g)}" aria-label="{esc(g['name'])}, {esc(place)}">{media}</a>
-    <span class="badge">{esc(g.get('type') or 'Gym')}</span>
+    {f'<span class="badge">{esc(badge_label(g))}</span>' if badge_label(g) else ''}
     <button type="button" class="heart" data-save="{esc(g['slug'])}" aria-label="Save {esc(g['name'])}" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg></button>
   </div>
   <div class="card-body">
@@ -507,6 +588,7 @@ AREA_CATALOG = {
  'Hyderabad': ('India', ['Banjara Hills', 'Jubilee Hills', 'Hitech City', 'Gachibowli', 'Kukatpally', 'Madhapur', 'Kondapur', 'Miyapur', 'Manikonda', 'Film Nagar', 'Begumpet', 'Secunderabad', 'Ameerpet', 'SR Nagar', 'Erragadda', 'Balanagar', 'Jeedimetla', 'Kompally', 'Alwal', 'Malkajgiri', 'Uppal', 'Habsiguda', 'Tarnaka', 'Dilsukhnagar', 'LB Nagar', 'Vanasthalipuram', 'Mehdipatnam', 'Tolichowki', 'Attapur', 'Shamshabad', 'Kokapet', 'Narsingi', 'Puppalaguda', 'Financial District', 'Nanakramguda', 'Tellapur', 'Chandanagar', 'Lingampally', 'Hafeezpet', 'Bachupally', 'Nizampet', 'KPHB', 'Moosapet', 'Yousufguda', 'Somajiguda', 'Punjagutta', 'Khairatabad', 'Abids', 'Himayatnagar', 'Narayanguda', 'Musheerabad', 'Amberpet', 'Malakpet', 'Charminar', 'Golconda', 'Shaikpet', 'Raidurg', 'Kollur', 'Patancheru']),
  'Pune': ('India', ['Koregaon Park', 'Baner', 'Hinjewadi', 'Kothrud', 'Kalyani Nagar', 'Shivajinagar', 'Wakad', 'Balewadi', 'Aundh', 'Pashan', 'Bavdhan', 'Warje', 'Karve Nagar', 'Erandwane', 'Deccan Gymkhana', 'FC Road', 'JM Road', 'Camp', 'Viman Nagar', 'Kharadi', 'Wagholi', 'Hadapsar', 'Magarpatta', 'Mundhwa', 'Keshav Nagar', 'Yerwada', 'Vishrantwadi', 'Dhanori', 'Lohegaon', 'Pimple Saudagar', 'Pimple Nilakh', 'Rahatani', 'Thergaon', 'Chinchwad', 'Akurdi', 'Nigdi', 'Bhosari', 'Moshi', 'Talegaon', 'Sinhagad Road', 'Dhayari', 'Narhe', 'Ambegaon', 'Katraj', 'Kondhwa', 'Undri', 'NIBM', 'Wanowrie', 'Fatima Nagar', 'Bibwewadi', 'Swargate', 'Sadashiv Peth', 'Model Colony', 'SB Road', 'Baner Road', 'Sus Road', 'University Road', 'Khadki', 'Dapodi', 'Pimpri', 'Ravet', 'Lonavala', 'Mulshi', 'Hinjewadi Phase 1', 'Hinjewadi Phase 2', 'Hinjewadi Phase 3', 'Blue Ridge', 'Marunji', 'Chandani Chowk', 'Paud Road', 'Bund Garden', 'Airport Road', 'Amanora', 'Chandan Nagar', 'Vadgaon Sheri']),
  'Kochi': ('India', ['Kakkanad', 'Edappally', 'Kadavanthra', 'Aluva', 'Fort Kochi', 'Mattancherry', 'Ernakulam', 'MG Road Kochi', 'Marine Drive Kochi', 'Panampilly Nagar', 'Ravipuram', 'Thevara', 'Palluruthy', 'Thoppumpady', 'Vyttila', 'Palarivattom', 'Kaloor', 'Elamakkara', 'Kalamassery', 'Thrikkakara', 'Vazhakkala', 'Infopark', 'Tripunithura', 'Maradu', 'Nettoor', 'Angamaly', 'Perumbavoor', 'Muvattupuzha', 'North Paravur', 'Varapuzha', 'Eloor', 'Cheranalloor', 'Padamugal', 'CSEZ', 'SmartCity', 'Edachira', 'Hill Palace', 'Petta', 'Elamkulam', 'Nedumbassery', 'Kalady', 'Chalakudy', 'Kodungallur']),
+ 'Goa': ('India', ['Panaji', 'Margao', 'Mapusa', 'Ponda', 'Vasco Da Gama', 'Calangute', 'Candolim', 'Baga', 'Anjuna', 'Vagator', 'Arambol', 'Morjim', 'Bicholim', 'Quepem', 'Canacona', 'Palolem', 'Colva', 'Benaulim', 'Cavelossim', 'Assagao', 'Siolim', 'Aldona', 'Porvorim', 'Dona Paula', 'Taleigao', 'Fatorda', 'Navelim', 'Aquem', 'Borda', 'Davorlim', 'Curtorim', 'Raia', 'Nuvem', 'Verna', 'Majorda', 'Utorda', 'Betalbatim', 'Sernabatim', 'Varca', 'Orlim', 'Assolna', 'Cuncolim', 'Chinchinim', 'Dramapur', 'Sarvodem', 'Sanguem', 'Curchorem', 'Sanvordem', 'Usgao', 'Valpoi', 'Sattari', 'Pernem', 'Mandrem', 'Ashvem', 'Tiracol', 'Arambol Beach', 'Chapora', 'Aguada', 'Sinquerim', 'Reis Magos', 'Nerul', 'Verem', 'Saligao', 'Parra', 'Arpora', 'Nagoa', 'Bastora', 'Moira', 'Nachinola', 'Ucossaim', 'Pomburpa', 'Socorro', 'Guirim', 'Sangolda', 'Pilerne', 'Candolim Beach', 'Calangute Beach']),
  'Kolkata': ('India', ['Salt Lake', 'New Town', 'Park Street', 'Ballygunge', 'Howrah', 'Rajarhat', 'Sector V', 'Dum Dum', 'Barasat', 'Behala', 'Tollygunge', 'Jadavpur', 'Garia', 'Narendrapur', 'Sonarpur', 'Baruipur', 'Maheshtala', 'Khidirpur', 'Alipore', 'Bhowanipore', 'Kalighat', 'Rashbehari', 'Lake Gardens', 'Jodhpur Park', 'Dhakuria', 'Kasba', 'Ruby', 'EM Bypass', 'Tangra', 'Topsia', 'Park Circus', 'Esplanade', 'College Street', 'Sealdah', 'Maniktala', 'Ultadanga', 'Kankurgachi', 'Shyambazar', 'Bagbazar', 'Burrabazar', 'Shibpur', 'Santragachi', 'Bally', 'Belur', 'Liluah', 'Salkia']),
  'Jaipur': ('India', ['Malviya Nagar', 'Vaishali Nagar', 'C Scheme', 'Jagatpura', 'Mansarovar', 'Raja Park', 'Bani Park', 'Civil Lines', 'Shyam Nagar', 'Sodala', 'Ajmer Road', 'Tonk Road', 'Sanganer', 'Pratap Nagar', 'Sitapura', 'Mahindra SEZ', 'Bagru', 'Kalwar Road', 'Jhotwara', 'Vidhyadhar Nagar', 'Murlipura', 'Shastri Nagar', 'Sindhi Camp', 'MI Road', 'Johari Bazaar', 'Hawa Mahal', 'Amber', 'Transport Nagar', 'Agra Road', 'Kukas', 'Delhi Road Jaipur', 'Sikar Road', 'VKI Area']),
  'Lucknow': ('India', ['Gomti Nagar', 'Hazratganj', 'Aliganj', 'Indira Nagar', 'Alambagh', 'Chinhat', 'Faizabad Road', 'Sultanpur Road', 'Raebareli Road', 'Kanpur Road', 'Hardoi Road', 'Sitapur Road', 'IIM Road', 'Jankipuram', 'Vikas Nagar', 'Mahanagar', 'Nirala Nagar', 'Rajajipuram', 'Aashiana', 'LDA Colony', 'Transport Nagar', 'Sarojini Nagar', 'Charbagh', 'Aminabad', 'Chowk', 'Thakurganj', 'Balaganj', 'Dubagga', 'Kakori', 'Malihabad', 'Bakshi Ka Talab']),
@@ -715,7 +797,7 @@ filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
 .card-body{padding:.8rem .1rem 0;display:flex;flex-direction:column;gap:.14rem}
 .card-body h3{margin:0;font-size:1.02rem;font-weight:700}
 .card-place{color:var(--muted);margin:0;font-size:.94rem}
-.card-price{margin:.28rem 0 0;font-size:.98rem}
+.card-price{margin:.28rem 0 0;font-size:.98rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .card-price b{font-size:1.12rem;color:var(--navy)}
 .card-price span{color:var(--muted);font-size:.88rem}
 .card-price.ask b{color:var(--gold-d)}
@@ -1321,6 +1403,41 @@ font-family:"Oswald","Oswald Fallback",sans-serif}
  .hero-copy p{min-height:8.4rem}
  .hv-foot{min-height:4.45rem}
 }
+/* ===== Ecommerce (2026-12-29 approved) ===== */
+.header-ecom{background:var(--gold)!important;color:var(--navy)!important;font-weight:800}
+.header-ecom:hover{color:var(--navy)!important;filter:brightness(1.06)}
+.deals-strip{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.9rem;padding:.75rem 1.1rem;border-radius:999px;background:rgba(198,231,62,.12);border:1px solid rgba(198,231,62,.45);backdrop-filter:blur(10px);color:#eef4fb;font-weight:700}
+.deals-strip a{color:var(--gold);font-weight:800}
+.ecom-wrap{max-width:980px}
+.ecom-search{display:flex;gap:.6rem;margin:1.2rem 0}
+.ecom-search input{flex:1;padding:.9rem 1.2rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:inherit;min-width:0}
+.ecom-search input::placeholder{color:#a9bed6}
+.ecom-search select{padding:.9rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:#0d1d33;color:#fff;font:inherit;font-weight:700}
+.ecom-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1.4rem}
+.ecom-chip{padding:.5rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#eef4fb;font-weight:700;cursor:pointer}
+.ecom-chip.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.ecom-list{display:flex;flex-direction:column;gap:1rem}
+.ecom-card{display:flex;gap:1.2rem;align-items:center;padding:1.2rem 1.4rem;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px)}
+.ecom-img{width:120px;height:120px;flex:none;border-radius:20px;object-fit:contain;background:#fff;padding:.4rem}
+.ecom-initial{width:84px;height:84px;flex:none;border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:"Oswald",sans-serif;font-size:2rem;font-weight:700;color:var(--navy);background:linear-gradient(135deg,var(--gold),#8fd0ff)}
+.ecom-info{flex:1;min-width:0}.ecom-info h3{margin:.15rem 0 .3rem;color:#fff;font-size:1.12rem}
+.ecom-brand{color:var(--gold);font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.ecom-meta{color:#b9c9dd;font-size:.92rem}
+.ecom-buy{text-align:right;flex:none}.ecom-price{font-family:"Oswald",sans-serif;font-size:1.35rem;color:#fff;display:block}
+.ecom-price small{display:block;font-family:"Quicksand",sans-serif;font-size:.72rem;color:#a9bed6;font-weight:600}
+.ecom-buy .btn{margin-top:.5rem}
+.ecom-disclosure{margin:.2rem 0 .8rem;color:#8fa6bf;font-size:.82rem}
+.ecom-disclosure a{color:#b9c9dd;text-decoration:underline}
+.ecom-disclosure-full{margin:2rem 0 0;padding:1rem 1.2rem;border-radius:16px;background:rgba(198,231,62,.08);border:1px solid rgba(198,231,62,.35);color:#d7e3f2;font-size:.95rem}
+.ecom-empty{padding:2rem;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);text-align:center;color:#d7e3f2}
+@media(max-width:820px){
+ .bottom-nav a.bottom-ecom{color:var(--navy);background:var(--gold);border-radius:16px;margin-top:-18px;padding:.55rem .2rem .35rem;box-shadow:0 8px 22px rgba(198,231,62,.35);font-weight:800}
+ .bottom-nav a.bottom-ecom:hover{color:var(--navy)}
+ .ecom-card{padding:1rem;gap:.9rem}.ecom-initial{width:60px;height:60px;font-size:1.5rem;border-radius:16px}.ecom-img{width:84px;height:84px;border-radius:16px}
+ .ecom-buy .btn{padding:.55rem .9rem}.ecom-price{font-size:1.1rem}
+ .header-inner{flex-wrap:nowrap}.header-actions{gap:.35rem}.header-link{font-size:.82rem;padding:.45rem .65rem!important;white-space:nowrap}
+ .deals-strip{border-radius:20px}
+}
 
 """
 
@@ -1476,7 +1593,7 @@ function applyFilter(){
     q===window.__tfbInitialQ.toLowerCase()){
   cards.forEach(function(c){c.classList.remove("hidden");});
   if(count)count.textContent='No gyms listed in "'+window.__tfbInitialQ+
-   '" yet - showing '+cards.length+' gyms nearby. Own a gym there? List it free.';
+   '" yet - showing all '+cards.length+' gyms listed on this page. Own a gym there? List it free.';
   return;
  }
  if(count)count.textContent=(savedOnly?(isStores?"Saved Stores: ":"Saved Gyms: "):"")+shown+" of "+cards.length+(isStores?" stores shown":" gyms shown");
@@ -1523,8 +1640,15 @@ if(detail){
 var listing=document.querySelector("[data-gym-listing]");
 if(listing&&cards.length){
  var country=listing.getAttribute("data-gym-listing");
- var q=country?"gyms?country=eq."+encodeURIComponent(country)+"&select=slug,name,area,city,country,type,price_indication,whatsapp&limit=500"
-              :"gyms?select=slug,name,area,city,country,type,price_indication,whatsapp&limit=500";
+ var place=listing.getAttribute("data-gym-listing-place")||country;
+ function shortPrice(t){if(!t)return "Price on request - ask the gym";
+  var m=String(t).match(/(\u20B9|INR|Rs\.?|BHD|BD|AED|SAR)\s*([0-9][0-9,]*)/i);
+  if(!m)return "Price on request - ask the gym";
+  var cur=/INR|Rs|\u20B9/i.test(m[1])?"\u20B9":m[1].toUpperCase();
+  var per=/month|monthly|\/mo\b/i.test(t)?"/month":(/year|annual|12\s*months/i.test(t)?"/year":"");
+  return cur+(cur==="\u20B9"?"":" ")+m[2]+per+" - as listed, confirm";}
+ var q=country?"gyms?country=eq."+encodeURIComponent(country)+"&select=slug,name,area,city,state,country,type,price_indication,whatsapp&limit=500"
+              :"gyms?select=slug,name,area,city,state,country,type,price_indication,whatsapp&limit=500";
  TFBApi.rest(q).then(function(r){return r.ok?r.json():[];}).then(function(rows){
   if(!rows||!rows.length)return;
   var known={};cards.forEach(function(c){known[c.getAttribute("data-gym-card")]=c;});
@@ -1532,8 +1656,8 @@ if(listing&&cards.length){
   rows.forEach(function(g){
    var card=known[g.slug];
    if(card&&g.price_indication){var p=card.querySelector(".card-price");
-    if(p){p.textContent=g.price_indication;p.classList.remove("ask");}}
-   else if(!card&&grid){
+    if(p){p.textContent=shortPrice(g.price_indication);p.title=g.price_indication;p.classList.remove("ask");}}
+   else if(!card&&grid&&(place===country||g.area===place||g.city===place||g.state===place)){
     var cs=(g.country||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
     var art=document.createElement("article");art.className="card gym-card";
     art.setAttribute("data-search",(g.name+" "+(g.area||"")+" "+(g.city||"")).toLowerCase());
@@ -1542,7 +1666,7 @@ if(listing&&cards.length){
     art.innerHTML='<div class="card-body"><h3><a href="/gyms-in-'+cs+"/"+g.slug+'/">'+
      g.name.replace(/</g,"&lt;")+'</a></h3><p class="card-place">'+
      ((g.area||g.city||"")+" · "+(g.country||"")).replace(/</g,"&lt;")+
-     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask the gym")
+     '</p><p class="card-price">'+shortPrice(g.price_indication)
      .replace(/</g,"&lt;")+'</p><p class="card-meta">New listing</p></div>';
     grid.appendChild(art);cards.push(art);}
   });
@@ -2756,7 +2880,7 @@ if(tool==="protein")onCalc(function(f){
  var per={general:1.2,active:1.6,muscle:2.0,fatloss:2.2,athlete:2.4}[goal]||1.6;
  out('<p class="big">'+r0(w*per)+' g/day</p><p>Based on '+per+' g per kg bodyweight. '+
   'Spread it over 3-4 meals ('+r0(w*per/4)+'-'+r0(w*per/3)+' g each) for best muscle protein synthesis. '+
-  'Read our <a href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">protein guide</a>.</p>');});
+  'Read our <a href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">protein guide</a> or <a href="/ecommerce/">shop whey &amp; protein in Ecommerce</a>.</p>');});
 
 if(tool==="water")onCalc(function(f){
  var w=num(f,"weight"),act=num(f,"activity")||0,climate=val(f,"climate");
@@ -3310,6 +3434,8 @@ def area_pages(gyms):
             s = slugify(label)
             if s in COUNTRY_SLUG.values():
                 continue
+            if s in pages and pages[s][1] != g["country"]:
+                continue  # same area name in another country (e.g. Sitra) - never merge
             pages.setdefault(s, [label, g["country"], []])
             if g not in pages[s][2]:
                 pages[s][2].append(g)
@@ -3354,7 +3480,7 @@ def itemlist_ld(place, path, gyms):
                                  "name": g["name"], "url": SITE + gym_url(g)}
                                 for i, g in enumerate(gyms[:50])]}
 
-def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place="", guide_html=""):
+def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place="", guide_html="", listing_place=""):
     ordered = sorted(gyms, key=lambda x: -completeness(x))
     cards = "".join(gym_card(g) for g in ordered)
     by_area = {}
@@ -3372,7 +3498,7 @@ def listing_body(title, intro, gyms, crumb_items, listing_country="", faq_place=
     return f"""
 <section class="page-hero"><div class="inner">{crumbs(crumb_items)}
 <p class="eyebrow">Gym directory</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
-<div class="wrap" data-gym-listing="{esc(listing_country)}">
+<div class="wrap" data-gym-listing="{esc(listing_country)}" data-gym-listing-place="{esc(listing_place or listing_country)}">
 {listing_controls(country=listing_country)}
 <p class="listing-note">Listing information is compiled from available sources to help you make informed fitness choices. For the latest pricing, timings and amenities, please confirm directly with the respective facility. Last reviewed: December 2026</p>
 <h2 class="visually-hidden">{esc(title)} listings</h2>
@@ -3428,7 +3554,7 @@ def build_directory(data):
             body = listing_body(f"Gyms in {name}",
                 f"{len(cg)} gyms listed across {name} ({currency}). {blurb} "
                 "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
-                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, faq_place=name,
+                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, faq_place=name, listing_place=name,
                 guide_html=prices_guide_html() if name == "Bahrain" else "")
             body = body.replace('<div class="cta-band">',
                 browse_html + '<div class="cta-band">')
@@ -3441,7 +3567,7 @@ def build_directory(data):
             body = listing_body(f"Gyms in {name}",
                 f"Gyms across {name} ({currency}). {blurb} "
                 "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
-                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name)
+                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, listing_place=name)
             body = body.replace('<div class="cta-band">',
                 f'<h2 class="section">Browse by area</h2><div class="chips">{chips}</div>'
                 '<p class="sub">Listings for these areas are being added. Own a gym here? '
@@ -3459,7 +3585,7 @@ def build_directory(data):
             f"{len(gs)} gym{'s' if len(gs) != 1 else ''} in {label}, {country}. "
             "Prices shown where the gym or source published them - otherwise ask on WhatsApp.",
             gs, [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, None)],
-            listing_country=country, faq_place=f"{label}, {country}")
+            listing_country=country, faq_place=f"{label}, {country}", listing_place=label)
         write_page(path, layout(f"Gyms in {label}, {country} - Prices & WhatsApp | {BRAND}",
             f"{len(gs)} gyms in {label}, {country} with timings, prices where listed and direct WhatsApp contact.",
             path, body, jsonld=[breadcrumb_ld(
@@ -3523,7 +3649,7 @@ contact, so you can confirm details with the gym before you visit.</p></div>
         listing_body("Ladies Gyms in Bahrain",
             f"{len(ladies)} ladies-only gyms and mixed gyms with ladies sections in Bahrain.",
             ladies, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Ladies gyms", None)],
-            listing_country="Bahrain", faq_place="Bahrain (ladies gyms)", guide_html=prices_guide_html())))
+            listing_country="Bahrain", listing_place="Bahrain", faq_place="Bahrain (ladies gyms)", guide_html=prices_guide_html())))
     best = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:24]
     write_page("/best-gyms-in-bahrain/", layout(
         f"Best Gyms in Bahrain - Most Complete Listings | {BRAND}",
@@ -3533,7 +3659,30 @@ contact, so you can confirm details with the gym before you visit.</p></div>
             "Ranked by listing completeness (prices, timings, photos, contact details published) - "
             "we never invent ratings. The gyms that tell you the most, first.",
             best, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Best gyms", None)],
-            listing_country="Bahrain", faq_place="Bahrain", guide_html=prices_guide_html())))
+            listing_country="Bahrain", listing_place="Bahrain", faq_place="Bahrain", guide_html=prices_guide_html())))
+
+    # ladies + best (India)
+    ladies_in = [g for g in by_country["India"] if "ladies" in (g.get("type") or "").lower()]
+    if ladies_in:
+        write_page("/ladies-gyms-in-india/", layout(
+            f"Ladies Gyms in India - {len(ladies_in)} Ladies-Only Gyms | {BRAND}",
+            "Ladies-only gyms across India - Mumbai, Bangalore, Hyderabad, Pune, Chennai, Coimbatore, Kochi and Goa - with areas, timings and contact details.",
+            "/ladies-gyms-in-india/",
+            listing_body("Ladies Gyms in India",
+                f"{len(ladies_in)} ladies-only gyms listed across India.",
+                diverse_order(sorted(ladies_in, key=lambda x: -completeness(x))),
+                [("Home", "/"), ("Gyms in India", "/gyms-in-india/"), ("Ladies gyms", None)],
+                listing_country="India", listing_place="India", faq_place="India (ladies gyms)")))
+    best_in = diverse_order(sorted(by_country["India"], key=lambda x: -completeness(x)))[:24]
+    write_page("/best-gyms-in-india/", layout(
+        f"Best Gyms in India - Most Complete Listings | {BRAND}",
+        "Our most complete India gym listings across Mumbai, Bangalore, Hyderabad, Pune, Chennai, Coimbatore, Kochi and Goa, ranked by listing completeness - never invented ratings.",
+        "/best-gyms-in-india/",
+        listing_body("Best Gyms in India",
+            "Ranked by listing completeness (prices, timings, contact details published) across major Indian cities - "
+            "we never invent ratings. The gyms that tell you the most, first.",
+            best_in, [("Home", "/"), ("Gyms in India", "/gyms-in-india/"), ("Best gyms", None)],
+            listing_country="India", listing_place="India", faq_place="India")))
 
     # gym detail pages
     offers_by_gym = defaultdict(list)
@@ -3618,13 +3767,14 @@ def build_gym_detail(g, all_gyms, gym_offers):
                    + (". References: " + " &middot; ".join(
                        f'<a href="{esc(x)}" target="_blank" rel="noopener">{esc(x.split("/")[2] if "//" in x else x)}</a>'
                        for x in sources[:4]) if sources else "") + "</p>")
-    similar = [x for x in all_gyms if x["slug"] != g["slug"] and
-               x["country"] == country and area_label(x) == area][:3] or \
-              [x for x in all_gyms if x["slug"] != g["slug"] and x["country"] == country][:3]
+    similar, similar_heading = nearby_gyms(g, all_gyms)
     if p:
-        pc_price, pc_plan = fmt_price(p, country), (p.get("plan") or "")
+        _sp = short_card_price(g)
+        pc_price = _sp[0] if _sp else fmt_price(p, country)
+        pc_plan = (p.get("plan") or "")[:64]
     elif g.get("price_indication"):
-        pc_price, pc_plan = g["price_indication"][:60], "As listed - confirm with the gym"
+        _sp = short_card_price(g)
+        pc_price, pc_plan = (_sp[0] if _sp else "Price on request"), "As listed - confirm with the gym"
     else:
         pc_price, pc_plan = "Price on request", "Ask the gym for current prices"
     gym_wa = wa_link(g.get('whatsapp'),
@@ -3662,8 +3812,7 @@ Claim it free to update photos, prices, hours and offers.</p>
 {wa_btn}
 {enquiry_form(g["slug"], "Ask " + g["name"])}
 </div></aside></div>
-<h2 class="section">More gyms near {esc(area)}</h2>
-<div class="grid">{''.join(gym_card(x) for x in similar)}</div>
+{f'<h2 class="section">{esc(similar_heading)}</h2><div class="grid">{"".join(gym_card(x) for x in similar)}</div>' if similar else ''}
 </div>"""
     ld = {"@context": "https://schema.org", "@type": ["ExerciseGym", "HealthClub", "LocalBusiness"], "name": g["name"],
           "url": SITE + path,
@@ -3734,7 +3883,7 @@ def build_shops(shops):
 <a class="btn btn-small" href="/protein-intake-calculator/">Protein calculator</a></article>
 <article class="card tool-card"><div class="tool-ico">🛒</div><h3>Supplement Stores in Bahrain</h3>
 <p>{len(shops)} stores for whey, creatine, vitamins and more.</p>
-<a class="btn btn-small" href="/supplements-in-bahrain/">Browse stores</a></article>
+<a class="btn btn-small" href="/supplements-in-bahrain/">Browse stores</a> <a class="btn btn-small" href="/ecommerce/">Shop supplements online</a></article>
 <article class="card tool-card"><div class="tool-ico">📖</div><h3>Protein guide</h3>
 <p>How much protein should you eat per day? The complete guide.</p>
 <a class="btn btn-small" href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">Read guide</a></article>
@@ -3949,7 +4098,9 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <circle class="wa-dot" cx="60" cy="31" r="2.6"/><circle class="wa-dot" cx="60" cy="48" r="2.8"/>
 </g></svg><figcaption>Stretch</figcaption></figure>
 </div>
-</div></div></section>
+</div>
+<a class="deals-strip" href="/ecommerce/"><span data-deals-label>Best supplement deals in India &amp; the GCC</span><span aria-hidden="true">&rarr;</span><span>Shop Ecommerce</span></a>
+</div></section>
 <div class="wrap">
 {category_row(link_mode=True)}
 <h2 class="section" data-featured-heading>Highlights across the GCC &amp; India</h2>
@@ -4018,6 +4169,151 @@ FAQ_ITEMS = [
   "No. Tools give general fitness estimates using standard formulas. For medical concerns, "
   "pregnancy, or eating-disorder history, talk to a doctor or registered dietitian."),
 ]
+
+# ---------------------------------------------------------------- ecommerce
+NUTRABAY_REF = "https://nutrabay.com/brand/nutrabay?ref=manojj2661&utm_campaign=NB&utm_medium=GoAffPro&utm_source=affiliate%20&utm_term=CPS"
+def _nb(url):
+    return url + ("&" if "?" in url else "?") + "ref=manojj2661&utm_campaign=NB&utm_medium=GoAffPro&utm_source=affiliate&utm_term=CPS"
+# Real Nutrabay own-brand bestsellers; prices from nutrabay.com listings checked
+# 29 Dec 2026 (search crawl 1 day prior / brand page updated 25 Dec 2026).
+# Prices re-verified 29 Dec 2026 from nutrabay.com product/bestseller pages (crawls 1-2 days prior):
+# Isolate 1kg Rich Chocolate ₹5,699; Gold Bulk Up 3kg Chocolate ₹2,499; Mega Mass 1kg Rich Chocolate ₹1,399;
+# Spark 250g Fruit Punch ₹649; RageX 360g Orange ₹999 confirmed. Prices fluctuate - confirm note shown. No ratings.
+ECOM_PRODUCTS = [
+ ("Whey","Nutrabay","Gold Whey Protein Concentrate 1 kg, Rich Chocolate Creme","Nutrabay","₹3,429",_nb("https://nutrabay.com/product/nutrabay-gold-100-whey-protein-concentrate/?pId=6589930&vId=9944084"),"/assets/products/nutrabay-gold-whey-concentrate.svg"),
+ ("Whey","Nutrabay","Vital Whey Protein 1 kg, Belgian Chocolate","Nutrabay","₹1,199",NUTRABAY_REF,"/assets/products/nutrabay-vital-whey.svg"),
+ ("Whey","Nutrabay","Gold Whey Protein Isolate 1 kg, Rich Chocolate Creme","Nutrabay","₹5,699",NUTRABAY_REF,"/assets/products/nutrabay-gold-whey-isolate.svg"),
+ ("Creatine","Nutrabay","Pure Creatine Monohydrate Micronized 250 g, Unflavoured","Nutrabay","₹549",NUTRABAY_REF,"/assets/products/nutrabay-pure-creatine.svg"),
+ ("Creatine","Nutrabay","Gold Micronized Creatine Monohydrate 250 g, Orange","Nutrabay","₹499",NUTRABAY_REF,"/assets/products/nutrabay-gold-creatine-orange.svg"),
+ ("Mass Gainer","Nutrabay","Gold Bulk Up Mass Gainer 3 kg, Chocolate","Nutrabay","₹2,499",NUTRABAY_REF,"/assets/products/nutrabay-gold-bulk-up.svg"),
+ ("Mass Gainer","Nutrabay","Mega Mass High Protein Weight Gainer 1 kg, Rich Chocolate Creme","Nutrabay","₹1,399",NUTRABAY_REF,"/assets/products/nutrabay-mega-mass.svg"),
+ ("Vitamins","Nutrabay","Multivitamin for Men, 60 Tabs","Nutrabay","₹249",NUTRABAY_REF,"/assets/products/nutrabay-multivitamin-men.svg"),
+ ("Vitamins","Nutrabay","Multivitamin for Women, 60 Tabs","Nutrabay","₹249",NUTRABAY_REF,"/assets/products/nutrabay-multivitamin-women.svg"),
+ ("Pre-workout","Nutrabay","RageX Pre-Workout 360 g, Orange","Nutrabay","₹999",NUTRABAY_REF,"/assets/products/nutrabay-ragex-pre-workout.svg"),
+ ("Pre-workout","Nutrabay","Spark Pre-Workout 250 g, Fruit Punch","Nutrabay","₹649",NUTRABAY_REF,"/assets/products/nutrabay-spark-pre-workout.svg"),
+]
+ECOM_COUNTRIES = [
+ ("india","India","live","Best deals in India - Nutrabay bestsellers, delivered by Nutrabay."),
+ ("bahrain","Bahrain","soon","Bahrain deals are coming soon via Sporter. No products are shown until that partnership is live - meanwhile browse supplement stores in Bahrain."),
+ ("uae","UAE","soon","UAE deals are coming soon via Noon and Awin partners, pending final approvals. No products are shown until links are live."),
+ ("saudi-arabia","Saudi Arabia","soon","Saudi Arabia deals are coming soon via Noon and partner approvals. No products are shown until links are live."),
+ ("kuwait","Kuwait","soon","Kuwait deals are coming soon. We will only list products once a retailer confirms delivery and tracking here."),
+ ("qatar","Qatar","soon","Qatar deals are coming soon. We will only list products once a retailer confirms delivery and tracking here."),
+ ("oman","Oman","soon","Oman deals are coming soon. We will only list products once a retailer confirms delivery and tracking here."),
+]
+def build_ecommerce():
+    cards = ""
+    for _i, (cat, brand, name, retailer, price, url, img) in enumerate(ECOM_PRODUCTS):
+        price_html = (f'<span class="ecom-price">{esc(price)}<small>checked 29 Dec 2026 - confirm on Nutrabay</small></span>'
+                      if price else '<span class="ecom-price">Check price<small>live price on Nutrabay</small></span>')
+        cards += f"""<article class="ecom-card" data-ecom-card data-cat="{esc(cat)}" data-search="{esc((brand+' '+name+' '+cat).lower())}">
+{f'<img class="ecom-img" src="{esc(img)}" alt="{esc(brand+" "+name)}" width="600" height="600" loading="{"eager" if _i==0 else "lazy"}" decoding="async">' if img else f'<div class="ecom-initial" aria-hidden="true">{esc(brand[:1])}</div>'}
+<div class="ecom-info"><span class="ecom-brand">{esc(brand)} &middot; {esc(cat)}</span>
+<h3>{esc(name)}</h3><p class="ecom-meta">Sold by {esc(retailer)} &middot; India delivery</p></div>
+<div class="ecom-buy">{price_html}<a class="btn" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">Buy on {esc(retailer)}</a></div></article>"""
+    cats = ["All","Whey","Creatine","Mass Gainer","Vitamins","Pre-workout","Bars"]
+    chips = "".join(f'<button type="button" class="ecom-chip{" active" if c=="All" else ""}" data-ecom-chip="{esc(c)}">{esc(c)}</button>' for c in cats)
+    options = "".join(f'<option value="{slug}">{name}</option>' for slug, name, _st, _msg in ECOM_COUNTRIES)
+    country_js = json.dumps({slug: {"name": name, "status": st, "msg": msg} for slug, name, st, msg in ECOM_COUNTRIES})
+    faqs = [
+     ("Does buying through TheFitBuddies cost extra?",
+      "No. The price you pay the retailer is the same. We may earn a commission from the retailer - see our affiliate disclosure."),
+     ("Which countries can shop here?",
+      "India is live now with Nutrabay. Bahrain (Sporter), UAE and Saudi Arabia (Noon/Awin partners) and Kuwait, Qatar and Oman are coming soon; we only show products where a retailer partnership is live."),
+     ("Are prices guaranteed?",
+      "No. Prices shown were checked on nutrabay.com on 29 December 2026 and can change. The retailer's page always shows the final price before you pay."),
+    ]
+    faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faqs)
+    body = f"""
+<section class="page-hero"><div class="inner"><p class="eyebrow">Ecommerce</p>
+<h1>Best supplement deals, <span class="lime">straightforward.</span></h1>
+<p data-ecom-country-msg>Best deals in India - Nutrabay bestsellers, delivered by Nutrabay.</p></div></section>
+<div class="wrap ecom-wrap">
+<form class="ecom-search" role="search" toolname="search_supplements" tooldescription="Search supplement deals on TheFitBuddies Ecommerce by product, brand or category, for your country." onsubmit="return false">
+<input type="search" data-ecom-search placeholder="Search whey, creatine, vitamins..." aria-label="Search supplements" toolparamdescription="Supplement product, brand or category to search for">
+<select data-ecom-country aria-label="Choose your country" toolparamdescription="Country to show supplement deals for">{options}</select>
+</form>
+<nav class="ecom-chips" aria-label="Supplement categories">{chips}</nav>
+<h2 class="section">Best deals</h2>
+<p class="ecom-disclosure">Affiliate links &mdash; we may earn commission, price same for you. <a href="/affiliate-disclosure/">Disclosure</a></p>
+<div class="ecom-list" data-ecom-list>{cards}</div>
+<div class="ecom-empty hidden" data-ecom-empty><h2>Coming soon</h2><p data-ecom-empty-msg></p>
+<p><a class="btn btn-ghost" href="/supplements-in-bahrain/">Browse supplement stores</a>
+<a class="btn" href="/protein-intake-calculator/">Protein calculator</a></p></div>
+<p class="sub" style="margin-top:1.4rem">Curated bestsellers only - no fake discounts, no invented ratings.
+Need help choosing? Start with the <a href="/protein-intake-calculator/">protein calculator</a> and our
+<a href="/supplements/">supplements guide</a>.</p>
+<h2 class="section">Ecommerce FAQ</h2>{faq_html}
+<div class="ecom-disclosure-full"><b>Affiliate disclosure:</b> links on this page are affiliate links.
+If you buy through them we may earn a commission from the retailer (currently Nutrabay in India) at no extra cost to you.
+Product images are the retailer's own product images, shown to help you identify the product. Prices were checked on
+nutrabay.com on 29 December 2026 and can change; the retailer's page shows the final price.
+<a href="/affiliate-disclosure/">Read the full disclosure</a>.</div>
+</div>
+<script>
+(function(){{
+ var countries={country_js};
+ var sel=document.querySelector("[data-ecom-country]"),list=document.querySelector("[data-ecom-list]"),
+ empty=document.querySelector("[data-ecom-empty]"),msg=document.querySelector("[data-ecom-country-msg]"),
+ emsg=document.querySelector("[data-ecom-empty-msg]"),search=document.querySelector("[data-ecom-search]"),
+ chips=document.querySelectorAll("[data-ecom-chip]"),cat="All";
+ try{{var saved=localStorage.getItem("tfb_country_choice");if(saved&&countries[saved])sel.value=saved;}}catch(e){{}}
+ var q=new URLSearchParams(location.search).get("country");if(q&&countries[q])sel.value=q;
+ function apply(){{
+  var c=countries[sel.value]||countries.india;msg.textContent=c.msg;
+  var live=c.status==="live";list.classList.toggle("hidden",!live);empty.classList.toggle("hidden",live);
+  if(!live)emsg.textContent=c.msg;
+  try{{localStorage.setItem("tfb_country_choice",sel.value);}}catch(e){{}}
+  var term=(search.value||"").toLowerCase();
+  document.querySelectorAll("[data-ecom-card]").forEach(function(card){{
+   var ok=(cat==="All"||card.getAttribute("data-cat")===cat)&&(!term||card.getAttribute("data-search").indexOf(term)>-1);
+   card.classList.toggle("hidden",!ok);}});
+ }}
+ sel.addEventListener("change",apply);search.addEventListener("input",apply);
+ chips.forEach(function(ch){{ch.addEventListener("click",function(){{
+  chips.forEach(function(x){{x.classList.remove("active");}});ch.classList.add("active");
+  cat=ch.getAttribute("data-ecom-chip");apply();}});}});
+ apply();
+}})();
+</script>"""
+    ld = [
+     {"@context":"https://schema.org","@type":"ItemList","name":"Best supplement deals in India",
+      "itemListElement":[{"@type":"ListItem","position":i+1,"name":f"{b} {n}","url":u}
+       for i,(_c,b,n,_r,_p,u,_img) in enumerate(ECOM_PRODUCTS)]},
+     {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+       {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]},
+     breadcrumb_ld([("Home","/"),("Ecommerce","/ecommerce/")]),
+    ]
+    write_page("/ecommerce/", layout(
+        f"Ecommerce - Supplement Deals in India & GCC | {BRAND}",
+        "Curated whey, creatine, mass gainer, vitamins, pre-workout and protein bar deals. "
+        "India live with Nutrabay; Bahrain, UAE, Saudi Arabia, Kuwait, Qatar and Oman coming soon. Affiliate links disclosed.",
+        "/ecommerce/", body, jsonld=ld))
+    disc = """
+<section class="page-hero"><div class="inner"><p class="eyebrow">Transparency</p>
+<h1>Affiliate disclosure</h1>
+<p>How TheFitBuddies Ecommerce links work, in plain language.</p></div></section>
+<div class="wrap narrow">
+<p><b>Last updated: December 2026.</b></p>
+<p>Some links on TheFitBuddies - mainly on our <a href="/ecommerce/">Ecommerce</a> page and
+supplement guides - are affiliate links. If you click one and buy from the retailer, the retailer
+may pay us a commission. <b>The price you pay is the same</b> as going to the retailer directly.</p>
+<p>Current live affiliate partner: <b>Nutrabay (India)</b>. Other partnerships (for Bahrain, the UAE,
+Saudi Arabia, Kuwait, Qatar and Oman) will be named here as they go live; until then those countries
+show no products.</p>
+<p>We only list products we would point a training buddy to, we do not invent prices, ratings or
+discounts, and prices shown are checked on the retailer's site with the check date noted - the
+retailer's page always has the final price, delivery terms and returns policy. Supplements are
+optional: food, sleep and consistent training come first, and nothing here is medical advice.</p>
+<p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p>
+</div>"""
+    write_page("/affiliate-disclosure/", layout(
+        f"Affiliate Disclosure | {BRAND}",
+        "TheFitBuddies affiliate disclosure: Ecommerce links may earn commission from retailers "
+        "such as Nutrabay at no extra cost to you. Prices checked and dated, no invented discounts.",
+        "/affiliate-disclosure/", disc,
+        jsonld=breadcrumb_ld([("Home","/"),("Affiliate disclosure","/affiliate-disclosure/")])))
+
 
 def build_static(data):
     faqs = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>"
@@ -4706,6 +5002,13 @@ def main():
                     f'viewBox="0 0 {_w} {_h}"><image width="{_w}" height="{_h}" '
                     f'href="data:image/png;base64,{_data}"/></svg>')
             write_file("assets/" + _img.replace(".png", ".svg"), _svg)
+    _prod_src = os.path.join(ROOT, "data", "products")
+    if os.path.isdir(_prod_src):
+        os.makedirs(os.path.join(ROOT, "assets", "products"), exist_ok=True)
+        for _fn in sorted(os.listdir(_prod_src)):
+            if _fn.lower().endswith(".svg"):
+                shutil.copyfile(os.path.join(_prod_src, _fn),
+                                os.path.join(ROOT, "assets", "products", _fn))
     write_file("assets/style.css", CSS)
     write_file("assets/config.js",
         "window.TFB=" + json.dumps({
@@ -4726,6 +5029,7 @@ def main():
     by_country, areas = build_directory(data)
     build_tools()
     build_home(data, by_country, areas)
+    build_ecommerce()
     build_static(data)
     build_blog()
     build_prices_article()
@@ -4785,6 +5089,7 @@ Key facts for agents:
 - [Ladies gyms in Bahrain]({SITE}/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections.
 - [Gym membership prices in Bahrain 2027]({SITE}/gym-membership-prices-bahrain/): Quality, fair-priced (BD 25-45/month), premium (BD 50-75) and boutique (BD 80+) gyms with source-labelled published prices, GCC 2027 workout trends, median BD 34.8/month equivalent across 13 standard-plan gyms. Confirm final pricing with the gym.
 - [Supplement stores in Bahrain]({SITE}/supplements-in-bahrain/): Protein, creatine, vitamins and equipment stores.
+- [Ecommerce]({SITE}/ecommerce/): Curated supplement deals (whey, creatine, mass gainer, vitamins, pre-workout, bars). India live via Nutrabay affiliate links; Bahrain, UAE, Saudi Arabia, Kuwait, Qatar and Oman coming soon. Affiliate disclosure at {SITE}/affiliate-disclosure/.
 
 ## Gym owners
 - [List your gym free]({SITE}/list-your-gym/): Add a gym or supplement store listing free; verified via official phone, Instagram or email.

@@ -98,7 +98,7 @@ filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
 .card-body{padding:.8rem .1rem 0;display:flex;flex-direction:column;gap:.14rem}
 .card-body h3{margin:0;font-size:1.02rem;font-weight:700}
 .card-place{color:var(--muted);margin:0;font-size:.94rem}
-.card-price{margin:.28rem 0 0;font-size:.98rem}
+.card-price{margin:.28rem 0 0;font-size:.98rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .card-price b{font-size:1.12rem;color:var(--navy)}
 .card-price span{color:var(--muted);font-size:.88rem}
 .card-price.ask b{color:var(--gold-d)}

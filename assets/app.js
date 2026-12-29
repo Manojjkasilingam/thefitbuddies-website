@@ -150,7 +150,7 @@ function applyFilter(){
     q===window.__tfbInitialQ.toLowerCase()){
   cards.forEach(function(c){c.classList.remove("hidden");});
   if(count)count.textContent='No gyms listed in "'+window.__tfbInitialQ+
-   '" yet - showing '+cards.length+' gyms nearby. Own a gym there? List it free.';
+   '" yet - showing all '+cards.length+' gyms listed on this page. Own a gym there? List it free.';
   return;
  }
  if(count)count.textContent=(savedOnly?(isStores?"Saved Stores: ":"Saved Gyms: "):"")+shown+" of "+cards.length+(isStores?" stores shown":" gyms shown");
@@ -197,8 +197,15 @@ if(detail){
 var listing=document.querySelector("[data-gym-listing]");
 if(listing&&cards.length){
  var country=listing.getAttribute("data-gym-listing");
- var q=country?"gyms?country=eq."+encodeURIComponent(country)+"&select=slug,name,area,city,country,type,price_indication,whatsapp&limit=500"
-              :"gyms?select=slug,name,area,city,country,type,price_indication,whatsapp&limit=500";
+ var place=listing.getAttribute("data-gym-listing-place")||country;
+ function shortPrice(t){if(!t)return "Price on request - ask the gym";
+  var m=String(t).match(/(\u20B9|INR|Rs\.?|BHD|BD|AED|SAR)\s*([0-9][0-9,]*)/i);
+  if(!m)return "Price on request - ask the gym";
+  var cur=/INR|Rs|\u20B9/i.test(m[1])?"\u20B9":m[1].toUpperCase();
+  var per=/month|monthly|\/mo\b/i.test(t)?"/month":(/year|annual|12\s*months/i.test(t)?"/year":"");
+  return cur+(cur==="\u20B9"?"":" ")+m[2]+per+" - as listed, confirm";}
+ var q=country?"gyms?country=eq."+encodeURIComponent(country)+"&select=slug,name,area,city,state,country,type,price_indication,whatsapp&limit=500"
+              :"gyms?select=slug,name,area,city,state,country,type,price_indication,whatsapp&limit=500";
  TFBApi.rest(q).then(function(r){return r.ok?r.json():[];}).then(function(rows){
   if(!rows||!rows.length)return;
   var known={};cards.forEach(function(c){known[c.getAttribute("data-gym-card")]=c;});
@@ -206,8 +213,8 @@ if(listing&&cards.length){
   rows.forEach(function(g){
    var card=known[g.slug];
    if(card&&g.price_indication){var p=card.querySelector(".card-price");
-    if(p){p.textContent=g.price_indication;p.classList.remove("ask");}}
-   else if(!card&&grid){
+    if(p){p.textContent=shortPrice(g.price_indication);p.title=g.price_indication;p.classList.remove("ask");}}
+   else if(!card&&grid&&(place===country||g.area===place||g.city===place||g.state===place)){
     var cs=(g.country||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
     var art=document.createElement("article");art.className="card gym-card";
     art.setAttribute("data-search",(g.name+" "+(g.area||"")+" "+(g.city||"")).toLowerCase());
@@ -216,7 +223,7 @@ if(listing&&cards.length){
     art.innerHTML='<div class="card-body"><h3><a href="/gyms-in-'+cs+"/"+g.slug+'/">'+
      g.name.replace(/</g,"&lt;")+'</a></h3><p class="card-place">'+
      ((g.area||g.city||"")+" · "+(g.country||"")).replace(/</g,"&lt;")+
-     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask the gym")
+     '</p><p class="card-price">'+shortPrice(g.price_indication)
      .replace(/</g,"&lt;")+'</p><p class="card-meta">New listing</p></div>';
     grid.appendChild(art);cards.push(art);}
   });
