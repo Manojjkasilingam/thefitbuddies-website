@@ -119,7 +119,7 @@ function showMfaChallenge(factorId){
   '<button class="btn btn-ghost" type="button" data-mfa-cancel>Cancel</button>'+
   '<p class="form-status" data-form-status></p>'+
   '<p class="fine">Lost your authenticator? Contact the admin '+
-  "(manojj@ashvions.com) to reset two-factor authentication on your account.</p>";
+  "via the <a href="/contact/">contact form</a> to reset two-factor authentication on your account.</p>";
  var inp=$('[name="mfa_code"]',form);if(inp)inp.focus();
  var cancel=$("[data-mfa-cancel]",form);
  if(cancel)cancel.addEventListener("click",function(){
@@ -386,10 +386,10 @@ if(claimForm){
   A.rest("claims",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
    body:JSON.stringify(payload)})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-   setStatus(st,"Claim received. We verify ownership and reply on WhatsApp/email.",true);
+   setStatus(st,"Claim received. We verify ownership and reply by email.",true);
    claimForm.reset();})
-  .catch(function(e){setStatus(st,"Could not submit ("+e.message+"). WhatsApp us at "+
-   T.whatsappDisplay+" and we will process it manually.",false);});});
+  .catch(function(e){setStatus(st,"Could not submit ("+e.message+"). Please try again, "+
+   "or use the contact form and we will process it manually.",false);});});
 }
 
 // ---- list-your-gym / area-rep application -> enquiries table
@@ -400,18 +400,14 @@ document.querySelectorAll("[data-listing-form]").forEach(function(form){
   var payload={name:fd.get("name")||fd.get("gym_name")||"",phone:fd.get("phone")||"",
    email:fd.get("email")||null,message:lines.join("\n"),
    gym_slug:null,source:location.pathname,status:"new"};
-  var mailHref="mailto:manojj@ashvions.com?subject="+encodeURIComponent(
-   "TheFitBuddies listing enquiry - "+(fd.get("gym_name")||fd.get("name")||""))+
-   "&body="+encodeURIComponent(lines.join("\n"));
-  var mailLink=' <a href="'+mailHref+'" target="_blank" rel="noopener">Email a copy to manojj@ashvions.com</a>';
   setStatus(st,"Sending...",true);
   A.rest("enquiries",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
    body:JSON.stringify(payload)})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-   st.innerHTML="Received! We will review and get back to you."+mailLink;
+   st.innerHTML="Received! We will review and reply by email.";
    st.className="form-status ok";form.reset();})
-  .catch(function(e){st.innerHTML="Could not send ("+e.message+")."+mailLink+
-   " or WhatsApp "+T.whatsappDisplay+" instead.";st.className="form-status err";});});
+  .catch(function(e){st.innerHTML="Could not send ("+e.message+"). Please try again, "+
+   'or <a href="/contact/">use the contact form</a>.';st.className="form-status err";});});
 });
 
 // ---- owner dashboard
@@ -595,7 +591,7 @@ document.querySelectorAll("[data-2fa]").forEach(function(box){
  if(!user()){box.innerHTML="";return;}
  function recoveryCopy(){
   return '<p class="fine">Lost your authenticator app? Contact the admin '+
-   "(manojj@ashvions.com). After verifying your identity the admin can reset "+
+   "via the contact form. After verifying your identity the admin can reset "+
    "two-factor authentication on your account from the Supabase dashboard, "+
    "then you sign in with your password and enroll again.</p>";}
  function codeRow(btnLabel){

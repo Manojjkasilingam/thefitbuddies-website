@@ -171,8 +171,8 @@ document.querySelectorAll("[data-enquiry-form]").forEach(function(form){
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
    if(status){status.textContent="Thanks! Your enquiry is in - we will get back to you shortly.";
     status.className="form-status ok";}form.reset();})
-  .catch(function(){if(status){status.innerHTML="Could not send just now. Please WhatsApp us at "+
-   '<a target="_blank" rel="noopener" href="https://wa.me/'+T.whatsapp+'">'+T.whatsappDisplay+"</a> instead.";
+  .catch(function(){if(status){status.innerHTML="Could not send just now. Please try again, or "+
+   '<a href="/contact/">use the contact form</a>.';
    status.className="form-status err";}});
  });
 });
@@ -216,7 +216,7 @@ if(listing&&cards.length){
     art.innerHTML='<div class="card-body"><h3><a href="/gyms-in-'+cs+"/"+g.slug+'/">'+
      g.name.replace(/</g,"&lt;")+'</a></h3><p class="card-place">'+
      ((g.area||g.city||"")+" · "+(g.country||"")).replace(/</g,"&lt;")+
-     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask on WhatsApp")
+     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask the gym")
      .replace(/</g,"&lt;")+'</p><p class="card-meta">New listing</p></div>';
     grid.appendChild(art);cards.push(art);}
   });

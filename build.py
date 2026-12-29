@@ -17,9 +17,6 @@ from datetime import date
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://thefitbuddies.com"
 BRAND = "TheFitBuddies"
-ADMIN_EMAIL = "manojj@ashvions.com"
-WHATSAPP = "919150047773"          # +91 91500 47773
-WHATSAPP_DISPLAY = "+91 91500 47773"
 SUPABASE_URL = "https://gafkcrgpgwuyplacuijl.supabase.co"
 # Publishable (anon) key - safe for browsers; RLS protects the data.
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Kj6BFKvxce4qiG52GdswUw_IBm1oLpX"
@@ -219,7 +216,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
   <div class="footer-grid">
     <div>{logo_html()}
     <p>Gym discovery and free smart fitness tools for Bahrain, the GCC and India. An Ashvions initiative.</p>
-    <p>WhatsApp <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a><br>Email <a target="_blank" rel="noopener" href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a></p></div>
+    <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p></div>
     <div><h4>Find a gym</h4>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
@@ -245,7 +242,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
   <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
   <a href="/gyms-in-bahrain/?saved=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Saved Gyms</a>
   <a href="/smart-fitness-tools/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
-  <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}?text=Hi%20TheFitBuddies%2C%20I%20need%20help%20finding%20a%20gym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg>WhatsApp</a>
+  <a href="/contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
   <a href="/owner-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
 </nav>
 <script src="/assets/config.js"></script>
@@ -267,9 +264,11 @@ def breadcrumb_ld(items):
                                  "item": SITE + u} for i, (l, u) in enumerate(items) if u]}
 
 def wa_link(number, text):
+    """WhatsApp link for a gym's OWN number only. Returns None when the
+    listing has none - never fall back to a site/owner number."""
     digits = re.sub(r"\D", "", str(number or ""))
     if not digits:
-        digits = WHATSAPP
+        return None
     from urllib.parse import quote
     return f"https://wa.me/{digits}?text={quote(text)}"
 
@@ -343,7 +342,11 @@ def gym_card(g):
     elif g.get("price_indication"):
         price_html = f'<p class="card-price"><b>{esc(g["price_indication"][:72])}</b></p>'
     else:
-        price_html = '<p class="card-price ask"><b>Price on request</b> <span>ask on WhatsApp</span></p>'
+        price_html = '<p class="card-price ask"><b>Price on request</b> <span>ask the gym</span></p>'
+    gym_wa = wa_link(g.get('whatsapp'),
+                     'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')
+    contact_html = (f'<a target="_blank" rel="noopener" href="{gym_wa}">WhatsApp</a>'
+                    if gym_wa else f'<a href="{gym_url(g)}#enquiry-form">Enquire</a>')
     tags = gym_tags(g)
     search_blob = (g['name'] + ' ' + place + ' ' + g['country'] + ' ' + (g.get('type') or '')
                    + ' ' + ' '.join(g.get('amenities') or []) + ' ' + ' '.join(tags)).lower()
@@ -357,7 +360,7 @@ def gym_card(g):
     <h3><a href="{gym_url(g)}">{esc(g['name'])}</a></h3>
     <p class="card-place">{esc(place)} &middot; {esc(g['country'])}</p>
     {price_html}
-    <p class="card-meta">{esc(g.get('verification_status') or 'Listed')} &middot; <a target="_blank" rel="noopener" href="{wa_link(g.get('whatsapp'), 'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')}">WhatsApp</a></p>
+    <p class="card-meta">{esc(g.get('verification_status') or 'Listed')} &middot; {contact_html}</p>
   </div>
 </article>"""
 
@@ -387,7 +390,7 @@ def listing_controls(placeholder="Search gyms, areas...", country=""):
 </div>"""
 
 def enquiry_form(gym_slug="", heading="Ask about membership"):
-    return f"""<form class="panel form" data-enquiry-form data-gym-slug="{esc(gym_slug)}">
+    return f"""<form class="panel form" id="enquiry-form" data-enquiry-form data-gym-slug="{esc(gym_slug)}">
   <h3>{esc(heading)}</h3>
   <label>Your name<input name="name" required autocomplete="name"></label>
   <label>Phone / WhatsApp<input name="phone" required autocomplete="tel"></label>
@@ -395,7 +398,7 @@ def enquiry_form(gym_slug="", heading="Ask about membership"):
   <label>Message<textarea name="message" rows="3" placeholder="Hi, please share membership prices and timings."></textarea></label>
   <button class="btn" type="submit">Send enquiry</button>
   <p class="form-status" data-form-status role="status"></p>
-  <p class="fine">Or message us directly on <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a>.</p>
+  <p class="fine">Send the form and we will reply by email.</p>
 </form>"""
 
 # ------------------------------------------------- search autocomplete index
@@ -1193,6 +1196,46 @@ stroke-linecap:round;animation:wa-dash 1.1s linear infinite}
 @media(prefers-reduced-motion:reduce){
  .stats-anim *,.stats-anim svg *{animation:none!important}}
 
+/* ===== mobile optimisation (2026-12-29): geo pill fits, categories visible ===== */
+html,body{max-width:100%;overflow-x:clip}
+@media(max-width:900px){
+ .search-row{flex-direction:column;width:100%;max-width:100%}
+ .search-row .search-pill{width:100%;max-width:100%}
+ .geo-mini{align-self:stretch;width:100%;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:820px){
+ /* category row: all 8 visible as a 4x2 grid, no hidden horizontal scroll */
+ .cat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem .2rem;
+  overflow:visible;padding:.8rem 0 .6rem}
+ .cat-item{white-space:normal;text-align:center;font-size:.72rem;line-height:1.15;
+  padding:.5rem .1rem .55rem;gap:.32rem;min-width:0}
+ .cat-item span{display:block}
+ .cat-item svg{width:22px;height:22px}
+ .search-pill.large .sp-seg{min-width:0}
+ .sp-seg input,.sp-seg select{text-overflow:ellipsis}
+ .filter-bar input[type=search]{flex:1 1 100%;min-width:0}
+ .filter-bar select{flex:1 1 38%;min-width:0}
+ .filter-bar select.country-select{flex:1 1 38%}
+ .view-toggle{flex:1 1 100%}
+ .view-toggle button{flex:1}
+}
+@media(max-width:560px){
+ .geo-mini{gap:.5rem;padding:.45rem .5rem .45rem .8rem}
+ .geo-pin{display:none}
+ .geo-mini-text{flex:1 1 auto;min-width:0}
+ .geo-mini-text [data-geo-label]{font-size:.86rem;white-space:normal;line-height:1.1}
+ .geo-mini-text small{font-size:.68rem;white-space:normal}
+ .geo-mini select{flex:0 1 138px;min-width:0;max-width:44%;padding:.5rem .55rem;font-size:.88rem}
+ .hero,.page-hero{padding-left:.85rem;padding-right:.85rem}
+ .wrap{padding-left:.85rem;padding-right:.85rem}
+ .search-pill.large .sp-seg{padding:.3rem .55rem}
+ .sp-btn{padding:0 .85rem}
+}
+@media(max-width:380px){
+ .geo-mini select{flex-basis:122px}
+ .cat-item{font-size:.68rem}
+}
+
 """
 
 APP_JS = r"""
@@ -1368,8 +1411,8 @@ document.querySelectorAll("[data-enquiry-form]").forEach(function(form){
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
    if(status){status.textContent="Thanks! Your enquiry is in - we will get back to you shortly.";
     status.className="form-status ok";}form.reset();})
-  .catch(function(){if(status){status.innerHTML="Could not send just now. Please WhatsApp us at "+
-   '<a target="_blank" rel="noopener" href="https://wa.me/'+T.whatsapp+'">'+T.whatsappDisplay+"</a> instead.";
+  .catch(function(){if(status){status.innerHTML="Could not send just now. Please try again, or "+
+   '<a href="/contact/">use the contact form</a>.';
    status.className="form-status err";}});
  });
 });
@@ -1413,7 +1456,7 @@ if(listing&&cards.length){
     art.innerHTML='<div class="card-body"><h3><a href="/gyms-in-'+cs+"/"+g.slug+'/">'+
      g.name.replace(/</g,"&lt;")+'</a></h3><p class="card-place">'+
      ((g.area||g.city||"")+" · "+(g.country||"")).replace(/</g,"&lt;")+
-     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask on WhatsApp")
+     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask the gym")
      .replace(/</g,"&lt;")+'</p><p class="card-meta">New listing</p></div>';
     grid.appendChild(art);cards.push(art);}
   });
@@ -1934,7 +1977,7 @@ function showMfaChallenge(factorId){
   '<button class="btn btn-ghost" type="button" data-mfa-cancel>Cancel</button>'+
   '<p class="form-status" data-form-status></p>'+
   '<p class="fine">Lost your authenticator? Contact the admin '+
-  "(manojj@ashvions.com) to reset two-factor authentication on your account.</p>";
+  "via the <a href="/contact/">contact form</a> to reset two-factor authentication on your account.</p>";
  var inp=$('[name="mfa_code"]',form);if(inp)inp.focus();
  var cancel=$("[data-mfa-cancel]",form);
  if(cancel)cancel.addEventListener("click",function(){
@@ -2201,10 +2244,10 @@ if(claimForm){
   A.rest("claims",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
    body:JSON.stringify(payload)})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-   setStatus(st,"Claim received. We verify ownership and reply on WhatsApp/email.",true);
+   setStatus(st,"Claim received. We verify ownership and reply by email.",true);
    claimForm.reset();})
-  .catch(function(e){setStatus(st,"Could not submit ("+e.message+"). WhatsApp us at "+
-   T.whatsappDisplay+" and we will process it manually.",false);});});
+  .catch(function(e){setStatus(st,"Could not submit ("+e.message+"). Please try again, "+
+   "or use the contact form and we will process it manually.",false);});});
 }
 
 // ---- list-your-gym / area-rep application -> enquiries table
@@ -2215,18 +2258,14 @@ document.querySelectorAll("[data-listing-form]").forEach(function(form){
   var payload={name:fd.get("name")||fd.get("gym_name")||"",phone:fd.get("phone")||"",
    email:fd.get("email")||null,message:lines.join("\n"),
    gym_slug:null,source:location.pathname,status:"new"};
-  var mailHref="mailto:manojj@ashvions.com?subject="+encodeURIComponent(
-   "TheFitBuddies listing enquiry - "+(fd.get("gym_name")||fd.get("name")||""))+
-   "&body="+encodeURIComponent(lines.join("\n"));
-  var mailLink=' <a href="'+mailHref+'" target="_blank" rel="noopener">Email a copy to manojj@ashvions.com</a>';
   setStatus(st,"Sending...",true);
   A.rest("enquiries",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
    body:JSON.stringify(payload)})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
-   st.innerHTML="Received! We will review and get back to you."+mailLink;
+   st.innerHTML="Received! We will review and reply by email.";
    st.className="form-status ok";form.reset();})
-  .catch(function(e){st.innerHTML="Could not send ("+e.message+")."+mailLink+
-   " or WhatsApp "+T.whatsappDisplay+" instead.";st.className="form-status err";});});
+  .catch(function(e){st.innerHTML="Could not send ("+e.message+"). Please try again, "+
+   'or <a href="/contact/">use the contact form</a>.';st.className="form-status err";});});
 });
 
 // ---- owner dashboard
@@ -2410,7 +2449,7 @@ document.querySelectorAll("[data-2fa]").forEach(function(box){
  if(!user()){box.innerHTML="";return;}
  function recoveryCopy(){
   return '<p class="fine">Lost your authenticator app? Contact the admin '+
-   "(manojj@ashvions.com). After verifying your identity the admin can reset "+
+   "via the contact form. After verifying your identity the admin can reset "+
    "two-factor authentication on your account from the Supabase dashboard, "+
    "then you sign in with your password and enroll again.</p>";}
  function codeRow(btnLabel){
@@ -3354,8 +3393,11 @@ def build_gym_detail(g, all_gyms, gym_offers):
     elif g.get("price_indication"):
         prices_html = f'<p data-live="price_indication">{esc(g["price_indication"])}</p>'
     else:
-        prices_html = (f'<p>Not published yet. <a target="_blank" rel="noopener" href="{wa_link(g.get("whatsapp"), "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership prices.")}">'
-                       f'Ask on WhatsApp</a> for current prices.</p>')
+        _wa = wa_link(g.get("whatsapp"),
+                      "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership prices.")
+        prices_html = (f'<p>Not published yet. <a target="_blank" rel="noopener" href="{_wa}">'
+                       f'Ask on WhatsApp</a> for current prices.</p>' if _wa else
+                       '<p>Not published yet. Send an enquiry below for current prices.</p>')
     timings = g.get("timings") or {}
     tlabels = {"sun_thu": "Sunday - Thursday", "fri": "Friday", "sat": "Saturday",
                "mon_fri": "Monday - Friday", "weekend": "Weekend", "daily": "Daily"}
@@ -3404,7 +3446,11 @@ def build_gym_detail(g, all_gyms, gym_offers):
     elif g.get("price_indication"):
         pc_price, pc_plan = g["price_indication"][:60], "As listed - confirm with the gym"
     else:
-        pc_price, pc_plan = "Price on request", "Ask the gym on WhatsApp"
+        pc_price, pc_plan = "Price on request", "Ask the gym for current prices"
+    gym_wa = wa_link(g.get('whatsapp'),
+                     'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')
+    wa_btn = (f'<a class="btn btn-wa" target="_blank" rel="noopener" href="{gym_wa}">WhatsApp the gym</a>'
+              if gym_wa else "")
     body = f"""
 <div class="wrap narrow" data-gym-detail="{esc(g['slug'])}">
 {crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"),
@@ -3432,7 +3478,7 @@ Claim it free to update photos, prices, hours and offers.</p>
 </div>
 <aside><div class="panel price-card">
 <p class="pc-price">{esc(pc_price)}</p><p class="pc-plan">{esc(pc_plan)}</p>
-<a class="btn btn-wa" target="_blank" rel="noopener" href="{wa_link(g.get('whatsapp'), 'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')}">WhatsApp the gym</a>
+{wa_btn}
 {enquiry_form(g["slug"], "Ask " + g["name"])}
 </div></aside></div>
 <h2 class="section">More gyms near {esc(area)}</h2>
@@ -3463,7 +3509,7 @@ def shop_card(s):
 <p>{esc(s.get('description') or '')}</p>
 <p class="card-meta">{esc(s.get('address') or '')}</p>
 <div class="card-actions">{f'<a class="btn btn-small" href="tel:{esc(s["phone"])}">Call {esc(s["phone"])}</a>' if s.get('phone') else ''}
-<a class="btn btn-small btn-ghost" target="_blank" rel="noopener" href="{wa_link(None, 'Hi TheFitBuddies, I am looking for supplements/equipment - can you help?')}">Ask on WhatsApp</a>
+<a class="btn btn-small btn-ghost" href="/contact/">Ask us</a>
 </div></div></article>"""
 
 def build_shops(shops):
@@ -3722,7 +3768,7 @@ direct WhatsApp contact and {len(TOOLS)} free smart fitness tools.</p>
 <p style="margin-top:1.6rem"><a class="btn btn-ghost" data-geo-best href="/best-gyms-in-bahrain/">See best gyms in Bahrain</a>
 <a class="btn" data-geo-all href="/gyms-in-bahrain/">Browse gyms by country</a></p>
 <h2 class="section">Explore by country</h2>
-<p class="sub">Real, sourced listings only. Where a price is not published, we say so - ask on WhatsApp.</p>
+<p class="sub">Real, sourced listings only. Where a price is not published, we say so - ask the gym.</p>
 <div class="grid">{country_cards}</div>
 <h2 class="section" data-areas-heading>Popular areas</h2>
 {chips}
@@ -3805,9 +3851,8 @@ def build_static(data):
       <p>Alongside the directory, our {len(TOOLS)} free smart fitness tools (BMI, TDEE, protein,
       FitPulse timer and more) help you train with numbers, not guesswork.</p>
       <p>TheFitBuddies is an initiative of <a target="_blank" rel="noopener" href="https://www.ashvions.com">Ashvions</a>,
-      founded by Manojj Kasilingam. Talk to us on
-      <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a> or
-      <a target="_blank" rel="noopener" href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a>.</p></div>"""),
+      founded by Manojj Kasilingam. Talk to us via the
+      <a href="/contact/">contact form</a> - we reply by email.</p></div>"""),
      ("/faq/", "Frequently Asked Questions",
       "Answers about listings, prices, claiming your gym and our free tools.",
       f'<div class="faq">{faqs}</div>'),
@@ -3820,7 +3865,7 @@ def build_static(data):
       not sent to us. FitQuest and consistency check-ins are stored only on your device.</p>
       <h2>How we use it</h2><p>To respond to enquiries, verify gym ownership, operate owner
       accounts and improve listings. We do not sell personal data.</p>
-      <h2>Your choices</h2><p>Email manojj@ashvions.com to access, correct or delete your data.
+      <h2>Your choices</h2><p>Use our <a href="/contact/">contact form</a> to access, correct or delete your data.
       Gym owners can update their listing any time from the owner dashboard.</p>
       <h2>Cookies</h2><p>We use local storage only for sign-in sessions and tool progress -
       no advertising trackers.</p></div>"""),
@@ -3846,8 +3891,7 @@ def build_static(data):
     body = f"""
 <section class="page-hero"><div class="inner">{crumbs([("Home", "/"), ("Contact", None)])}
 <h1>Contact TheFitBuddies</h1>
-<p>WhatsApp <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}" style="color:#ffb03a">{WHATSAPP_DISPLAY}</a>
-&middot; Email <a target="_blank" rel="noopener" href="mailto:{ADMIN_EMAIL}" style="color:#ffb03a">{ADMIN_EMAIL}</a></p>
+<p>Send the form below and we will reply by email.</p>
 </div></section>
 <div class="wrap"><div class="detail-grid"><div class="prose">
 <h2>How can we help?</h2>
@@ -3857,7 +3901,7 @@ def build_static(data):
 <li><b>Partnerships &amp; area reps:</b> see the <a href="/area-rep/">area rep portal</a>.</li></ul>
 </div><div>{enquiry_form("", "Send us a message")}</div></div></div>"""
     write_page("/contact/", layout(f"Contact | {BRAND}",
-        "Contact TheFitBuddies on WhatsApp or email for gym help, listings and corrections.",
+        "Contact TheFitBuddies for gym help, listings and corrections - we reply by email.",
         "/contact/", body))
 
 def build_blog():
@@ -3991,7 +4035,7 @@ def build_portals(data):
         <li><span class="step-n">2</span><div><b>Prove it is you</b>
         <span>Give your official phone, Instagram or business email for verification.</span></div></li>
         <li><span class="step-n">3</span><div><b>Admin approves</b>
-        <span>manojj@ashvions.com verifies via your official channels, then sends a one-time invite link.</span></div></li>
+        <span>Our team verifies via your official channels, then emails you a one-time invite link.</span></div></li>
         <li><span class="step-n">4</span><div><b>You set your password</b>
         <span>Only you ever know it. Then your dashboard opens - your listing only.</span></div></li>
         </ol></div>
@@ -4023,7 +4067,7 @@ def build_portals(data):
         <button class="btn" type="submit">Sign in</button>
         <a class="btn btn-ghost" href="/claim-your-gym/">Claim your gym</a>
         <p class="form-status" data-form-status></p>
-        <p class="fine">Trouble signing in? WhatsApp <a target="_blank" rel="noopener" href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a>.</p>
+        <p class="fine">Trouble signing in? <a href="/contact/">Contact us</a> and we will reply by email.</p>
         </form></div>""", noindex=True)
     # owner dashboard
     portal_page("/owner-dashboard/", "Owner Dashboard",
@@ -4152,9 +4196,7 @@ def main():
     write_file("assets/config.js",
         "window.TFB=" + json.dumps({
             "supabaseUrl": SUPABASE_URL,
-            "supabaseKey": SUPABASE_PUBLISHABLE_KEY,
-            "whatsapp": WHATSAPP, "whatsappDisplay": WHATSAPP_DISPLAY,
-            "adminEmail": ADMIN_EMAIL}) + ";\n")
+            "supabaseKey": SUPABASE_PUBLISHABLE_KEY}) + ";\n")
     write_file("assets/app.js", APP_JS)
     write_file("assets/tools.js", TOOLS_JS)
     write_file("assets/portal.js", PORTAL_JS)
