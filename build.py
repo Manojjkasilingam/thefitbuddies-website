@@ -4050,8 +4050,8 @@ def build_portals(data):
         f'<option value="{esc(s_["slug"])}">{esc(s_["name"])} - {esc(s_.get("area") or s_.get("city") or "")}, {esc(s_["country"])}</option>'
         for s_ in sorted(data["shops"], key=lambda x: x["name"]))
     # list your gym
-    portal_page("/list-your-gym/", "List Your Gym - Free",
-        "Get your gym in front of people searching across the GCC and India. Free listing, verified by our team.",
+    portal_page("/list-your-gym/", "List Your Gym Free - Add Your Gym to the GCC & India Directory",
+        "Gym owners: add your gym listing free on TheFitBuddies, the gym directory for Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman and India. Get found by members searching gyms near them, receive direct WhatsApp enquiries, no commission.",
         f"""<div class="detail-grid"><div class="prose">
         <h2>Why list on TheFitBuddies?</h2>
         <ul><li><b>Search-ready page</b> for your gym with area, timings and prices.</li>
@@ -4059,7 +4059,29 @@ def build_portals(data):
         <li><b>You control the details</b> from your owner dashboard after claiming.</li>
         <li><b>Free</b> while we grow the directory across GCC and India.</li></ul>
         <p>Already listed? <a href="/claim-your-gym/">Claim your gym</a> instead.
-        Supplement shop? List it here too - mention it in the details.</p></div>
+        Supplement shop? List it here too - mention it in the details.</p>
+        <h2>Add your gym in your country</h2>
+        <p>Members search by city and area every day - "gyms in Manama", "ladies gyms in Bahrain",
+        "gyms in Dubai", "gyms in Bangalore". Your free listing puts your gym on those pages:
+        <a href="/gyms-in-bahrain/">gym directory Bahrain</a> &middot;
+        <a href="/gyms-in-uae/">gym directory UAE</a> &middot;
+        <a href="/gyms-in-saudi-arabia/">gym directory Saudi Arabia</a> &middot;
+        <a href="/gyms-in-india/">gym directory India</a> &middot;
+        <a href="/gyms-in-kuwait/">Kuwait</a> &middot; <a href="/gyms-in-qatar/">Qatar</a> &middot;
+        <a href="/gyms-in-oman/">Oman</a>. Early listings in Kuwait, Qatar and Oman are featured
+        from day one while those directories fill.</p>
+        <h2>How it works for gym owners</h2>
+        <ol><li>Submit the form - two minutes, no payment.</li>
+        <li>We verify your gym through its official phone, Instagram or email.</li>
+        <li>Your listing goes live with area, timings, prices and WhatsApp contact.</li>
+        <li>Claim it to update details yourself from the owner dashboard, protected by 2FA.</li></ol>
+        <h2>Owner questions</h2>
+        <h3>Is listing my gym really free?</h3>
+        <p>Yes. Listing and claiming are free while we grow across the GCC and India. No commission on enquiries.</p>
+        <h3>My gym is already listed. What do I do?</h3>
+        <p><a href="/claim-your-gym/">Claim your gym</a> to control prices, timings, photos and contact details.</p>
+        <h3>Can supplement stores list too?</h3>
+        <p>Yes - supplement stores list free alongside gyms; mention your store in the form.</p></div>
         <form class="panel form" data-listing-form>
         <h3>Gym details</h3>
         <label>Gym / shop name<input name="gym_name" required></label>
@@ -4079,8 +4101,8 @@ def build_portals(data):
         <button class="btn" type="submit">Submit free listing</button>
         <p class="form-status" data-form-status></p></form></div>""")
     # claim
-    portal_page("/claim-your-gym/", "Claim Your Gym",
-        "Own a listed gym? Claim it to update prices, timings, photos and contact details yourself.",
+    portal_page("/claim-your-gym/", "Claim Your Gym Listing - Gym Owners",
+        "Gym and supplement store owners in Bahrain, UAE, Saudi Arabia and India: claim your TheFitBuddies listing free to update prices, timings, photos and WhatsApp contact yourself.",
         f"""<div class="detail-grid"><div class="panel">
         <h2>How claiming works</h2>
         <ol class="steps">
