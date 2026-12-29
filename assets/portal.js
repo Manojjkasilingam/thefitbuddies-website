@@ -1,0 +1,237 @@
+
+(function(){
+"use strict";
+var T=window.TFB||{},A=window.TFBApi;
+function $(s,r){return (r||document).querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function setStatus(el,msg,ok){if(!el)return;el.textContent=msg;
+ el.className="form-status "+(ok?"ok":"err");}
+function token(){var s=A.session();return s&&s.access_token;}
+function user(){var s=A.session();return s&&s.user;}
+function authPost(path,body){
+ return fetch(T.supabaseUrl+"/auth/v1/"+path,{method:"POST",
+  headers:{"apikey":T.supabaseKey,"Content-Type":"application/json"},
+  body:JSON.stringify(body)}).then(function(r){
+   return r.json().catch(function(){return {};}).then(function(j){
+    if(!r.ok)throw new Error(j.msg||j.message||j.error_description||("HTTP "+r.status));
+    return j;});});}
+function signIn(email,password){
+ return authPost("token?grant_type=password",{email:email,password:password})
+ .then(function(j){A.setSession(j);return j;});}
+function signUp(email,password){
+ return authPost("signup",{email:email,password:password}).then(function(j){
+  if(j.access_token)A.setSession(j);return j;});}
+function signOut(){A.setSession(null);location.href="/owner-login/";}
+window.TFBAuth={signIn:signIn,signUp:signUp,signOut:signOut,user:user,token:token};
+document.querySelectorAll("[data-signout]").forEach(function(b){
+ b.addEventListener("click",signOut);});
+
+// ---- login / signup form
+var loginForm=$("[data-login-form]");
+if(loginForm){
+ if(user()){var st=$("[data-form-status]",loginForm);
+  setStatus(st,"You are signed in as "+user().email+". Go to your dashboard.",true);}
+ loginForm.addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(loginForm),st=$("[data-form-status]",loginForm);
+  setStatus(st,"Signing in...",true);
+  signIn(fd.get("email"),fd.get("password"))
+  .then(function(){location.href="/owner-dashboard/";})
+  .catch(function(e){setStatus(st,"Sign-in failed: "+e.message,false);});});
+ var su=$("[data-signup-btn]",loginForm);
+ if(su)su.addEventListener("click",function(){
+  var fd=new FormData(loginForm),st=$("[data-form-status]",loginForm);
+  if(!fd.get("email")||!fd.get("password")){setStatus(st,"Enter email and password first.",false);return;}
+  setStatus(st,"Creating account...",true);
+  signUp(fd.get("email"),fd.get("password")).then(function(j){
+   if(j.access_token)location.href="/owner-dashboard/";
+   else setStatus(st,"Account created. Check your email to confirm, then sign in.",true);
+  }).catch(function(e){setStatus(st,"Sign-up failed: "+e.message,false);});});
+}
+
+// ---- claim form -> claims table
+var claimForm=$("[data-claim-form]");
+if(claimForm){
+ var params=new URLSearchParams(location.search);
+ if(params.get("gym")){var gi=$('[name="gym_slug"]',claimForm);
+  if(gi)gi.value=params.get("gym");}
+ claimForm.addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(claimForm),st=$("[data-form-status]",claimForm),u=user();
+  var payload={gym_slug:fd.get("gym_slug"),claimant_name:fd.get("name"),claimant_phone:fd.get("phone"),
+   claimant_email:fd.get("email"),message:fd.get("message")||"",verification_method:"official phone/Instagram/email",status:"pending"};
+  setStatus(st,"Submitting claim...",true);
+  A.rest("claims",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+   setStatus(st,"Claim received. We verify ownership and reply on WhatsApp/email.",true);
+   claimForm.reset();})
+  .catch(function(e){setStatus(st,"Could not submit ("+e.message+"). WhatsApp us at "+
+   T.whatsappDisplay+" and we will process it manually.",false);});});
+}
+
+// ---- list-your-gym / area-rep application -> enquiries table
+document.querySelectorAll("[data-listing-form]").forEach(function(form){
+ form.addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(form),st=$("[data-form-status]",form),lines=[];
+  fd.forEach(function(v,k){if(v)lines.push(k+": "+v);});
+  var payload={name:fd.get("name")||fd.get("gym_name")||"",phone:fd.get("phone")||"",
+   email:fd.get("email")||null,message:lines.join("\n"),
+   gym_slug:null,source:location.pathname,status:"new"};
+  setStatus(st,"Sending...",true);
+  A.rest("enquiries",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+   setStatus(st,"Received! We will review and get back to you.",true);form.reset();})
+  .catch(function(e){setStatus(st,"Could not send ("+e.message+"). WhatsApp "+
+   T.whatsappDisplay+" instead.",false);});});
+});
+
+// ---- owner dashboard
+var dash=$("[data-owner-dashboard]");
+if(dash){
+ var u=user();
+ if(!u){dash.innerHTML='<div class="panel"><h2>Please sign in</h2><p>'+
+  '<a class="btn" href="/owner-login/">Owner login</a></p></div>';}
+ else{
+  $("#dash-user").textContent=u.email;
+  var queries=["gyms?claimed_by=eq."+u.id+"&select=*"];
+  (function tryQ(i){
+   if(i>=queries.length){renderGyms([]);return;}
+   A.rest(queries[i],{token:token()}).then(function(r){
+    if(!r.ok)throw 0;return r.json();})
+   .then(function(rows){if(rows&&rows.length)renderGyms(rows);else tryQ(i+1);})
+   .catch(function(){tryQ(i+1);});
+  })(0);
+  // my claims
+  A.rest("claims?claimant_email=eq."+encodeURIComponent(u.email)+"&select=*&order=created_at.desc",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var el=$("#my-claims");if(!el)return;
+   el.innerHTML=rows.length?rows.map(function(c){
+    return "<tr><td>"+esc(c.gym_slug)+"</td><td>"+esc(c.status)+"</td><td>"+
+     esc((c.created_at||"").slice(0,10))+"</td></tr>";}).join("")
+    :'<tr><td colspan="3">No claims yet. <a href="/claim-your-gym/">Claim your gym</a></td></tr>';
+  }).catch(function(){});
+ }
+ function renderGyms(gyms){
+  var el=$("#my-gyms");if(!el)return;
+  if(!gyms.length){el.innerHTML='<div class="panel"><p>No gym is linked to your account yet. '+
+   'If you own a listed gym, <a href="/claim-your-gym/">claim it</a> - once approved it '+
+   'appears here for editing. New gym? <a href="/list-your-gym/">List it free</a>.</p></div>';return;}
+  el.innerHTML=gyms.map(function(g,i){
+   return '<form class="panel form" data-gym-edit="'+esc(g.slug)+'" style="margin-bottom:1rem">'+
+   "<h3>"+esc(g.name)+"</h3>"+
+   '<div class="row"><label>Phone<input name="phone" value="'+esc(g.phone||"")+'"></label>'+
+   '<label>WhatsApp<input name="whatsapp" value="'+esc(g.whatsapp||"")+'"></label></div>'+
+   '<label>Address<input name="address" value="'+esc(g.address||"")+'"></label>'+
+   '<div class="row"><label>Instagram<input name="instagram" value="'+esc(g.instagram||"")+'"></label>'+
+   '<label>Website<input name="website" value="'+esc(g.website||"")+'"></label></div>'+
+   '<label>Price indication<input name="price_indication" value="'+esc(g.price_indication||"")+
+   '" placeholder="e.g. BHD 20/month"></label>'+
+   '<button class="btn" type="submit">Save changes</button>'+
+   '<p class="form-status" data-form-status></p></form>';}).join("");
+  el.querySelectorAll("[data-gym-edit]").forEach(function(form){
+   form.addEventListener("submit",function(ev){ev.preventDefault();
+    var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
+    ["phone","whatsapp","address","instagram","website","price_indication"]
+     .forEach(function(k){patch[k]=fd.get(k)||null;});
+    setStatus(st,"Saving...",true);
+    A.rest("gyms?slug=eq."+encodeURIComponent(form.getAttribute("data-gym-edit")),
+     {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+      body:JSON.stringify(patch)})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+     setStatus(st,"Saved. Your public listing updates live.",true);})
+    .catch(function(e){setStatus(st,"Save failed: "+e.message,false);});});});
+ }
+}
+
+// ---- admin
+var admin=$("[data-admin]");
+if(admin){
+ var au=user();
+ if(!au){admin.innerHTML='<div class="panel"><h2>Admin sign-in required</h2>'+
+  '<p><a class="btn" href="/owner-login/">Sign in</a></p></div>';}
+ else{
+  $("#admin-user").textContent=au.email;
+  function loadClaims(){
+   A.rest("claims?select=*&order=created_at.desc&limit=100",{token:token()})
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+   .then(function(rows){
+    $("#admin-claims").innerHTML=rows.length?rows.map(function(c){
+     return "<tr><td>"+esc(c.gym_slug)+"</td><td>"+esc(c.claimant_name)+"<br>"+esc(c.claimant_phone)+
+      "<br>"+esc(c.claimant_email)+"</td><td>"+esc(c.message)+"</td><td>"+esc(c.status)+"</td>"+
+      '<td><button class="btn btn-small" data-claim-approve="'+esc(c.id)+'">Approve</button> '+
+      '<button class="btn btn-small btn-ghost" data-claim-reject="'+esc(c.id)+'">Reject</button></td></tr>';
+    }).join(""):'<tr><td colspan="5">No claims.</td></tr>';
+    bindClaimButtons();
+   }).catch(function(e){$("#admin-claims").innerHTML=
+    '<tr><td colspan="5">Could not load claims: '+esc(e.message)+
+    " (admin RLS policy may not grant access yet)</td></tr>";});
+  }
+  function bindClaimButtons(){
+   document.querySelectorAll("[data-claim-approve],[data-claim-reject]").forEach(function(b){
+    b.addEventListener("click",function(){
+     var approve=b.hasAttribute("data-claim-approve");
+     var id=b.getAttribute(approve?"data-claim-approve":"data-claim-reject");
+     A.rest("claims?id=eq."+encodeURIComponent(id),
+      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify({status:approve?"approved":"rejected"})})
+     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);loadClaims();})
+     .catch(function(e){alert("Update failed: "+e.message);});});});
+  }
+  loadClaims();
+  A.rest("enquiries?select=*&order=created_at.desc&limit=50",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var el=$("#admin-enquiries");if(!el)return;
+   el.innerHTML=rows.length?rows.map(function(e){
+    return "<tr><td>"+esc((e.created_at||"").slice(0,10))+"</td><td>"+esc(e.name)+
+     "<br>"+esc(e.phone)+"</td><td>"+esc(e.gym_slug||e.source)+"</td><td>"+
+     esc(e.message)+"</td><td>"+esc(e.status)+"</td></tr>";}).join("")
+    :'<tr><td colspan="5">No enquiries.</td></tr>';}).catch(function(){});
+  A.rest("profiles?select=*&limit=100",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var el=$("#admin-profiles");if(!el)return;
+   el.innerHTML=rows.length?rows.map(function(p){
+    return "<tr><td>"+esc(p.email||p.id)+"</td><td>"+esc(p.role||"")+"</td><td>"+
+     esc(p.scope_area||p.scope_city||p.scope_country||"")+'</td><td><select data-role-for="'+esc(p.id)+'">'+
+     ["gym_owner","area_rep","admin"].map(function(r){
+      return '<option'+(p.role===r?" selected":"")+">"+r+"</option>";}).join("")+
+     "</select></td></tr>";}).join("")
+    :'<tr><td colspan="4">No profiles visible.</td></tr>';
+   el.querySelectorAll("[data-role-for]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+     A.rest("profiles?id=eq."+encodeURIComponent(sel.getAttribute("data-role-for")),
+      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify({role:sel.value})})
+     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+      alert("Role updated to "+sel.value);})
+     .catch(function(e){alert("Role update failed: "+e.message);});});});
+  }).catch(function(){});
+ }
+}
+
+// ---- area rep portal: show profile + gyms in assigned area
+var rep=$("[data-area-rep]");
+if(rep){
+ var ru=user(),info=$("#rep-info");
+ if(!ru){if(info)info.innerHTML='Please <a href="/owner-login/">sign in</a> with your area-rep account.';}
+ else{
+  A.rest("profiles?id=eq."+ru.id+"&select=*",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var p=rows&&rows[0];
+   if(info)info.innerHTML="Signed in as <b>"+esc(ru.email)+"</b>"+
+    (p?(" &middot; role: "+esc(p.role||"-")+" &middot; area: "+esc(p.scope_area||p.scope_city||"not assigned"))
+      :" &middot; no profile row yet - ask admin to assign your area.");
+   if(p&&(p.scope_area||p.scope_city)){
+    A.rest("gyms?area=eq."+encodeURIComponent(p.scope_area||p.scope_city)+
+     "&select=slug,name,area,country,verification_status&limit=200",{token:token()})
+    .then(function(r){return r.ok?r.json():[];}).then(function(gyms){
+     var el=$("#rep-gyms");if(!el)return;
+     el.innerHTML=gyms.length?gyms.map(function(g){
+      return "<tr><td>"+esc(g.name)+"</td><td>"+esc(g.area)+"</td><td>"+
+       esc(g.verification_status||"")+"</td></tr>";}).join("")
+      :'<tr><td colspan="3">No gyms in your area yet.</td></tr>';}).catch(function(){});
+   }
+  }).catch(function(){});
+ }
+}
+})();

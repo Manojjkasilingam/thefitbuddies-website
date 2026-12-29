@@ -1,0 +1,2052 @@
+#!/usr/bin/env python3
+"""TheFitBuddies static site generator.
+
+Reads data/seed.json (gyms/shops/offers) and pre-renders the full
+multi-page site into this directory (GitHub Pages ready: CNAME,
+.nojekyll, sitemap.xml, robots.txt, 404.html).
+
+Frontend talks to Supabase with the PUBLISHABLE (anon) key only.
+Never put a secret / service-role key in this repo.
+
+Usage:  python3 build.py
+"""
+import html, json, os, re, shutil
+from collections import Counter, defaultdict
+from datetime import date
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SITE = "https://thefitbuddies.com"
+BRAND = "TheFitBuddies"
+ADMIN_EMAIL = "manojj@ashvions.com"
+WHATSAPP = "919150047773"          # +91 91500 47773
+WHATSAPP_DISPLAY = "+91 91500 47773"
+SUPABASE_URL = "https://gafkcrgpgwuyplacuijl.supabase.co"
+# Publishable (anon) key - safe for browsers; RLS protects the data.
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Kj6BFKvxce4qiG52GdswUw_IBm1oLpX"
+TODAY = date.today().isoformat()
+
+COUNTRIES = [
+    # name, slug, currency, blurb
+    ("Bahrain", "bahrain", "BHD", "Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom."),
+    ("India", "india", "INR", "Chennai and Coimbatore first, more Indian cities on the way."),
+    ("UAE", "uae", "AED", "Dubai first, Abu Dhabi and Sharjah next."),
+    ("Saudi Arabia", "saudi-arabia", "SAR", "Riyadh first, Jeddah, Dammam and Khobar next."),
+    ("Kuwait", "kuwait", "KWD", "Kuwait City listings are being verified now."),
+    ("Qatar", "qatar", "QAR", "Doha listings are being verified now."),
+    ("Oman", "oman", "OMR", "Muscat listings are being verified now."),
+]
+COUNTRY_SLUG = {c[0]: c[1] for c in COUNTRIES}
+COMING_SOON_CITIES = [
+    ("Bangalore", "India"), ("Mumbai", "India"), ("Delhi", "India"),
+    ("Hyderabad", "India"), ("Kochi", "India"),
+    ("Abu Dhabi", "UAE"), ("Sharjah", "UAE"),
+    ("Jeddah", "Saudi Arabia"), ("Dammam", "Saudi Arabia"), ("Khobar", "Saudi Arabia"),
+    ("Kuwait City", "Kuwait"), ("Doha", "Qatar"), ("Muscat", "Oman"),
+]
+
+def slugify(s):
+    s = (s or "").lower().replace("&", " and ").replace("'", "")
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s or "listing"
+
+def area_label(g):
+    """Clean area label: first segment before '/' or ','."""
+    a = (g.get("area") or g.get("city") or "").split("/")[0].split(",")[0].strip()
+    return a
+
+def esc(s):
+    return html.escape(str(s), quote=True) if s is not None else ""
+
+PAGES = []  # (path, indexable)
+
+def write_page(path, content, indexable=True):
+    """path like '/gyms-in-bahrain/' or '/' or '/404.html'"""
+    if path.endswith(".html"):
+        dest = os.path.join(ROOT, path.lstrip("/"))
+    else:
+        dest = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(content)
+    PAGES.append((path, indexable))
+
+def write_file(rel, content):
+    dest = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(content)
+
+# ---------------------------------------------------------------- layout
+NAV = [
+    ("Gyms in Bahrain", "/gyms-in-bahrain/"),
+    ("India", "/gyms-in-india/"),
+    ("UAE", "/gyms-in-uae/"),
+    ("Saudi", "/gyms-in-saudi-arabia/"),
+    ("Supplements", "/supplements-in-bahrain/"),
+    ("Smart Tools", "/smart-fitness-tools/"),
+    ("Blog", "/bahrain-fitness-trends/"),
+]
+
+def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head=""):
+    canonical = SITE + path
+    robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow">'
+    ld = ""
+    if jsonld:
+        if isinstance(jsonld, dict):
+            jsonld = [jsonld]
+        for obj in jsonld:
+            ld += '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + "</script>\n"
+    nav = "".join(f'<a href="{u}">{esc(t)}</a>' for t, u in NAV)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+{robots}
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{BRAND}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#14100e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff5a3c'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/style.css">
+{ld}{extra_head}</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="/"><span class="logo-mark">F</span>TheFit<span>Buddies</span></a>
+  <button class="nav-toggle" aria-label="Menu" data-nav-toggle>&#9776;</button>
+  <nav class="site-nav" data-nav>{nav}<a class="nav-cta" href="/list-your-gym/">List your gym</a><a href="/owner-login/">Owner login</a></nav>
+</header>
+<main>
+{body}
+</main>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div><a class="logo" href="/"><span class="logo-mark">F</span>TheFit<span>Buddies</span></a>
+    <p>Gym discovery and free smart fitness tools for Bahrain, the GCC and India. An Ashvions initiative.</p>
+    <p>WhatsApp <a href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a><br>Email <a href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a></p></div>
+    <div><h4>Find a gym</h4>
+      <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
+      <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
+      <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
+      <a href="/find-my-gym/">Find My Gym</a></div>
+    <div><h4>Tools</h4>
+      <a href="/smart-fitness-tools/">Smart Fitness Tools</a><a href="/bmi-calculator/">BMI Calculator</a>
+      <a href="/protein-intake-calculator/">Protein Calculator</a><a href="/tdee-calculator/">TDEE Calculator</a>
+      <a href="/fitpulse-timer/">FitPulse Timer</a><a href="/meal-planner/">Meal Planner</a></div>
+    <div><h4>Gym owners</h4>
+      <a href="/list-your-gym/">List your gym</a><a href="/claim-your-gym/">Claim your gym</a>
+      <a href="/owner-login/">Owner login</a><a href="/owner-dashboard/">Owner dashboard</a>
+      <a href="/area-rep/">Area rep portal</a><a href="/supplements-in-bahrain/">Supplements in Bahrain</a></div>
+    <div><h4>Company</h4>
+      <a href="/about-us/">About us</a><a href="/bahrain-fitness-trends/">Bahrain Fitness Trends</a>
+      <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
+      <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
+  </div>
+  <p class="footer-note">&copy; {date.today().year} TheFitBuddies. Prices and timings are as listed by sources shown on each page and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
+</footer>
+<a class="wa-float" href="https://wa.me/{WHATSAPP}?text=Hi%20TheFitBuddies%2C%20I%20need%20help%20finding%20a%20gym" aria-label="Chat on WhatsApp">WhatsApp us</a>
+<script src="/assets/config.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
+"""
+
+def crumbs(items):
+    """items: [(label, url or None)]"""
+    parts = []
+    for label, url in items:
+        parts.append(f'<a href="{url}">{esc(label)}</a>' if url else f"<span>{esc(label)}</span>")
+    return '<nav class="crumbs">' + " &rsaquo; ".join(parts) + "</nav>"
+
+def breadcrumb_ld(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": l,
+                                 "item": SITE + u} for i, (l, u) in enumerate(items) if u]}
+
+def wa_link(number, text):
+    digits = re.sub(r"\D", "", str(number or ""))
+    if not digits:
+        digits = WHATSAPP
+    from urllib.parse import quote
+    return f"https://wa.me/{digits}?text={quote(text)}"
+
+def price_text(g):
+    if g.get("prices"):
+        p = g["prices"][0]
+        return f"{p.get('plan','')}: {p.get('price','')}".strip(": ")
+    if g.get("price_indication"):
+        return g["price_indication"]
+    return None
+
+def completeness(g):
+    return sum(bool(g.get(k)) for k in
+               ("prices", "price_indication", "photos", "amenities", "phone",
+                "whatsapp", "instagram", "website", "address", "timings"))
+
+def gym_url(g):
+    return f"/gyms-in-{COUNTRY_SLUG.get(g['country'], slugify(g['country']))}/{g['slug']}/"
+
+def gym_card(g):
+    area, city = area_label(g), g.get("city") or ""
+    place = area if area == city else f"{area}, {city}"
+    price = price_text(g)
+    photo = (g.get("photos") or [None])[0]
+    media = (f'<img loading="lazy" src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}">'
+             if photo else f'<div class="card-art" aria-hidden="true">{esc(g["name"][:1])}</div>')
+    price_html = (f'<p class="card-price">{esc(price[:110])}</p>' if price
+                  else '<p class="card-price ask">Price on request - ask on WhatsApp</p>')
+    return f"""<article class="card gym-card" data-search="{esc((g['name']+' '+place+' '+g['country']+' '+(g.get('type') or '')).lower())}" data-type="{esc((g.get('type') or '').lower())}" data-gym-card="{esc(g['slug'])}">
+  <a class="card-media" href="{gym_url(g)}">{media}<span class="badge">{esc(g.get('type') or 'Gym')}</span></a>
+  <div class="card-body">
+    <h3><a href="{gym_url(g)}">{esc(g['name'])}</a></h3>
+    <p class="card-place">{esc(place)} &middot; {esc(g['country'])}</p>
+    {price_html}
+    <p class="card-meta">{esc(g.get('verification_status') or 'Listed')}</p>
+    <div class="card-actions"><a class="btn btn-small" href="{gym_url(g)}">View gym</a>
+    <a class="btn btn-small btn-ghost" href="{wa_link(g.get('whatsapp'), 'Hi, I found ' + g['name'] + ' on TheFitBuddies. Please share membership details.')}">WhatsApp</a></div>
+  </div>
+</article>"""
+
+def listing_controls(placeholder="Search gyms, areas..."):
+    return f"""<div class="listing-tools">
+  <input type="search" data-filter-search placeholder="{placeholder}" aria-label="Search listings">
+  <select data-filter-type aria-label="Filter by type">
+    <option value="">All types</option><option value="mixed">Mixed</option>
+    <option value="ladies">Ladies</option><option value="men">Men only</option>
+  </select>
+  <p class="result-count" data-result-count></p>
+</div>"""
+
+def enquiry_form(gym_slug="", heading="Ask about membership"):
+    return f"""<form class="panel form" data-enquiry-form data-gym-slug="{esc(gym_slug)}">
+  <h3>{esc(heading)}</h3>
+  <label>Your name<input name="name" required autocomplete="name"></label>
+  <label>Phone / WhatsApp<input name="phone" required autocomplete="tel"></label>
+  <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+  <label>Message<textarea name="message" rows="3" placeholder="Hi, please share membership prices and timings."></textarea></label>
+  <button class="btn" type="submit">Send enquiry</button>
+  <p class="form-status" data-form-status role="status"></p>
+  <p class="fine">Or message us directly on <a href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a>.</p>
+</form>"""
+
+# ---------------------------------------------------------------- assets
+CSS = r"""
+:root{--ink:#14100e;--ink2:#241c18;--coral:#ff5a3c;--coral-d:#e8432a;--amber:#ffb03a;
+--cream:#fff7ef;--paper:#fffdf9;--muted:#6f6157;--line:#f0e2d4;--ok:#12805c;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+background:var(--cream);color:var(--ink);line-height:1.55}
+a{color:var(--coral-d);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+.site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;
+padding:.7rem 1rem;background:rgba(20,16,14,.96);color:#fff}
+.logo{font-weight:900;font-size:1.25rem;color:#fff;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:.45rem}
+.logo span{color:var(--amber)}.logo:hover{text-decoration:none}
+.logo-mark{background:linear-gradient(135deg,var(--coral),var(--amber));color:#fff!important;
+width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem}
+.site-nav{margin-left:auto;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap}
+.site-nav a{color:#f5e9dc;font-weight:600;font-size:.95rem}
+.nav-cta{background:var(--coral);padding:.45rem .9rem;border-radius:999px;color:#fff!important}
+.nav-toggle{display:none;margin-left:auto;background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer}
+main{min-height:60vh}
+.wrap{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 3rem}
+.hero{background:radial-gradient(900px 420px at 85% -10%,rgba(255,176,58,.45),transparent 60%),
+radial-gradient(700px 400px at 0% 110%,rgba(255,90,60,.5),transparent 55%),var(--ink);color:#fff;
+padding:3.2rem 1rem 3rem}
+.hero-inner{max-width:1180px;margin:0 auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:800;color:var(--amber)}
+.hero h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;margin:.4rem 0 .8rem;letter-spacing:-.03em;max-width:16ch}
+.hero p{max-width:62ch;color:#f3e4d3;font-size:1.08rem}
+.hero .btn{margin:.4rem .5rem 0 0}
+.page-hero{background:linear-gradient(120deg,var(--ink),#3a2118);color:#fff;padding:2.4rem 1rem}
+.page-hero .inner{max-width:1180px;margin:0 auto}
+.page-hero h1{margin:.3rem 0 .5rem;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:-.02em}
+.page-hero p{color:#f3e4d3;max-width:70ch;margin:.2rem 0}
+.crumbs{font-size:.88rem;color:var(--muted);margin-bottom:.6rem}
+.page-hero .crumbs,.page-hero .crumbs a{color:#e8cdb2}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--coral),#ff7a3c);color:#fff!important;
+font-weight:800;padding:.75rem 1.35rem;border-radius:999px;border:0;cursor:pointer;font-size:1rem;
+box-shadow:0 8px 20px rgba(255,90,60,.3)}
+.btn:hover{text-decoration:none;filter:brightness(1.06)}
+.btn-amber{background:linear-gradient(135deg,var(--amber),#ff8a3c);color:var(--ink)!important}
+.btn-ghost{background:#fff;color:var(--ink)!important;border:1.5px solid var(--line);box-shadow:none}
+.btn-small{padding:.45rem .95rem;font-size:.9rem}
+.stats{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.6rem}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:.8rem 1.1rem}
+.stat b{font-size:1.5rem;display:block;color:var(--amber)}
+h2.section{font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.02em;margin:2.2rem 0 .4rem}
+.sub{color:var(--muted);max-width:70ch;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:1.1rem;margin-top:1.2rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+box-shadow:0 4px 18px rgba(60,35,15,.06);display:flex;flex-direction:column}
+.card-media{position:relative;display:block}
+.card-media img{height:170px;width:100%;object-fit:cover}
+.card-art{height:150px;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:900;
+color:#fff;background:linear-gradient(135deg,var(--coral),var(--amber))}
+.badge{position:absolute;top:.7rem;left:.7rem;background:rgba(20,16,14,.85);color:#fff;font-size:.75rem;
+font-weight:700;padding:.25rem .6rem;border-radius:999px}
+.card-body{padding:1rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.card-body h3{margin:0;font-size:1.12rem}.card-body h3 a{color:var(--ink)}
+.card-place{color:var(--muted);margin:0;font-size:.93rem}
+.card-price{font-weight:700;margin:.2rem 0 0}.card-price.ask{color:var(--coral-d)}
+.card-meta{color:var(--muted);font-size:.82rem;margin:0;text-transform:capitalize}
+.card-actions{margin-top:auto;padding-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.4rem .9rem;
+font-weight:600;color:var(--ink);font-size:.92rem}
+.chip:hover{border-color:var(--coral);text-decoration:none}
+.country-card{padding:1.3rem}.country-card h3{margin:.1rem 0}.country-card p{color:var(--muted)}
+.tool-card{padding:1.2rem}.tool-card h3{margin:.2rem 0}.tool-card p{color:var(--muted);margin:.2rem 0 .8rem}
+.tool-ico{font-size:1.7rem}
+.listing-tools{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
+.listing-tools input,.listing-tools select,.form input,.form select,.form textarea{
+padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;width:100%}
+.listing-tools input{flex:2;min-width:200px;width:auto}.listing-tools select{flex:1;min-width:150px;width:auto}
+.result-count{color:var(--muted);margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;
+box-shadow:0 4px 18px rgba(60,35,15,.06)}
+.form{display:grid;gap:.85rem}.form label{display:grid;gap:.3rem;font-weight:600;font-size:.94rem}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.form-status{font-weight:700;margin:0}.form-status.ok{color:var(--ok)}.form-status.err{color:#c0392b}
+.fine{color:var(--muted);font-size:.88rem}
+.detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.2rem;align-items:start;margin-top:1.2rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}.kv dt{font-weight:700}.kv dd{margin:0}
+.tag{display:inline-block;background:#ffe9df;color:#a63a1f;border-radius:999px;padding:.2rem .7rem;
+font-size:.83rem;font-weight:700;margin:.15rem .2rem .15rem 0}
+.cta-band{background:linear-gradient(120deg,var(--coral),#ff8a3c);color:#fff;border-radius:22px;
+padding:1.8rem;margin:2.4rem 0}.cta-band h2{margin:.1rem 0}.cta-band .btn{background:var(--ink);box-shadow:none}
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start;margin-top:1.2rem}
+.result{font-size:1.05rem}.result .big{font-size:2.2rem;font-weight:900;color:var(--coral-d);line-height:1.1}
+.timer-display{font-size:clamp(3rem,12vw,5rem);font-weight:900;text-align:center;letter-spacing:.02em}
+.timer-phase{text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--coral-d)}
+.prose{max-width:76ch}.prose h2{margin-top:1.8rem}.prose li{margin:.3rem 0}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.6rem 0}
+.faq summary{font-weight:800;cursor:pointer}
+.site-footer{background:var(--ink);color:#e9d9c8;padding:2.6rem 1rem 1.4rem;margin-top:3rem}
+.footer-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:1.6rem}
+.site-footer h4{color:#fff;margin:.2rem 0 .7rem}
+.site-footer a{display:block;color:#e9d9c8;margin:.32rem 0;font-size:.94rem}
+.site-footer .logo{display:inline-flex}
+.footer-note{max-width:1180px;margin:1.8rem auto 0;color:#b9a48f;font-size:.86rem}
+.wa-float{position:fixed;right:1rem;bottom:1rem;z-index:60;background:#25d366;color:#fff!important;
+font-weight:800;padding:.7rem 1.1rem;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.hidden{display:none!important}
+.admin-table{overflow-x:auto}.admin-table td{font-size:.9rem;vertical-align:top}
+@media(max-width:860px){
+ .nav-toggle{display:block}
+ .site-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--ink);
+  flex-direction:column;align-items:flex-start;padding:1rem}
+ .site-nav.open{display:flex}
+ .detail-grid,.tool-layout{grid-template-columns:1fr}
+ .footer-grid{grid-template-columns:1fr 1fr}
+ .form .row{grid-template-columns:1fr}
+}
+"""
+
+APP_JS = r"""
+(function(){
+"use strict";
+var T=window.TFB||{};
+function sbHeaders(token){var h={"apikey":T.supabaseKey,"Authorization":"Bearer "+(token||T.supabaseKey),
+"Content-Type":"application/json"};return h;}
+window.TFBApi={
+ headers:sbHeaders,
+ rest:function(path,opts){opts=opts||{};opts.headers=Object.assign(sbHeaders(opts.token),opts.headers||{});
+  delete opts.token;return fetch(T.supabaseUrl+"/rest/v1/"+path,opts);},
+ session:function(){try{return JSON.parse(localStorage.getItem("tfb_session")||"null");}catch(e){return null;}},
+ setSession:function(s){if(s)localStorage.setItem("tfb_session",JSON.stringify(s));
+  else localStorage.removeItem("tfb_session");}
+};
+// mobile nav
+var toggle=document.querySelector("[data-nav-toggle]"),nav=document.querySelector("[data-nav]");
+if(toggle&&nav)toggle.addEventListener("click",function(){nav.classList.toggle("open");});
+// listing search/filter
+var search=document.querySelector("[data-filter-search]"),
+    typeSel=document.querySelector("[data-filter-type]"),
+    count=document.querySelector("[data-result-count]"),
+    cards=[].slice.call(document.querySelectorAll("[data-search]"));
+function applyFilter(){
+ var q=search?search.value.trim().toLowerCase():"",t=typeSel?typeSel.value:"",shown=0;
+ cards.forEach(function(c){
+  var ok=(!q||c.getAttribute("data-search").indexOf(q)>-1)&&
+         (!t||(c.getAttribute("data-type")||"").indexOf(t)>-1);
+  c.classList.toggle("hidden",!ok);if(ok)shown++;});
+ if(count)count.textContent=shown+" of "+cards.length+" shown";
+}
+if(cards.length){if(search)search.addEventListener("input",applyFilter);
+ if(typeSel)typeSel.addEventListener("change",applyFilter);applyFilter();}
+// enquiry forms -> Supabase enquiries table, WhatsApp fallback message
+document.querySelectorAll("[data-enquiry-form]").forEach(function(form){
+ form.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var status=form.querySelector("[data-form-status]"),fd=new FormData(form);
+  var payload={name:fd.get("name"),phone:fd.get("phone"),email:fd.get("email")||null,
+   message:fd.get("message")||"",gym_slug:form.getAttribute("data-gym-slug")||null,
+   source_page:location.pathname,status:"new"};
+  if(status){status.textContent="Sending...";status.className="form-status";}
+  TFBApi.rest("enquiries",{method:"POST",headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+   if(status){status.textContent="Thanks! Your enquiry is in - we will get back to you shortly.";
+    status.className="form-status ok";}form.reset();})
+  .catch(function(){if(status){status.innerHTML="Could not send just now. Please WhatsApp us at "+
+   '<a href="https://wa.me/'+T.whatsapp+'">'+T.whatsappDisplay+"</a> instead.";
+   status.className="form-status err";}});
+ });
+});
+// Live refresh from Supabase so owner edits show without a rebuild.
+// Detail page: [data-gym-detail="<slug>"] with [data-live="field"] nodes.
+var detail=document.querySelector("[data-gym-detail]");
+if(detail){
+ var slug=detail.getAttribute("data-gym-detail");
+ TFBApi.rest("gyms?slug=eq."+encodeURIComponent(slug)+"&select=*")
+ .then(function(r){return r.ok?r.json():[];})
+ .then(function(rows){if(!rows||!rows[0])return;var g=rows[0];
+  document.querySelectorAll("[data-live]").forEach(function(el){
+   var f=el.getAttribute("data-live"),v=g[f];
+   if(v===null||v===undefined||v==="")return;
+   if(f==="price_indication"&&typeof v==="string")el.textContent=v;
+   else if(typeof v==="string")el.textContent=v;});
+  var note=document.querySelector("[data-live-note]");
+  if(note)note.textContent="Listing refreshed live from TheFitBuddies database.";
+ }).catch(function(){});
+}
+// Listing pages: refresh prices/phones on matching cards + append new gyms.
+var listing=document.querySelector("[data-gym-listing]");
+if(listing&&cards.length){
+ var country=listing.getAttribute("data-gym-listing");
+ var q=country?"gyms?country=eq."+encodeURIComponent(country)+"&select=slug,name,area,city,country,type,price_indication,whatsapp&limit=500"
+              :"gyms?select=slug,name,area,city,country,type,price_indication,whatsapp&limit=500";
+ TFBApi.rest(q).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+  if(!rows||!rows.length)return;
+  var known={};cards.forEach(function(c){known[c.getAttribute("data-gym-card")]=c;});
+  var grid=document.querySelector("[data-gym-grid]");
+  rows.forEach(function(g){
+   var card=known[g.slug];
+   if(card&&g.price_indication){var p=card.querySelector(".card-price");
+    if(p){p.textContent=g.price_indication;p.classList.remove("ask");}}
+   else if(!card&&grid){
+    var cs=(g.country||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    var art=document.createElement("article");art.className="card gym-card";
+    art.setAttribute("data-search",(g.name+" "+(g.area||"")+" "+(g.city||"")).toLowerCase());
+    art.setAttribute("data-type",(g.type||"").toLowerCase());
+    art.setAttribute("data-gym-card",g.slug);
+    art.innerHTML='<div class="card-body"><h3><a href="/gyms-in-'+cs+"/"+g.slug+'/">'+
+     g.name.replace(/</g,"&lt;")+'</a></h3><p class="card-place">'+
+     ((g.area||g.city||"")+" · "+(g.country||"")).replace(/</g,"&lt;")+
+     '</p><p class="card-price">'+(g.price_indication||"Price on request - ask on WhatsApp")
+     .replace(/</g,"&lt;")+'</p><p class="card-meta">New listing</p></div>';
+    grid.appendChild(art);cards.push(art);}
+  });
+  applyFilter();
+ }).catch(function(){});
+}
+})();
+"""
+
+PORTAL_JS = r"""
+(function(){
+"use strict";
+var T=window.TFB||{},A=window.TFBApi;
+function $(s,r){return (r||document).querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function setStatus(el,msg,ok){if(!el)return;el.textContent=msg;
+ el.className="form-status "+(ok?"ok":"err");}
+function token(){var s=A.session();return s&&s.access_token;}
+function user(){var s=A.session();return s&&s.user;}
+function authPost(path,body){
+ return fetch(T.supabaseUrl+"/auth/v1/"+path,{method:"POST",
+  headers:{"apikey":T.supabaseKey,"Content-Type":"application/json"},
+  body:JSON.stringify(body)}).then(function(r){
+   return r.json().catch(function(){return {};}).then(function(j){
+    if(!r.ok)throw new Error(j.msg||j.message||j.error_description||("HTTP "+r.status));
+    return j;});});}
+function signIn(email,password){
+ return authPost("token?grant_type=password",{email:email,password:password})
+ .then(function(j){A.setSession(j);return j;});}
+function signUp(email,password){
+ return authPost("signup",{email:email,password:password}).then(function(j){
+  if(j.access_token)A.setSession(j);return j;});}
+function signOut(){A.setSession(null);location.href="/owner-login/";}
+window.TFBAuth={signIn:signIn,signUp:signUp,signOut:signOut,user:user,token:token};
+document.querySelectorAll("[data-signout]").forEach(function(b){
+ b.addEventListener("click",signOut);});
+
+// ---- login / signup form
+var loginForm=$("[data-login-form]");
+if(loginForm){
+ if(user()){var st=$("[data-form-status]",loginForm);
+  setStatus(st,"You are signed in as "+user().email+". Go to your dashboard.",true);}
+ loginForm.addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(loginForm),st=$("[data-form-status]",loginForm);
+  setStatus(st,"Signing in...",true);
+  signIn(fd.get("email"),fd.get("password"))
+  .then(function(){location.href="/owner-dashboard/";})
+  .catch(function(e){setStatus(st,"Sign-in failed: "+e.message,false);});});
+ var su=$("[data-signup-btn]",loginForm);
+ if(su)su.addEventListener("click",function(){
+  var fd=new FormData(loginForm),st=$("[data-form-status]",loginForm);
+  if(!fd.get("email")||!fd.get("password")){setStatus(st,"Enter email and password first.",false);return;}
+  setStatus(st,"Creating account...",true);
+  signUp(fd.get("email"),fd.get("password")).then(function(j){
+   if(j.access_token)location.href="/owner-dashboard/";
+   else setStatus(st,"Account created. Check your email to confirm, then sign in.",true);
+  }).catch(function(e){setStatus(st,"Sign-up failed: "+e.message,false);});});
+}
+
+// ---- claim form -> claims table
+var claimForm=$("[data-claim-form]");
+if(claimForm){
+ var params=new URLSearchParams(location.search);
+ if(params.get("gym")){var gi=$('[name="gym_slug"]',claimForm);
+  if(gi)gi.value=params.get("gym");}
+ claimForm.addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(claimForm),st=$("[data-form-status]",claimForm),u=user();
+  var payload={gym_slug:fd.get("gym_slug"),claimant_name:fd.get("name"),claimant_phone:fd.get("phone"),
+   claimant_email:fd.get("email"),message:fd.get("message")||"",verification_method:"official phone/Instagram/email",status:"pending"};
+  setStatus(st,"Submitting claim...",true);
+  A.rest("claims",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+   setStatus(st,"Claim received. We verify ownership and reply on WhatsApp/email.",true);
+   claimForm.reset();})
+  .catch(function(e){setStatus(st,"Could not submit ("+e.message+"). WhatsApp us at "+
+   T.whatsappDisplay+" and we will process it manually.",false);});});
+}
+
+// ---- list-your-gym / area-rep application -> enquiries table
+document.querySelectorAll("[data-listing-form]").forEach(function(form){
+ form.addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(form),st=$("[data-form-status]",form),lines=[];
+  fd.forEach(function(v,k){if(v)lines.push(k+": "+v);});
+  var payload={name:fd.get("name")||fd.get("gym_name")||"",phone:fd.get("phone")||"",
+   email:fd.get("email")||null,message:lines.join("\n"),
+   gym_slug:null,source:location.pathname,status:"new"};
+  setStatus(st,"Sending...",true);
+  A.rest("enquiries",{method:"POST",token:token(),headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+   setStatus(st,"Received! We will review and get back to you.",true);form.reset();})
+  .catch(function(e){setStatus(st,"Could not send ("+e.message+"). WhatsApp "+
+   T.whatsappDisplay+" instead.",false);});});
+});
+
+// ---- owner dashboard
+var dash=$("[data-owner-dashboard]");
+if(dash){
+ var u=user();
+ if(!u){dash.innerHTML='<div class="panel"><h2>Please sign in</h2><p>'+
+  '<a class="btn" href="/owner-login/">Owner login</a></p></div>';}
+ else{
+  $("#dash-user").textContent=u.email;
+  var queries=["gyms?claimed_by=eq."+u.id+"&select=*"];
+  (function tryQ(i){
+   if(i>=queries.length){renderGyms([]);return;}
+   A.rest(queries[i],{token:token()}).then(function(r){
+    if(!r.ok)throw 0;return r.json();})
+   .then(function(rows){if(rows&&rows.length)renderGyms(rows);else tryQ(i+1);})
+   .catch(function(){tryQ(i+1);});
+  })(0);
+  // my claims
+  A.rest("claims?claimant_email=eq."+encodeURIComponent(u.email)+"&select=*&order=created_at.desc",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var el=$("#my-claims");if(!el)return;
+   el.innerHTML=rows.length?rows.map(function(c){
+    return "<tr><td>"+esc(c.gym_slug)+"</td><td>"+esc(c.status)+"</td><td>"+
+     esc((c.created_at||"").slice(0,10))+"</td></tr>";}).join("")
+    :'<tr><td colspan="3">No claims yet. <a href="/claim-your-gym/">Claim your gym</a></td></tr>';
+  }).catch(function(){});
+ }
+ function renderGyms(gyms){
+  var el=$("#my-gyms");if(!el)return;
+  if(!gyms.length){el.innerHTML='<div class="panel"><p>No gym is linked to your account yet. '+
+   'If you own a listed gym, <a href="/claim-your-gym/">claim it</a> - once approved it '+
+   'appears here for editing. New gym? <a href="/list-your-gym/">List it free</a>.</p></div>';return;}
+  el.innerHTML=gyms.map(function(g,i){
+   return '<form class="panel form" data-gym-edit="'+esc(g.slug)+'" style="margin-bottom:1rem">'+
+   "<h3>"+esc(g.name)+"</h3>"+
+   '<div class="row"><label>Phone<input name="phone" value="'+esc(g.phone||"")+'"></label>'+
+   '<label>WhatsApp<input name="whatsapp" value="'+esc(g.whatsapp||"")+'"></label></div>'+
+   '<label>Address<input name="address" value="'+esc(g.address||"")+'"></label>'+
+   '<div class="row"><label>Instagram<input name="instagram" value="'+esc(g.instagram||"")+'"></label>'+
+   '<label>Website<input name="website" value="'+esc(g.website||"")+'"></label></div>'+
+   '<label>Price indication<input name="price_indication" value="'+esc(g.price_indication||"")+
+   '" placeholder="e.g. BHD 20/month"></label>'+
+   '<button class="btn" type="submit">Save changes</button>'+
+   '<p class="form-status" data-form-status></p></form>';}).join("");
+  el.querySelectorAll("[data-gym-edit]").forEach(function(form){
+   form.addEventListener("submit",function(ev){ev.preventDefault();
+    var fd=new FormData(form),st=$("[data-form-status]",form),patch={};
+    ["phone","whatsapp","address","instagram","website","price_indication"]
+     .forEach(function(k){patch[k]=fd.get(k)||null;});
+    setStatus(st,"Saving...",true);
+    A.rest("gyms?slug=eq."+encodeURIComponent(form.getAttribute("data-gym-edit")),
+     {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+      body:JSON.stringify(patch)})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+     setStatus(st,"Saved. Your public listing updates live.",true);})
+    .catch(function(e){setStatus(st,"Save failed: "+e.message,false);});});});
+ }
+}
+
+// ---- admin
+var admin=$("[data-admin]");
+if(admin){
+ var au=user();
+ if(!au){admin.innerHTML='<div class="panel"><h2>Admin sign-in required</h2>'+
+  '<p><a class="btn" href="/owner-login/">Sign in</a></p></div>';}
+ else{
+  $("#admin-user").textContent=au.email;
+  function loadClaims(){
+   A.rest("claims?select=*&order=created_at.desc&limit=100",{token:token()})
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+   .then(function(rows){
+    $("#admin-claims").innerHTML=rows.length?rows.map(function(c){
+     return "<tr><td>"+esc(c.gym_slug)+"</td><td>"+esc(c.claimant_name)+"<br>"+esc(c.claimant_phone)+
+      "<br>"+esc(c.claimant_email)+"</td><td>"+esc(c.message)+"</td><td>"+esc(c.status)+"</td>"+
+      '<td><button class="btn btn-small" data-claim-approve="'+esc(c.id)+'">Approve</button> '+
+      '<button class="btn btn-small btn-ghost" data-claim-reject="'+esc(c.id)+'">Reject</button></td></tr>';
+    }).join(""):'<tr><td colspan="5">No claims.</td></tr>';
+    bindClaimButtons();
+   }).catch(function(e){$("#admin-claims").innerHTML=
+    '<tr><td colspan="5">Could not load claims: '+esc(e.message)+
+    " (admin RLS policy may not grant access yet)</td></tr>";});
+  }
+  function bindClaimButtons(){
+   document.querySelectorAll("[data-claim-approve],[data-claim-reject]").forEach(function(b){
+    b.addEventListener("click",function(){
+     var approve=b.hasAttribute("data-claim-approve");
+     var id=b.getAttribute(approve?"data-claim-approve":"data-claim-reject");
+     A.rest("claims?id=eq."+encodeURIComponent(id),
+      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify({status:approve?"approved":"rejected"})})
+     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);loadClaims();})
+     .catch(function(e){alert("Update failed: "+e.message);});});});
+  }
+  loadClaims();
+  A.rest("enquiries?select=*&order=created_at.desc&limit=50",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var el=$("#admin-enquiries");if(!el)return;
+   el.innerHTML=rows.length?rows.map(function(e){
+    return "<tr><td>"+esc((e.created_at||"").slice(0,10))+"</td><td>"+esc(e.name)+
+     "<br>"+esc(e.phone)+"</td><td>"+esc(e.gym_slug||e.source)+"</td><td>"+
+     esc(e.message)+"</td><td>"+esc(e.status)+"</td></tr>";}).join("")
+    :'<tr><td colspan="5">No enquiries.</td></tr>';}).catch(function(){});
+  A.rest("profiles?select=*&limit=100",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var el=$("#admin-profiles");if(!el)return;
+   el.innerHTML=rows.length?rows.map(function(p){
+    return "<tr><td>"+esc(p.email||p.id)+"</td><td>"+esc(p.role||"")+"</td><td>"+
+     esc(p.scope_area||p.scope_city||p.scope_country||"")+'</td><td><select data-role-for="'+esc(p.id)+'">'+
+     ["gym_owner","area_rep","admin"].map(function(r){
+      return '<option'+(p.role===r?" selected":"")+">"+r+"</option>";}).join("")+
+     "</select></td></tr>";}).join("")
+    :'<tr><td colspan="4">No profiles visible.</td></tr>';
+   el.querySelectorAll("[data-role-for]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+     A.rest("profiles?id=eq."+encodeURIComponent(sel.getAttribute("data-role-for")),
+      {method:"PATCH",token:token(),headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify({role:sel.value})})
+     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+      alert("Role updated to "+sel.value);})
+     .catch(function(e){alert("Role update failed: "+e.message);});});});
+  }).catch(function(){});
+ }
+}
+
+// ---- area rep portal: show profile + gyms in assigned area
+var rep=$("[data-area-rep]");
+if(rep){
+ var ru=user(),info=$("#rep-info");
+ if(!ru){if(info)info.innerHTML='Please <a href="/owner-login/">sign in</a> with your area-rep account.';}
+ else{
+  A.rest("profiles?id=eq."+ru.id+"&select=*",{token:token()})
+  .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+   var p=rows&&rows[0];
+   if(info)info.innerHTML="Signed in as <b>"+esc(ru.email)+"</b>"+
+    (p?(" &middot; role: "+esc(p.role||"-")+" &middot; area: "+esc(p.scope_area||p.scope_city||"not assigned"))
+      :" &middot; no profile row yet - ask admin to assign your area.");
+   if(p&&(p.scope_area||p.scope_city)){
+    A.rest("gyms?area=eq."+encodeURIComponent(p.scope_area||p.scope_city)+
+     "&select=slug,name,area,country,verification_status&limit=200",{token:token()})
+    .then(function(r){return r.ok?r.json():[];}).then(function(gyms){
+     var el=$("#rep-gyms");if(!el)return;
+     el.innerHTML=gyms.length?gyms.map(function(g){
+      return "<tr><td>"+esc(g.name)+"</td><td>"+esc(g.area)+"</td><td>"+
+       esc(g.verification_status||"")+"</td></tr>";}).join("")
+      :'<tr><td colspan="3">No gyms in your area yet.</td></tr>';}).catch(function(){});
+   }
+  }).catch(function(){});
+ }
+}
+})();
+"""
+
+TOOLS_JS = r"""
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s);}
+function num(form,name){var el=form.elements[name];return el?parseFloat(el.value):NaN;}
+function val(form,name){var el=form.elements[name];return el?el.value:"";}
+function out(html){var el=$("[data-tool-result]");if(el)el.innerHTML=html;}
+function r1(x){return Math.round(x*10)/10;}
+function r0(x){return Math.round(x);}
+var tool=document.body.getAttribute("data-tool")||
+ (document.querySelector("[data-tool]")||{}).getAttribute&&
+ document.querySelector("[data-tool]").getAttribute("data-tool");
+var form=$("[data-tool-form]");
+function onCalc(fn){if(form)form.addEventListener("submit",function(e){
+ e.preventDefault();fn(form);});}
+function bmrCalc(sex,w,h,a){return sex==="female"?10*w+6.25*h-5*a-161:10*w+6.25*h-5*a+5;}
+var ACT={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,athlete:1.9};
+
+if(tool==="bmi")onCalc(function(f){
+ var w=num(f,"weight"),h=num(f,"height")/100;if(!w||!h)return out("Enter weight and height.");
+ var bmi=w/(h*h),cat=bmi<18.5?"Underweight":bmi<25?"Healthy range":bmi<30?"Overweight":"Obese range";
+ var lo=r1(18.5*h*h),hi=r1(24.9*h*h);
+ out('<p class="big">'+r1(bmi)+'</p><p><b>'+cat+'</b></p><p>Healthy weight range for your height: '+
+  lo+"-"+hi+' kg. BMI is a screening estimate - muscular people can score high with low body fat. '+
+  'Pair it with our <a href="/body-fat-calculator/">body fat calculator</a>.</p>');});
+
+if(tool==="bmr")onCalc(function(f){
+ var b=bmrCalc(val(f,"sex"),num(f,"weight"),num(f,"height"),num(f,"age"));
+ if(!b)return out("Fill all fields.");
+ out('<p class="big">'+r0(b)+' kcal/day</p><p>That is what your body burns at complete rest '+
+  '(Mifflin-St Jeor). Multiply by activity for maintenance: sedentary '+r0(b*1.2)+
+  ', moderate training '+r0(b*1.55)+', very active '+r0(b*1.725)+
+  ' kcal. See the <a href="/tdee-calculator/">TDEE calculator</a> for targets.</p>');});
+
+if(tool==="tdee")onCalc(function(f){
+ var b=bmrCalc(val(f,"sex"),num(f,"weight"),num(f,"height"),num(f,"age"));
+ var t=b*(ACT[val(f,"activity")]||1.55),goal=val(f,"goal");
+ var target=goal==="lose"?t-500:goal==="gain"?t+300:t;
+ var protein=r0(num(f,"weight")*(goal==="lose"?2.2:1.8));
+ var fat=r0(target*0.25/9),carbs=r0((target-protein*4-fat*9)/4);
+ out('<p class="big">'+r0(t)+' kcal</p><p>Maintenance (TDEE). Your target: <b>'+r0(target)+
+  ' kcal/day</b></p><table><tr><th>Protein</th><td>'+protein+' g</td></tr>'+
+  '<tr><th>Carbs</th><td>'+carbs+' g</td></tr><tr><th>Fat</th><td>'+fat+' g</td></tr></table>'+
+  '<p>Adjust by 100-150 kcal after 2 weeks based on your weight trend.</p>');});
+
+if(tool==="protein")onCalc(function(f){
+ var w=num(f,"weight"),goal=val(f,"goal");
+ var per={general:1.2,active:1.6,muscle:2.0,fatloss:2.2,athlete:2.4}[goal]||1.6;
+ out('<p class="big">'+r0(w*per)+' g/day</p><p>Based on '+per+' g per kg bodyweight. '+
+  'Spread it over 3-4 meals ('+r0(w*per/4)+'-'+r0(w*per/3)+' g each) for best muscle protein synthesis. '+
+  'Read our <a href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">protein guide</a>.</p>');});
+
+if(tool==="water")onCalc(function(f){
+ var w=num(f,"weight"),act=num(f,"activity")||0,climate=val(f,"climate");
+ var base=w*35+act*12;if(climate==="hot")base*=1.15;if(climate==="veryhot")base*=1.3;
+ out('<p class="big">'+r1(base/1000)+' litres/day</p><p>About '+r0(base/250)+
+  ' glasses (250 ml). Hot GCC summers and hard training push needs up - drink to thirst, '+
+  'keep urine pale yellow, and add electrolytes on long sweaty sessions.</p>');});
+
+if(tool==="bodyfat")onCalc(function(f){
+ var sex=val(f,"sex"),h=num(f,"height"),neck=num(f,"neck"),waist=num(f,"waist"),hip=num(f,"hip");
+ var bf;
+ if(sex==="female"){if(!hip)return out("Enter hip measurement.");
+  bf=495/(1.29579-0.35004*Math.log10(waist+hip-neck)+0.22100*Math.log10(h))-450;}
+ else bf=495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(h))-450;
+ if(!isFinite(bf))return out("Check your measurements.");
+ var cat=sex==="female"?(bf<14?"Essential":bf<21?"Athletic":bf<25?"Fitness":bf<32?"Average":"High")
+                       :(bf<6?"Essential":bf<14?"Athletic":bf<18?"Fitness":bf<25?"Average":"High");
+ out('<p class="big">'+r1(bf)+'%</p><p><b>'+cat+'</b> (US Navy circumference method). '+
+  'Treat it as a trend tool: measure the same way, same time of day, weekly.</p>');});
+
+if(tool==="fatloss")onCalc(function(f){
+ var cur=num(f,"weight"),goal=num(f,"goal"),rate=parseFloat(val(f,"rate"));
+ if(goal>=cur)return out("Goal weight should be below current weight for fat loss.");
+ var kg=cur-goal,weeks=kg/(cur*rate/100),deficit=r0(cur*rate/100*7700/7);
+ out('<p class="big">'+r0(weeks)+' weeks</p><p>Losing '+r1(kg)+' kg at '+rate+
+  '% bodyweight/week needs roughly a <b>'+deficit+' kcal/day</b> deficit. '+
+  'Keep protein high (2-2.2 g/kg) and lift 3-4x/week to protect muscle. '+
+  'Expect plateaus - judge by 2-week averages.</p>');});
+
+if(tool==="musclegain")onCalc(function(f){
+ var w=num(f,"weight"),level=val(f,"level"),months=num(f,"months")||6;
+ var rate={beginner:0.01,intermediate:0.005,advanced:0.0025}[level]||0.005;
+ var gain=w*rate*months;
+ out('<p class="big">+'+r1(gain)+' kg</p><p>Realistic lean gain over '+months+
+  ' months for a '+level+' trainee (about '+r1(w*rate)+' kg/month of mostly muscle with a '+
+  'small surplus of 200-300 kcal, protein ~1.8-2 g/kg and progressive overload). '+
+  'Faster scale gains are mostly fat - slow and steady wins.</p>');});
+
+if(tool==="sleep")onCalc(function(f){
+ var need=num(f,"need")||8,actual=num(f,"actual"),nights=num(f,"nights")||7;
+ var debt=Math.max(0,(need-actual))*nights;
+ out('<p class="big">'+r1(debt)+' hours</p><p>Your weekly sleep debt. '+
+  (debt===0?"You are fully rested - keep it up.":
+   "Recover by adding 30-60 minutes a night and one longer catch-up sleep; "+
+   "avoid trying to repay it all in one night. Chronic debt blunts fat loss, "+
+   "muscle gain, hunger control and training performance.")+'</p>');});
+
+if(tool==="fasting")onCalc(function(f){
+ var protocol=val(f,"protocol"),wake=val(f,"wake")||"07:00";
+ var fastH={"16:8":16,"18:6":18,"14:10":14,"20:4":20}[protocol]||16;
+ var parts=wake.split(":"),start=(+parts[0])*60+(+parts[1])+60; // first meal 1h after wake
+ var end=start+(24-fastH)*60;
+ function fmt(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60;
+  return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm;}
+ out('<p class="big">'+fmt(start)+' - '+fmt(end)+'</p><p>Your '+protocol+
+  ' eating window (first meal 1 hour after waking). Outside it: water, black coffee/tea. '+
+  'Break the fast with protein. Fasting is a scheduling tool - total calories and protein still decide results.</p>');});
+
+if(tool==="1rm")onCalc(function(f){
+ var w=num(f,"weight"),reps=num(f,"reps");
+ var one=w*(1+reps/30);
+ var rows=[100,95,90,85,80,75,70,65,60].map(function(p){
+  return "<tr><td>"+p+"%</td><td>"+r1(one*p/100)+" kg</td></tr>";}).join("");
+ out('<p class="big">'+r1(one)+' kg</p><p>Estimated one-rep max (Epley). Training loads:</p>'+
+  "<table>"+rows+"</table><p>Estimates get less accurate above ~10 reps.</p>");});
+
+if(tool==="split")onCalc(function(f){
+ var days=+val(f,"days"),goal=val(f,"goal");
+ var plans={2:["Full body A (squat focus)","Full body B (hinge focus)"],
+  3:["Push","Pull","Legs"],4:["Upper (strength)","Lower (strength)","Upper (volume)","Lower (volume)"],
+  5:["Push","Pull","Legs","Upper","Arms + weak points"],
+  6:["Push","Pull","Legs","Push","Pull","Legs"]};
+ var plan=plans[days]||plans[3];
+ var note=goal==="strength"?"Main lift 3-5 reps, accessories 6-10.":
+          goal==="fatloss"?"8-15 reps, short rests, finish with 10 min conditioning.":
+          "6-12 reps, 2-3 min rests, add weight or reps weekly.";
+ out("<ol>"+plan.map(function(d){return "<li><b>"+d+"</b></li>";}).join("")+"</ol><p>"+note+
+  ' Need a place to train? <a href="/find-my-gym/">Find your gym</a>.</p>');});
+
+var EXERCISES={
+ chest:["Barbell bench press","Incline dumbbell press","Push-ups","Cable fly","Dips"],
+ back:["Deadlift","Pull-ups / lat pulldown","Barbell row","Seated cable row","Face pulls"],
+ legs:["Squat","Romanian deadlift","Leg press","Walking lunges","Calf raises"],
+ shoulders:["Overhead press","Lateral raises","Rear-delt fly","Arnold press","Shrugs"],
+ arms:["Barbell curl","Incline dumbbell curl","Triceps pushdown","Overhead extension","Hammer curls"],
+ core:["Plank","Hanging leg raises","Cable crunch","Dead bug","Russian twists"],
+ glutes:["Hip thrust","Bulgarian split squat","Cable kickback","Glute bridge","Sumo deadlift"]};
+if(tool==="exercise-builder")onCalc(function(f){
+ var muscle=val(f,"muscle"),level=val(f,"level");
+ var list=EXERCISES[muscle]||EXERCISES.chest;
+ var sets=level==="beginner"?"2-3 sets x 8-12":level==="advanced"?"4-5 sets x 6-12":"3-4 sets x 8-12";
+ out("<ol>"+list.map(function(e){return "<li><b>"+e+"</b> - "+sets+"</li>";}).join("")+
+  "</ol><p>Rest 60-120s between sets. Add a rep or a little weight each week.</p>");});
+
+if(tool==="home-workout")onCalc(function(f){
+ var mins=+val(f,"minutes"),level=val(f,"level"),focus=val(f,"focus");
+ var moves={full:["Squats","Push-ups","Glute bridge","Plank","Mountain climbers"],
+  upper:["Push-ups","Pike push-ups","Chair dips","Superman pulls","Plank shoulder taps"],
+  lower:["Squats","Reverse lunges","Glute bridge","Calf raises","Wall sit"],
+  cardio:["Jumping jacks","High knees","Burpees (or step-backs)","Mountain climbers","Skater hops"]}[focus];
+ var rounds=mins<=15?2:mins<=30?3:4;
+ var work=level==="beginner"?"30s work / 30s rest":level==="advanced"?"50s work / 10s rest":"40s work / 20s rest";
+ out('<p class="big">'+rounds+' rounds</p><p>'+work+" per move:</p><ol>"+
+  moves.map(function(m){return "<li>"+m+"</li>";}).join("")+
+  '</ol><p>Use the <a href="/fitpulse-timer/">FitPulse timer</a> to run it.</p>');});
+
+if(tool==="warmup")onCalc(function(f){
+ var focus=val(f,"focus"),mins=+val(f,"minutes");
+ var warm={full:["2 min brisk walk / bike","Arm circles + band pull-aparts","Bodyweight squats x10","Hip openers","Inchworms x5"],
+  upper:["Band pull-aparts x15","Arm circles","Scap push-ups x10","Light cable rows","Empty-bar press x10"],
+  lower:["2 min bike","Leg swings","Bodyweight squats x12","Glute bridges x12","Walking lunges x8/leg"],
+  recovery:["5 min easy walk","Box breathing 4-4-4-4","Cat-cow x8","90/90 hip switches","Full-body stretch, 30s each"]}[focus];
+ out("<ol>"+warm.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ol><p>About "+mins+
+  " minutes. Warm up to raise temperature and rehearse the movement - not to fatigue.</p>");});
+
+function quizScore(f,names){
+ var total=0,max=0;
+ names.forEach(function(n){var el=f.elements[n];if(el){total+=+el.value;max+=3;}});
+ return {total:total,max:max,pct:max?Math.round(total/max*100):0};}
+if(tool==="gym-readiness")onCalc(function(f){
+ var s=quizScore(f,["q1","q2","q3","q4","q5"]);
+ var verdict=s.pct>=80?"Ready. Pick a gym and start this week.":
+  s.pct>=55?"Almost there - a trial week will settle it.":
+  "Start small: home workouts + daily walks for 2 weeks, then join.";
+ out('<p class="big">'+s.pct+'%</p><p><b>'+verdict+'</b></p><p>'+
+  '<a href="/find-my-gym/">Find a gym near you</a> or try the '+
+  '<a href="/home-workout/">home workout planner</a>.</p>');});
+if(tool==="daily-check")onCalc(function(f){
+ var s=quizScore(f,["sleep","energy","soreness","mood","hydration"]);
+ var verdict=s.pct>=75?"Green light - train as planned.":
+  s.pct>=50?"Amber - train, but cut volume/intensity ~30%.":
+  "Red - rest, walk, hydrate, sleep. Tomorrow will be better.";
+ out('<p class="big">'+s.pct+'%</p><p><b>'+verdict+'</b></p>');});
+
+if(tool==="fitpulse"){
+ var display=$("[data-timer-display]"),phaseEl=$("[data-timer-phase]");
+ var timer=null,state=null;
+ function beep(freq,dur){try{var ctx=beep.ctx||(beep.ctx=new(window.AudioContext||window.webkitAudioContext)());
+  var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq||880;
+  o.connect(g);g.connect(ctx.destination);g.gain.value=0.15;o.start();
+  setTimeout(function(){o.stop();},dur||180);}catch(e){}}
+ function fmt(s){var m=Math.floor(s/60),ss=s%60;return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss;}
+ function buildQueue(f){
+  var mode=val(f,"mode"),rounds=+val(f,"rounds")||8,
+      work=+num(f,"work")||20,rest=+num(f,"rest")||10,q=[];
+  if(mode==="emom"){for(var i=1;i<=rounds;i++)q.push({label:"EMOM minute "+i,secs:60});}
+  else if(mode==="amrap"){q.push({label:"AMRAP - as many rounds as possible",secs:rounds*60});}
+  else{for(var r=1;r<=rounds;r++){q.push({label:"Work - round "+r,secs:work});
+        if(r<rounds)q.push({label:"Rest",secs:rest});}}
+  return q;}
+ function tick(){
+  if(!state)return;
+  if(state.left<=0){
+   state.idx++;
+   if(state.idx>=state.queue.length){stop("Done! Great work.");beep(1320,400);return;}
+   state.left=state.queue[state.idx].secs;beep(880,200);}
+  if(display)display.textContent=fmt(state.left);
+  if(phaseEl)phaseEl.textContent=state.queue[state.idx].label;
+  state.left--;}
+ function stop(msg){if(timer)clearInterval(timer);timer=null;state=null;
+  if(phaseEl)phaseEl.textContent=msg||"Ready";
+  if(display)display.textContent="00:00";}
+ onCalc(function(f){stop();state={queue:buildQueue(f),idx:0,left:0};
+  state.left=state.queue[0].secs;beep(660,150);tick();timer=setInterval(tick,1000);});
+ var pauseBtn=$("[data-timer-pause]"),resetBtn=$("[data-timer-reset]");
+ if(pauseBtn)pauseBtn.addEventListener("click",function(){
+  if(timer){clearInterval(timer);timer=null;pauseBtn.textContent="Resume";}
+  else if(state){timer=setInterval(tick,1000);pauseBtn.textContent="Pause";}});
+ if(resetBtn)resetBtn.addEventListener("click",function(){stop("Ready");});
+}
+
+if(tool==="find-my-gym"){
+ var results=$("[data-gym-results]"),gyms=[];
+ fetch("/assets/gyms.json").then(function(r){return r.json();}).then(function(d){
+  gyms=d;render(gyms.slice(0,24));}).catch(function(){
+  if(results)results.innerHTML="<p>Could not load gym list. Browse <a href='/gyms-in-bahrain/'>gyms in Bahrain</a>.</p>";});
+ function render(list){
+  if(!results)return;
+  results.innerHTML=list.length?list.map(function(g){
+   return '<article class="card"><div class="card-body"><h3><a href="'+g.url+'">'+g.name+
+    '</a></h3><p class="card-place">'+g.place+"</p><p class='card-price'>"+
+    (g.price||"Price on request - ask on WhatsApp")+"</p></div></article>";}).join("")
+   :"<p>No gyms match - try widening your filters.</p>";
+  var c=$("[data-result-count]");if(c)c.textContent=list.length+" gyms";}
+ onCalc(function(f){
+  var country=val(f,"country"),type=val(f,"type"),q=(val(f,"query")||"").toLowerCase();
+  render(gyms.filter(function(g){
+   return(!country||g.country===country)&&(!type||g.type.toLowerCase().indexOf(type)>-1)&&
+    (!q||(g.name+" "+g.place).toLowerCase().indexOf(q)>-1);}).slice(0,60));});
+}
+
+var FOODS=[
+["Chicken breast (cooked)",165,31,"nonveg"],["Egg (whole)",143,13,"nonveg"],
+["Whey protein (scoop)",120,24,"veg"],["Greek yogurt",97,9,"veg"],
+["Paneer",265,18,"veg"],["Tofu",76,8,"veg"],["Lentils / dal (cooked)",116,9,"veg"],
+["Chickpeas (cooked)",164,9,"veg"],["Soya chunks (dry)",345,52,"veg"],
+["Tuna (canned in water)",132,28,"nonveg"],["Salmon",208,20,"nonveg"],
+["Lean beef",250,26,"nonveg"],["Milk (whole)",61,3.2,"veg"],["Cottage cheese",98,11,"veg"],
+["Peanut butter",588,25,"veg"],["Almonds",579,21,"veg"],["Oats (dry)",389,17,"veg"],
+["White rice (cooked)",130,2.7,"veg"],["Brown rice (cooked)",112,2.6,"veg"],
+["Whole wheat bread",247,13,"veg"],["Banana",89,1.1,"veg"],["Apple",52,0.3,"veg"],
+["Dates",282,2.5,"veg"],["Hummus",166,8,"veg"],["Avocado",160,2,"veg"],
+["Sweet potato",86,1.6,"veg"],["Potato",77,2,"veg"],["Quinoa (cooked)",120,4.4,"veg"],
+["Pasta (cooked)",158,5.8,"veg"],["Cheddar cheese",402,25,"veg"],
+["Protein bar (typical)",350,30,"veg"],["Shrimp",99,24,"nonveg"],
+["Turkey breast",135,30,"nonveg"],["Kidney beans (cooked)",127,8.7,"veg"],
+["Edamame",121,11,"veg"],["Skyr",63,11,"veg"],["Labneh",150,6,"veg"],
+["Falafel",333,13,"veg"],["Chicken shawarma wrap",550,35,"nonveg"],
+["Grilled fish (hamour)",120,22,"nonveg"],["Mutton (lean, cooked)",294,25,"nonveg"]];
+if(tool==="food-explorer"){
+ var res=$("[data-food-results]");
+ function renderFoods(list){
+  if(!res)return;
+  res.innerHTML="<table><tr><th>Food (per 100g)</th><th>kcal</th><th>Protein</th><th>Type</th></tr>"+
+   list.map(function(f){return "<tr><td>"+f[0]+"</td><td>"+f[1]+"</td><td>"+f[2]+
+    " g</td><td>"+(f[3]==="veg"?"Vegetarian":"Non-veg")+"</td></tr>";}).join("")+"</table>"+
+   '<p class="fine">Typical values - check labels for exact numbers.</p>';}
+ renderFoods(FOODS);
+ onCalc(function(f){
+  var q=(val(f,"query")||"").toLowerCase(),type=val(f,"type"),sort=val(f,"sort");
+  var list=FOODS.filter(function(x){return(!q||x[0].toLowerCase().indexOf(q)>-1)&&
+   (!type||x[3]===type);});
+  if(sort==="protein")list=list.slice().sort(function(a,b){return b[2]-a[2];});
+  if(sort==="calories")list=list.slice().sort(function(a,b){return a[1]-b[1];});
+  renderFoods(list);});
+}
+
+if(tool==="meal-planner")onCalc(function(f){
+ var kcal=num(f,"calories")||2000,protein=num(f,"protein")||150,diet=val(f,"diet");
+ var veg=diet==="veg";
+ var meals=[
+  ["Breakfast",0.25,veg?"Greek yogurt / paneer bhurji + oats + banana":"Eggs (3) + oats + banana"],
+  ["Lunch",0.35,veg?"Dal + rice + sabzi + curd, or tofu stir-fry + quinoa":
+                    "Grilled chicken / fish + rice + salad + hummus"],
+  ["Snack",0.15,veg?"Whey shake + handful of almonds":"Whey shake + dates"],
+  ["Dinner",0.25,veg?"Soya chunks / chickpea curry + roti + vegetables":
+                    "Lean beef / tuna / chicken + potato + vegetables"]];
+ out("<table><tr><th>Meal</th><th>kcal</th><th>Protein</th><th>Idea</th></tr>"+
+  meals.map(function(m){return "<tr><td><b>"+m[0]+"</b></td><td>"+r0(kcal*m[1])+
+   "</td><td>"+r0(protein*m[1])+" g</td><td>"+m[2]+"</td></tr>";}).join("")+
+  "</table><p>Swap any meal for an equal-protein alternative from the "+
+  '<a href="/food-explorer/">Food Explorer</a>. Hit protein first, calories second.</p>');});
+
+if(tool==="fitquest"){
+ var QUESTS=["Walk 8,000 steps","Train: full-body session","Hit your protein target",
+  "No sugary drinks today","Sleep 7.5+ hours","10 min mobility / stretching",
+  "Train: push or upper body","Meal-prep tomorrow's lunch","Walk 10,000 steps",
+  "Train: legs","Try a new high-protein recipe","Active recovery: swim or cycle",
+  "Train: pull or full body","Plan next week's training"];
+ var listEl=$("[data-quest-list]");
+ function renderQuests(){
+  var done={};try{done=JSON.parse(localStorage.getItem("tfb_quest")||"{}");}catch(e){}
+  if(!listEl)return;
+  listEl.innerHTML=QUESTS.map(function(q,i){
+   return '<label style="display:block;padding:.45rem 0"><input type="checkbox" data-quest="'+i+
+    '"'+(done[i]?" checked":"")+"> Day "+(i+1)+": "+q+"</label>";}).join("")+
+   '<p><b>'+Object.keys(done).filter(function(k){return done[k];}).length+" / "+QUESTS.length+
+   " quests complete</b></p>";
+  listEl.querySelectorAll("[data-quest]").forEach(function(cb){
+   cb.addEventListener("change",function(){
+    var d={};try{d=JSON.parse(localStorage.getItem("tfb_quest")||"{}");}catch(e){}
+    d[cb.getAttribute("data-quest")]=cb.checked;
+    localStorage.setItem("tfb_quest",JSON.stringify(d));renderQuests();});});}
+ renderQuests();
+}
+
+if(tool==="consistency"){
+ var el=$("[data-consistency]");
+ function load(){try{return JSON.parse(localStorage.getItem("tfb_checkins")||"[]");}catch(e){return[];}}
+ function render(){
+  var days=load(),today=new Date(),html="",streak=0;
+  for(var i=13;i>=0;i--){var d=new Date(today);d.setDate(today.getDate()-i);
+   var key=d.toISOString().slice(0,10),done=days.indexOf(key)>-1;
+   html+='<span class="tag" style="'+(done?"background:#d7f2e4;color:#0c5c40":"")+'">'+
+    key.slice(5)+(done?" ✓":"")+"</span>";}
+  var sorted=days.slice().sort().reverse(),cursor=new Date();
+  for(var j=0;j<sorted.length;j++){var k=cursor.toISOString().slice(0,10);
+   if(sorted[j]===k){streak++;cursor.setDate(cursor.getDate()-1);}
+   else if(j===0){cursor.setDate(cursor.getDate()-1);
+    if(sorted[j]===cursor.toISOString().slice(0,10)){streak++;cursor.setDate(cursor.getDate()-1);}
+    else break;}else break;}
+  if(el)el.innerHTML="<p>Last 14 days:</p><p>"+html+"</p><p><b>Current streak: "+
+   streak+" day(s)</b> &middot; total check-ins: "+days.length+"</p>";}
+ render();
+ var btn=$("[data-checkin-btn]");
+ if(btn)btn.addEventListener("click",function(){
+  var days=load(),key=new Date().toISOString().slice(0,10);
+  if(days.indexOf(key)===-1)days.push(key);
+  localStorage.setItem("tfb_checkins",JSON.stringify(days));render();});
+}
+})();
+"""
+
+# ---------------------------------------------------------------- tools registry
+# slug, name, icon, blurb, category, form-html, how-it-works copy
+def fld(label, name, typ="number", attrs="", val=""):
+    v = f' value="{val}"' if val else ""
+    return f'<label>{label}<input name="{name}" type="{typ}" {attrs}{v}></label>'
+def sel(label, name, options):
+    opts = "".join(f'<option value="{v}">{t}</option>' for v, t in options)
+    return f'<label>{label}<select name="{name}">{opts}</select></label>'
+SEX = sel("Sex", "sex", [("male", "Male"), ("female", "Female")])
+ACT_SEL = sel("Activity level", "activity", [("sedentary", "Sedentary (desk job)"),
+    ("light", "Light (1-3 sessions/week)"), ("moderate", "Moderate (3-5 sessions/week)"),
+    ("active", "Active (6-7 sessions/week)"), ("athlete", "Athlete / physical job")])
+
+TOOLS = [
+ ("bmi-calculator", "BMI Calculator", "⚖️", "Body mass index and your healthy weight range.", "body",
+  fld("Weight (kg)", "weight", attrs='step="0.1" required') + fld("Height (cm)", "height", attrs="required"),
+  "BMI = weight (kg) divided by height (m) squared. It is a quick screening tool, not a diagnosis."),
+ ("bmr-calculator", "BMR Calculator", "🔥", "Calories your body burns at complete rest.", "body",
+  SEX + fld("Weight (kg)", "weight", attrs='step="0.1" required') +
+  fld("Height (cm)", "height", attrs="required") + fld("Age", "age", attrs="required"),
+  "Uses the Mifflin-St Jeor equation, the most accurate general BMR formula."),
+ ("body-fat-calculator", "Body Fat Calculator", "📏", "Estimate body fat % from tape measurements.", "body",
+  SEX + fld("Height (cm)", "height", attrs="required") + fld("Neck (cm)", "neck", attrs='step="0.1" required') +
+  fld("Waist at navel (cm)", "waist", attrs='step="0.1" required') +
+  fld("Hip (cm, women)", "hip", attrs='step="0.1"'),
+  "US Navy circumference method. Measure relaxed, same time of day, and track the trend."),
+ ("tdee-calculator", "TDEE & Macro Calculator", "🎯", "Maintenance calories plus protein, carbs and fat targets.", "nutrition",
+  SEX + fld("Weight (kg)", "weight", attrs='step="0.1" required') +
+  fld("Height (cm)", "height", attrs="required") + fld("Age", "age", attrs="required") + ACT_SEL +
+  sel("Goal", "goal", [("lose", "Lose fat"), ("maintain", "Maintain"), ("gain", "Build muscle")]),
+  "TDEE = BMR x activity factor. Fat loss uses a 500 kcal deficit; muscle gain a 300 kcal surplus."),
+ ("protein-intake-calculator", "Protein Intake Calculator", "🥩", "How much protein you need per day for your goal.", "nutrition",
+  fld("Weight (kg)", "weight", attrs='step="0.1" required') +
+  sel("Goal", "goal", [("general", "General health"), ("active", "Active lifestyle"),
+      ("muscle", "Build muscle"), ("fatloss", "Lose fat, keep muscle"), ("athlete", "Athlete")]),
+  "Evidence-based range of 1.2-2.4 g protein per kg bodyweight depending on goal."),
+ ("water-intake-calculator", "Water Intake Calculator", "💧", "Daily hydration target for Gulf heat and training.", "nutrition",
+  fld("Weight (kg)", "weight", attrs='step="0.1" required') +
+  fld("Training minutes per day", "activity", val="60") +
+  sel("Climate", "climate", [("mild", "Mild / air-conditioned"), ("hot", "Hot"), ("veryhot", "Very hot (GCC summer)")]),
+  "Baseline 35 ml per kg, plus training and heat adjustments."),
+ ("meal-planner", "Meal Planner", "🍽️", "Split your calories and protein across the day's meals.", "nutrition",
+  fld("Daily calories", "calories", val="2000", attrs="required") +
+  fld("Daily protein (g)", "protein", val="150", attrs="required") +
+  sel("Diet", "diet", [("nonveg", "Non-vegetarian"), ("veg", "Vegetarian")]),
+  "A practical meal split with swap-friendly ideas for Bahrain, GCC and Indian kitchens."),
+ ("food-explorer", "Food Explorer", "🔍", "Calories and protein for 40 everyday foods.", "nutrition",
+  fld("Search food", "query", typ="search") +
+  sel("Type", "type", [("", "All"), ("veg", "Vegetarian"), ("nonveg", "Non-veg")]) +
+  sel("Sort", "sort", [("", "Default"), ("protein", "Highest protein"), ("calories", "Lowest calories")]),
+  "Typical nutrition values per 100g. Always check the label for packaged foods."),
+ ("fat-loss-timeline-planner", "Fat Loss Timeline Planner", "📉", "How long your fat-loss goal will realistically take.", "transformation",
+  fld("Current weight (kg)", "weight", attrs='step="0.1" required') +
+  fld("Goal weight (kg)", "goal", attrs='step="0.1" required') +
+  sel("Pace", "rate", [("0.5", "Steady - 0.5% bodyweight/week"),
+      ("0.75", "Focused - 0.75%/week"), ("1", "Aggressive - 1%/week")]),
+  "Sustainable fat loss is 0.5-1% of bodyweight per week. Faster usually costs muscle."),
+ ("muscle-gain-planner", "Muscle Gain & Recomposition Planner", "💪", "Realistic muscle-gain expectations by experience level.", "transformation",
+  fld("Weight (kg)", "weight", attrs='step="0.1" required') +
+  sel("Experience", "level", [("beginner", "Beginner (<1 year)"),
+      ("intermediate", "Intermediate (1-3 years)"), ("advanced", "Advanced (3+ years)")]) +
+  fld("Months", "months", val="6"),
+  "Beginners can gain ~1% bodyweight/month of lean mass; it slows with experience."),
+ ("sleep-debt-calculator", "Sleep Debt Calculator", "😴", "See the sleep you owe your body each week.", "transformation",
+  fld("Sleep you need (hours/night)", "need", attrs='step="0.25"', val="8") +
+  fld("Sleep you actually get (hours/night)", "actual", attrs='step="0.25" required') +
+  fld("Nights per week", "nights", val="7"),
+  "Sleep debt accumulates and quietly stalls fat loss, muscle gain and performance."),
+ ("intermittent-fasting-planner", "Intermittent Fasting Planner", "⏰", "Plan your 16:8, 18:6 or 20:4 eating window.", "nutrition",
+  sel("Protocol", "protocol", [("14:10", "14:10"), ("16:8", "16:8"), ("18:6", "18:6"), ("20:4", "20:4")]) +
+  fld("Wake-up time", "wake", typ="time", val="07:00"),
+  "Fasting is a scheduling tool. Total calories and protein still decide your results."),
+ ("1rm-calculator", "1RM Calculator", "🏋️", "Estimate your one-rep max and training loads.", "strength",
+  fld("Weight lifted (kg)", "weight", attrs='step="0.5" required') +
+  fld("Reps completed", "reps", attrs="required"),
+  "Epley formula: 1RM = weight x (1 + reps/30). Most accurate under 10 reps."),
+ ("workout-split-generator", "Workout Split Generator", "🗓️", "The right weekly split for your training days.", "workout",
+  sel("Days per week", "days", [(str(d), f"{d} days") for d in (2, 3, 4, 5, 6)]) +
+  sel("Goal", "goal", [("muscle", "Build muscle"), ("strength", "Get stronger"), ("fatloss", "Lose fat")]),
+  "Frequency beats marathon sessions: hit each muscle 2x/week where possible."),
+ ("exercise-builder", "Workout Exercise Builder", "🧱", "Build a session for any muscle group.", "workout",
+  sel("Muscle group", "muscle", [("chest", "Chest"), ("back", "Back"), ("legs", "Legs"),
+      ("shoulders", "Shoulders"), ("arms", "Arms"), ("glutes", "Glutes"), ("core", "Core")]) +
+  sel("Level", "level", [("beginner", "Beginner"), ("intermediate", "Intermediate"), ("advanced", "Advanced")]),
+  "Compound first, isolation after. Progress a rep or a kilo at a time."),
+ ("home-workout", "Home Workout Planner", "🏠", "No-equipment sessions for any space and schedule.", "workout",
+  sel("Time available", "minutes", [("15", "15 minutes"), ("30", "30 minutes"), ("45", "45 minutes")]) +
+  sel("Level", "level", [("beginner", "Beginner"), ("intermediate", "Intermediate"), ("advanced", "Advanced")]) +
+  sel("Focus", "focus", [("full", "Full body"), ("upper", "Upper body"), ("lower", "Lower body"), ("cardio", "Cardio")]),
+  "Bodyweight training done consistently beats a gym membership you never use."),
+ ("fitpulse-timer", "FitPulse Timer", "⏱️", "TABATA, EMOM and AMRAP interval timer with beeps.", "cardio",
+  sel("Mode", "mode", [("tabata", "TABATA / intervals"), ("emom", "EMOM"), ("amrap", "AMRAP")]) +
+  fld("Rounds (AMRAP: minutes)", "rounds", val="8") +
+  fld("Work seconds (intervals)", "work", val="20") +
+  fld("Rest seconds (intervals)", "rest", val="10"),
+  "FitPulse is your workout partner: set the mode, press start, train to the beep."),
+ ("warm-up-recovery-planner", "Warm-Up & Recovery Planner", "🧘", "Warm up properly and recover on purpose.", "workout",
+  sel("Session focus", "focus", [("full", "Full body"), ("upper", "Upper body"),
+      ("lower", "Lower body"), ("recovery", "Recovery day")]) +
+  sel("Time", "minutes", [("5", "5 minutes"), ("10", "10 minutes"), ("15", "15 minutes")]),
+  "A good warm-up raises temperature and rehearses the lifts ahead."),
+ ("gym-readiness-test", "Gym Readiness Test", "✅", "Are you ready to join a gym? Answer honestly.", "workout",
+  "".join(sel(q, f"q{i+1}", [("0", "Not yet"), ("1", "A little"), ("2", "Mostly"), ("3", "Absolutely")])
+          for i, q in enumerate(["I can train at least 3x per week",
+              "I have a clear goal (fat loss, muscle, fitness)",
+              "I am ready to fix my food and sleep basics",
+              "I can afford a membership without stress",
+              "I will still show up in week 6 when motivation dips"])),
+  "Readiness is about schedule, goal and habits - not current fitness level."),
+ ("daily-fitness-ready-check", "Daily Fitness Ready Check", "🌅", "Should you train hard today, go easy, or rest?", "transformation",
+  "".join(sel(q, n, [("0", "Poor"), ("1", "Below average"), ("2", "Good"), ("3", "Great")])
+          for q, n in [("Last night's sleep", "sleep"), ("Energy today", "energy"),
+              ("Muscle freshness (3 = no soreness)", "soreness"), ("Mood / motivation", "mood"),
+              ("Hydration & food so far", "hydration")]),
+  "Autoregulate: match today's effort to today's recovery."),
+ ("find-my-gym", "Find My Gym", "📍", "Filter every listed gym by country, type and area.", "workout",
+  sel("Country", "country", [("", "All countries")] + [(c[0], c[0]) for c in COUNTRIES]) +
+  sel("Type", "type", [("", "All types"), ("mixed", "Mixed"), ("ladies", "Ladies"), ("men", "Men only")]) +
+  fld("Search name or area", "query", typ="search"),
+  "Every gym on TheFitBuddies in one filterable list."),
+ ("fitquest", "FitQuest", "🎮", "A 14-day fitness quest. Tick off each day.", "cardio",
+  "", "Small daily wins compound. Complete the quest, then start again harder."),
+ ("workout-consistency-tracker", "Workout Consistency Tracker", "📅", "Check in daily and protect your streak.", "cardio",
+  "", "Consistency is the programme. Everything else is details."),
+]
+TOOL_JS_KEY = {
+ "bmi-calculator": "bmi", "bmr-calculator": "bmr", "body-fat-calculator": "bodyfat",
+ "tdee-calculator": "tdee", "protein-intake-calculator": "protein",
+ "water-intake-calculator": "water", "meal-planner": "meal-planner",
+ "food-explorer": "food-explorer", "fat-loss-timeline-planner": "fatloss",
+ "muscle-gain-planner": "musclegain", "sleep-debt-calculator": "sleep",
+ "intermittent-fasting-planner": "fasting", "1rm-calculator": "1rm",
+ "workout-split-generator": "split", "exercise-builder": "exercise-builder",
+ "home-workout": "home-workout", "fitpulse-timer": "fitpulse",
+ "warm-up-recovery-planner": "warmup", "gym-readiness-test": "gym-readiness",
+ "daily-fitness-ready-check": "daily-check", "find-my-gym": "find-my-gym",
+ "fitquest": "fitquest", "workout-consistency-tracker": "consistency",
+}
+CATEGORIES = [
+ ("body-metrics-tools", "Body Metrics Tools", "body",
+  "BMI, BMR and body-fat tools to know your starting point."),
+ ("nutrition-planning-tools", "Nutrition Planning Tools", "nutrition",
+  "Calories, protein, water, meals and food data - planned properly."),
+ ("body-transformation-tools", "Body Transformation Tools", "transformation",
+  "Fat-loss timelines, muscle-gain expectations, sleep and readiness."),
+ ("strength-perform-tools", "Strength & Performance Tools", "strength",
+  "One-rep max and strength programming tools."),
+ ("cardio-training-tools", "Cardio & Training Tools", "cardio",
+  "FitPulse timer, FitQuest and consistency tracking."),
+ ("workout-planning-tools", "Workout Planning Tools", "workout",
+  "Splits, exercise builder, home workouts and warm-ups."),
+]
+
+def tool_card(t):
+    slug, name, icon, blurb = t[0], t[1], t[2], t[3]
+    return (f'<article class="card tool-card"><div class="tool-ico">{icon}</div>'
+            f'<h3><a href="/{slug}/">{esc(name)}</a></h3><p>{esc(blurb)}</p>'
+            f'<a class="btn btn-small" href="/{slug}/">Use tool</a></article>')
+
+def build_tools():
+    for t in TOOLS:
+        slug, name, icon, blurb, cat, form_html, how = t
+        key = TOOL_JS_KEY[slug]
+        if slug == "fitpulse-timer":
+            result = ('<div class="timer-phase" data-timer-phase>Ready</div>'
+                      '<div class="timer-display" data-timer-display>00:00</div>'
+                      '<p style="text-align:center"><button class="btn btn-ghost" '
+                      'data-timer-pause type="button">Pause</button> '
+                      '<button class="btn btn-ghost" data-timer-reset type="button">Reset</button></p>')
+            submit = "Start timer"
+        elif slug == "find-my-gym":
+            result = '<p class="result-count" data-result-count></p><div class="grid" data-gym-results></div>'
+            submit = "Filter gyms"
+        elif slug == "food-explorer":
+            result = '<div data-food-results></div>'
+            submit = "Search foods"
+        elif slug == "fitquest":
+            result = '<div data-quest-list></div>'
+            submit = ""
+        elif slug == "workout-consistency-tracker":
+            result = ('<div data-consistency></div><p><button class="btn" data-checkin-btn '
+                      'type="button">Check in for today</button></p>')
+            submit = ""
+        else:
+            result = '<div class="result" data-tool-result><p>Fill the form and calculate.</p></div>'
+            submit = "Calculate"
+        form_block = ""
+        if form_html:
+            form_block = (f'<form class="panel form" data-tool-form>{form_html}'
+                          f'<button class="btn" type="submit">{submit}</button></form>')
+        related = [x for x in TOOLS if x[4] == cat and x[0] != slug][:3]
+        body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), ("Smart Fitness Tools", "/smart-fitness-tools/"), (name, None)])}
+<p class="eyebrow">Free fitness tool</p><h1>{icon} {esc(name)}</h1><p>{esc(blurb)}</p>
+</div></section>
+<div class="wrap" data-tool="{key}">
+<div class="tool-layout"><div>{form_block}</div>
+<div class="panel">{result}</div></div>
+<div class="prose"><h2>How it works</h2><p>{esc(how)}</p>
+<p>Free forever from TheFitBuddies. Estimates only - for medical concerns, talk to a doctor.
+Training in Bahrain or the GCC? <a href="/gyms-in-bahrain/">Browse gyms near you</a>.</p></div>
+<h2 class="section">Related tools</h2>
+<div class="grid">{''.join(tool_card(x) for x in related)}</div>
+</div>
+<script src="/assets/tools.js"></script>"""
+        faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": f"How does the {name} work?",
+             "acceptedAnswer": {"@type": "Answer", "text": how}},
+            {"@type": "Question", "name": f"Is the {name} free?",
+             "acceptedAnswer": {"@type": "Answer",
+                 "text": "Yes, all TheFitBuddies smart fitness tools are free to use."}}]}
+        write_page(f"/{slug}/", layout(f"{name} - Free Online Tool | {BRAND}",
+            f"{blurb} Free {name.lower()} from TheFitBuddies for Bahrain, GCC and India.",
+            f"/{slug}/", body, jsonld=[faq_ld,
+            breadcrumb_ld([("Home", "/"), ("Smart Fitness Tools", "/smart-fitness-tools/"),
+                           (name, f"/{slug}/")])]))
+    # hubs
+    for slug, name, cat, blurb in CATEGORIES:
+        tools = [t for t in TOOLS if t[4] == cat]
+        body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), ("Smart Fitness Tools", "/smart-fitness-tools/"), (name, None)])}
+<p class="eyebrow">Smart fitness tools</p><h1>{esc(name)}</h1><p>{esc(blurb)}</p>
+</div></section>
+<div class="wrap"><div class="grid">{''.join(tool_card(t) for t in tools)}</div>
+<div class="cta-band"><h2>Tools tell you the numbers. A gym gets you the results.</h2>
+<p>Browse verified listings across Bahrain, India, UAE and Saudi Arabia.</p>
+<a class="btn" href="/gyms-in-bahrain/">Find a gym</a></div></div>"""
+        write_page(f"/{slug}/", layout(f"{name} | {BRAND}", blurb, f"/{slug}/", body))
+    # smart hub
+    sections = ""
+    for slug, name, cat, blurb in CATEGORIES:
+        tools = [t for t in TOOLS if t[4] == cat]
+        sections += (f'<h2 class="section"><a href="/{slug}/">{esc(name)}</a></h2>'
+                     f'<p class="sub">{esc(blurb)}</p>'
+                     f'<div class="grid">{"".join(tool_card(t) for t in tools)}</div>')
+    body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), ("Smart Fitness Tools", None)])}
+<p class="eyebrow">Free forever</p><h1>Smart Fitness Tools</h1>
+<p>{len(TOOLS)} free tools to train smarter and track progress clearly - calories, protein,
+body metrics, workout planning, the FitPulse timer and more.</p></div></section>
+<div class="wrap">{sections}</div>"""
+    write_page("/smart-fitness-tools/", layout(
+        f"Smart Fitness Tools - {len(TOOLS)} Free Calculators & Planners | {BRAND}",
+        "Free BMI, TDEE, protein, water, body-fat calculators, workout planners and the FitPulse timer.",
+        "/smart-fitness-tools/", body))
+
+# ---------------------------------------------------------------- directory
+def area_pages(gyms):
+    """slug -> (label, country, [gyms]) for city + area pages with listings."""
+    pages = {}
+    for g in gyms:
+        for label in {g.get("city"), area_label(g)}:
+            if not label or "multiple" in label.lower():
+                continue
+            s = slugify(label)
+            if s in COUNTRY_SLUG.values():
+                continue
+            pages.setdefault(s, [label, g["country"], []])
+            if g not in pages[s][2]:
+                pages[s][2].append(g)
+    return pages
+
+def listing_body(title, intro, gyms, crumb_items, listing_country=""):
+    cards = "".join(gym_card(g) for g in sorted(gyms, key=lambda x: -completeness(x)))
+    return f"""
+<section class="page-hero"><div class="inner">{crumbs(crumb_items)}
+<p class="eyebrow">Gym directory</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
+<div class="wrap" data-gym-listing="{esc(listing_country)}">
+{listing_controls()}
+<div class="grid" data-gym-grid>{cards}</div>
+<div class="cta-band"><h2>Own a gym here?</h2>
+<p>List it free or claim your existing listing to update prices, timings and photos.</p>
+<a class="btn" href="/list-your-gym/">List your gym</a>
+<a class="btn btn-amber" href="/claim-your-gym/">Claim your gym</a></div>
+</div>"""
+
+def build_directory(data):
+    gyms, shops, offers = data["gyms"], data["shops"], data["offers"]
+    by_country = defaultdict(list)
+    for g in gyms:
+        by_country[g["country"]].append(g)
+    areas = area_pages(gyms)
+
+    # country hubs
+    for name, slug, currency, blurb in COUNTRIES:
+        cg = by_country.get(name, [])
+        path = f"/gyms-in-{slug}/"
+        if cg:
+            city_counts = Counter(g["city"] for g in cg)
+            area_counts = Counter(area_label(g) for g in cg)
+            chips = "".join(
+                f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
+                for a, n in sorted(area_counts.items(), key=lambda x: -x[1])
+                if slugify(a) in areas)
+            body = listing_body(f"Gyms in {name}",
+                f"{len(cg)} gyms listed across {name} ({currency}). {blurb} "
+                "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
+                cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name)
+            body = body.replace('<div class="cta-band">',
+                f'<h2 class="section">Browse by area</h2><div class="chips">{chips}</div>'
+                '<div class="cta-band">')
+            write_page(path, layout(f"Gyms in {name} - {len(cg)} Listings, Prices & WhatsApp | {BRAND}",
+                f"Find gyms in {name}: {len(cg)} listings with areas, timings, prices where available and direct WhatsApp contact.",
+                path, body, jsonld=breadcrumb_ld([("Home", "/"), (f"Gyms in {name}", path)])))
+        else:
+            soon = [c for c, co in COMING_SOON_CITIES if co == name]
+            chips = "".join(f'<a class="chip" href="/gyms-in-{slugify(c)}/">{esc(c)}</a>' for c in soon)
+            body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), (f"Gyms in {name}", None)])}
+<p class="eyebrow">Coming soon</p><h1>Gyms in {name}</h1>
+<p>{esc(blurb)} We are verifying {name} gyms now ({currency}) - no invented listings, ever.
+Own a gym in {name}? Be first on the page.</p></div></section>
+<div class="wrap"><h2 class="section">Cities coming soon</h2><div class="chips">{chips}</div>
+<div class="cta-band"><h2>List your {name} gym free</h2>
+<p>Early listings get founding-member placement when {name} launches.</p>
+<a class="btn" href="/list-your-gym/">List your gym</a></div>
+<p>Meanwhile, explore <a href="/gyms-in-bahrain/">gyms in Bahrain</a> and our
+<a href="/smart-fitness-tools/">free fitness tools</a>.</p></div>"""
+            write_page(path, layout(f"Gyms in {name} - Coming Soon | {BRAND}",
+                f"Gyms in {name} are coming to TheFitBuddies. List your gym free to be featured at launch.",
+                path, body))
+
+    # city / area pages with listings
+    for s, (label, country, gs) in sorted(areas.items()):
+        path = f"/gyms-in-{s}/"
+        cslug = COUNTRY_SLUG.get(country, slugify(country))
+        body = listing_body(f"Gyms in {label}",
+            f"{len(gs)} gym{'s' if len(gs) != 1 else ''} in {label}, {country}. "
+            "Prices shown where the gym or source published them - otherwise ask on WhatsApp.",
+            gs, [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, None)],
+            listing_country=country)
+        write_page(path, layout(f"Gyms in {label}, {country} - Prices & WhatsApp | {BRAND}",
+            f"{len(gs)} gyms in {label}, {country} with timings, prices where listed and direct WhatsApp contact.",
+            path, body, jsonld=breadcrumb_ld(
+                [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, path)])))
+
+    # coming-soon city pages
+    for city, country in COMING_SOON_CITIES:
+        s = slugify(city)
+        if s in areas:
+            continue
+        path = f"/gyms-in-{s}/"
+        cslug = COUNTRY_SLUG[country]
+        body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (city, None)])}
+<p class="eyebrow">Coming soon</p><h1>Gyms in {esc(city)}</h1>
+<p>We are verifying gyms in {esc(city)}, {esc(country)} right now. We only publish real,
+sourced listings - so this page launches when the data is ready.</p></div></section>
+<div class="wrap"><div class="cta-band"><h2>Own a gym in {esc(city)}?</h2>
+<p>List free today and be featured from day one.</p>
+<a class="btn" href="/list-your-gym/">List your gym</a></div>
+<p>Explore live listings: <a href="/gyms-in-bahrain/">Bahrain</a> &middot;
+<a href="/gyms-in-india/">India</a> &middot; <a href="/gyms-in-uae/">UAE</a> &middot;
+<a href="/gyms-in-saudi-arabia/">Saudi Arabia</a></p></div>"""
+        write_page(path, layout(f"Gyms in {city} - Coming Soon | {BRAND}",
+            f"Gyms in {city}, {country} coming soon to TheFitBuddies. Gym owners: list free.",
+            path, body, noindex=True), indexable=False)
+
+    # ladies + best (Bahrain)
+    ladies = [g for g in by_country["Bahrain"] if "ladies" in (g.get("type") or "").lower()]
+    write_page("/ladies-gyms-in-bahrain/", layout(
+        f"Ladies Gyms in Bahrain - {len(ladies)} Ladies-Only & Ladies Sections | {BRAND}",
+        "Ladies-only gyms and gyms with ladies sections across Bahrain, with areas and WhatsApp contact.",
+        "/ladies-gyms-in-bahrain/",
+        listing_body("Ladies Gyms in Bahrain",
+            f"{len(ladies)} ladies-only gyms and mixed gyms with ladies sections in Bahrain.",
+            ladies, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Ladies gyms", None)],
+            listing_country="Bahrain")))
+    best = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:24]
+    write_page("/best-gyms-in-bahrain/", layout(
+        f"Best Gyms in Bahrain - Most Complete Listings | {BRAND}",
+        "Our most complete Bahrain gym listings: prices, timings, photos and direct contact, ranked by listing completeness - never invented ratings.",
+        "/best-gyms-in-bahrain/",
+        listing_body("Best Gyms in Bahrain",
+            "Ranked by listing completeness (prices, timings, photos, contact details published) - "
+            "we never invent ratings. The gyms that tell you the most, first.",
+            best, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Best gyms", None)],
+            listing_country="Bahrain")))
+
+    # gym detail pages
+    offers_by_gym = defaultdict(list)
+    for o in offers:
+        offers_by_gym[o.get("gym_slug")].append(o)
+    for g in gyms:
+        build_gym_detail(g, gyms, offers_by_gym.get(g["slug"], []))
+
+    # shops pages
+    build_shops(shops)
+    return by_country, areas
+
+def build_gym_detail(g, all_gyms, gym_offers):
+    country, cslug = g["country"], COUNTRY_SLUG.get(g["country"], slugify(g["country"]))
+    area, city = area_label(g), g.get("city") or ""
+    place = area if area == city else f"{area}, {city}"
+    path = gym_url(g)
+    photo = (g.get("photos") or [None])[0]
+    hero_media = (f'<img src="{esc(photo)}" alt="{esc(g["name"])} gym in {esc(place)}" '
+                  'style="border-radius:18px;max-height:380px;width:100%;object-fit:cover">'
+                  if photo else "")
+    price = price_text(g)
+    prices_html = ""
+    if g.get("prices"):
+        rows = "".join(f"<tr><td>{esc(p.get('plan',''))}</td><td><b>{esc(p.get('price',''))}</b></td></tr>"
+                       for p in g["prices"])
+        prices_html = f"<h2>Membership prices</h2><table>{rows}</table>"
+    elif g.get("price_indication"):
+        prices_html = (f'<h2>Membership prices</h2><p data-live="price_indication">'
+                       f'{esc(g["price_indication"])}</p>')
+    else:
+        prices_html = (f'<h2>Membership prices</h2><p>Not published yet. '
+                       f'<a href="{wa_link(g.get("whatsapp"), "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership prices.")}">'
+                       f'Ask on WhatsApp</a> for current prices.</p>')
+    timings = g.get("timings") or {}
+    tlabels = {"sun_thu": "Sunday - Thursday", "fri": "Friday", "sat": "Saturday",
+               "mon_fri": "Monday - Friday", "weekend": "Weekend", "daily": "Daily"}
+    timings_html = ""
+    if timings:
+        rows = "".join(f"<tr><td>{esc(tlabels.get(k, k.replace('_',' ').title()))}</td><td>{esc(v)}</td></tr>"
+                       for k, v in timings.items() if v)
+        timings_html = f"<h2>Timings</h2><table>{rows}</table>"
+    amen_html = ""
+    if g.get("amenities"):
+        amen_html = "<h2>Amenities</h2><p>" + "".join(
+            f'<span class="tag">{esc(a)}</span>' for a in g["amenities"]) + "</p>"
+    offers_html = ""
+    if gym_offers:
+        offers_html = "<h2>Current offers</h2>" + "".join(
+            f'<div class="panel" style="margin:.6rem 0"><b>{esc(o.get("title",""))}</b>'
+            f'<p>{esc(o.get("details",""))}</p>'
+            f'<p class="fine">Valid till {esc(str(o.get("valid_till",""))[:10])} - confirm with the gym.</p></div>'
+            for o in gym_offers)
+    contact_rows = ""
+    if g.get("phone"):
+        contact_rows += f'<dt>Phone</dt><dd data-live="phone">{esc(g["phone"])}</dd>'
+    if g.get("address"):
+        contact_rows += f'<dt>Address</dt><dd data-live="address">{esc(g["address"])}</dd>'
+    links = [f'<a class="btn" href="{wa_link(g.get("whatsapp"), "Hi, I found " + g["name"] + " on TheFitBuddies. Please share membership details.")}">WhatsApp the gym</a>']
+    if g.get("instagram"):
+        links.append(f'<a class="btn btn-ghost" href="{esc(g["instagram"])}" rel="noopener">Instagram</a>')
+    if g.get("website"):
+        links.append(f'<a class="btn btn-ghost" href="{esc(g["website"])}" rel="noopener">Website</a>')
+    if g.get("maps_url"):
+        links.append(f'<a class="btn btn-ghost" href="{esc(g["maps_url"])}" rel="noopener">Directions</a>')
+    sources = g.get("sources") or []
+    source_html = (f'<p class="fine">Source: {esc(g.get("source") or "TheFitBuddies directory")} &middot; '
+                   f'Status: {esc(g.get("verification_status") or "listed")}'
+                   + (". References: " + " &middot; ".join(
+                       f'<a href="{esc(s)}" rel="noopener">{esc(s.split("/")[2] if "//" in s else s)}</a>'
+                       for s in sources[:4]) if sources else "") + "</p>")
+    similar = [x for x in all_gyms if x["slug"] != g["slug"] and
+               x["country"] == country and area_label(x) == area][:3] or \
+              [x for x in all_gyms if x["slug"] != g["slug"] and x["country"] == country][:3]
+    body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"),
+         (area if "multiple" not in area.lower() else city,
+          f"/gyms-in-{slugify(area if 'multiple' not in area.lower() else city)}/"),
+         (g["name"], None)])}
+<p class="eyebrow">{esc(g.get('type') or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
+<h1 data-live="name">{esc(g['name'])}</h1>
+<p>{esc(price[:160]) if price else 'Membership prices on request - ask on WhatsApp.'}</p>
+<p>{' '.join(links)}</p></div></section>
+<div class="wrap" data-gym-detail="{esc(g['slug'])}">
+{hero_media}
+<div class="detail-grid"><div class="panel">
+{prices_html}{offers_html}{timings_html}{amen_html}
+<h2>Contact &amp; location</h2><dl class="kv">{contact_rows}
+<dt>Area</dt><dd>{esc(place)}</dd><dt>Country</dt><dd>{esc(country)}</dd></dl>
+{source_html}<p class="fine" data-live-note></p>
+<p class="fine">Own this gym? <a href="/claim-your-gym/?gym={esc(g['slug'])}">Claim this listing</a>
+to update prices, timings and photos.</p>
+</div><div>{enquiry_form(g["slug"], "Ask " + g["name"])}</div></div>
+<h2 class="section">More gyms near {esc(area)}</h2>
+<div class="grid">{''.join(gym_card(x) for x in similar)}</div>
+</div>"""
+    ld = {"@context": "https://schema.org", "@type": "ExerciseGym", "name": g["name"],
+          "url": SITE + path,
+          "address": {"@type": "PostalAddress", "streetAddress": g.get("address") or area,
+                      "addressLocality": city, "addressCountry": country}}
+    if g.get("phone"):
+        ld["telephone"] = str(g["phone"])
+    if photo:
+        ld["image"] = photo
+    if g.get("website"):
+        ld["sameAs"] = [g["website"]] + ([g["instagram"]] if g.get("instagram") else [])
+    write_page(path, layout(
+        f"{g['name']} - Gym in {place}, {country} | Prices & WhatsApp | {BRAND}",
+        f"{g['name']} in {place}, {country}. {('Prices: ' + price[:110] + '. ') if price else 'Ask on WhatsApp for prices. '}"
+        f"Timings, contact and directions on TheFitBuddies.",
+        path, body, jsonld=[ld, breadcrumb_ld(
+            [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (g["name"], path)])]))
+
+def shop_card(s):
+    place = ", ".join(x for x in [s.get("area"), s.get("city")] if x)
+    return f"""<article class="card" data-search="{esc((s['name']+' '+place).lower())}" data-type="">
+<div class="card-body"><h3>{esc(s['name'])}</h3>
+<p class="card-place">{esc(place)}, {esc(s.get('country') or 'Bahrain')}</p>
+<p>{esc(s.get('description') or '')}</p>
+<p class="card-meta">{esc(s.get('address') or '')}</p>
+<div class="card-actions">{f'<a class="btn btn-small" href="tel:{esc(s["phone"])}">Call {esc(s["phone"])}</a>' if s.get('phone') else ''}
+<a class="btn btn-small btn-ghost" href="{wa_link(None, 'Hi TheFitBuddies, I am looking for supplements/equipment - can you help?')}">Ask on WhatsApp</a>
+</div></div></article>"""
+
+def build_shops(shops):
+    cards = "".join(shop_card(s) for s in shops)
+    for path, title, intro in [
+        ("/supplements-in-bahrain/", "Supplements in Bahrain",
+         f"{len(shops)} supplement and fitness stores across Bahrain - protein, creatine, "
+         "vitamins and equipment. Call ahead to confirm stock and prices."),
+        ("/fitness-shops-in-bahrain/", "Fitness Shops in Bahrain",
+         f"{len(shops)} fitness shops in Bahrain for supplements, gym equipment and accessories.")]:
+        body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), (title, None)])}
+<p class="eyebrow">Shops directory</p><h1>{esc(title)}</h1><p>{esc(intro)}</p></div></section>
+<div class="wrap">{listing_controls("Search shops or areas...")}
+<div class="grid">{cards}</div>
+<div class="cta-band"><h2>Run a supplement or fitness shop?</h2>
+<p>Get listed free and reach gym-goers across Bahrain.</p>
+<a class="btn" href="/list-your-gym/">List your shop</a></div></div>"""
+        write_page(path, layout(f"{title} - {len(shops)} Stores | {BRAND}", intro, path, body))
+    # supplements hub (guides)
+    body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), ("Supplements", None)])}
+<p class="eyebrow">Guides &amp; stores</p><h1>Supplements</h1>
+<p>What actually works, what to skip, and where to buy it in Bahrain.</p></div></section>
+<div class="wrap"><div class="grid">
+<article class="card tool-card"><div class="tool-ico">🥩</div><h3>Protein first</h3>
+<p>Hit your daily protein target before buying anything else.</p>
+<a class="btn btn-small" href="/protein-intake-calculator/">Protein calculator</a></article>
+<article class="card tool-card"><div class="tool-ico">🛒</div><h3>Supplements in Bahrain</h3>
+<p>{len(shops)} stores for whey, creatine, vitamins and more.</p>
+<a class="btn btn-small" href="/supplements-in-bahrain/">Browse stores</a></article>
+<article class="card tool-card"><div class="tool-ico">📖</div><h3>Protein guide</h3>
+<p>How much protein should you eat per day? The complete guide.</p>
+<a class="btn btn-small" href="/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/">Read guide</a></article>
+</div>
+<div class="prose"><h2>The short list that works</h2>
+<ul><li><b>Whey protein</b> - convenient protein; food works just as well if you hit the target.</li>
+<li><b>Creatine monohydrate</b> - 3-5 g/day, the most researched supplement in sport.</li>
+<li><b>Caffeine</b> - pre-workout performance, in coffee or a tablet.</li>
+<li><b>Vitamin D</b> - worth testing levels if you train indoors in the Gulf.</li></ul>
+<p>Everything else is optional. Sleep, protein, progressive training and consistency
+outperform any supplement stack.</p></div></div>"""
+    write_page("/supplements/", layout(f"Supplements Guide & Stores in Bahrain | {BRAND}",
+        "Evidence-based supplement guide and where to buy supplements in Bahrain.",
+        "/supplements/", body))
+
+# ---------------------------------------------------------------- home + static
+def build_home(data, by_country, areas):
+    gyms = data["gyms"]
+    featured = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:6]
+    country_cards = ""
+    for name, slug, currency, blurb in COUNTRIES:
+        n = len(by_country.get(name, []))
+        country_cards += f"""<article class="card country-card">
+<h3><a href="/gyms-in-{slug}/">Gyms in {name}</a></h3>
+<p>{esc(blurb)}</p><p><b>{n} gyms listed</b> &middot; {currency}</p>
+<a class="btn btn-small" href="/gyms-in-{slug}/">{'Browse gyms' if n else 'Coming soon'}</a></article>"""
+    top_areas = Counter(area_label(g) for g in by_country["Bahrain"]).most_common(14)
+    chips = "".join(f'<a class="chip" href="/gyms-in-{slugify(a)}/">{esc(a)} ({n})</a>'
+                    for a, n in top_areas)
+    tool_cards = "".join(tool_card(t) for t in TOOLS[:6])
+    body = f"""
+<section class="hero"><div class="hero-inner">
+<p class="eyebrow">Bahrain &middot; GCC &middot; India</p>
+<h1>Find your gym. Train smarter.</h1>
+<p>{len(gyms)} gyms listed across Bahrain, India, UAE and Saudi Arabia - with areas, timings,
+published prices and direct WhatsApp contact. Plus {len(TOOLS)} free smart fitness tools.</p>
+<a class="btn" href="/gyms-in-bahrain/">Gyms in Bahrain</a>
+<a class="btn btn-amber" href="/find-my-gym/">Find My Gym</a>
+<a class="btn btn-ghost" href="/smart-fitness-tools/">Free tools</a>
+<div class="stats">
+<div class="stat"><b>{len(gyms)}</b>gyms listed</div>
+<div class="stat"><b>{len(by_country['Bahrain'])}</b>in Bahrain</div>
+<div class="stat"><b>{len(data['shops'])}</b>supplement shops</div>
+<div class="stat"><b>{len(TOOLS)}</b>free tools</div>
+</div></div></section>
+<div class="wrap">
+<h2 class="section">Browse by country</h2>
+<p class="sub">Real, sourced listings only. Where a price is not published, we say so - ask on WhatsApp.</p>
+<div class="grid">{country_cards}</div>
+<h2 class="section">Popular areas in Bahrain</h2>
+<div class="chips">{chips}</div>
+<h2 class="section">Featured gyms in Bahrain</h2>
+<p class="sub">Our most complete listings - prices, timings and contact details up front.</p>
+<div class="grid">{''.join(gym_card(g) for g in featured)}</div>
+<p><a class="btn btn-ghost" href="/best-gyms-in-bahrain/">See best gyms in Bahrain</a></p>
+<h2 class="section">Smart fitness tools</h2>
+<p class="sub">Calculators and planners that tell you the numbers that matter.</p>
+<div class="grid">{tool_cards}</div>
+<p><a class="btn btn-ghost" href="/smart-fitness-tools/">All {len(TOOLS)} tools</a></p>
+<div class="cta-band"><h2>Own a gym? Get listed free.</h2>
+<p>Reach people actively searching for gyms in your area. Claim your listing to control
+prices, timings and photos.</p>
+<a class="btn" href="/list-your-gym/">List your gym</a>
+<a class="btn btn-amber" href="/claim-your-gym/">Claim your gym</a></div>
+</div>"""
+    ld = {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND,
+          "url": SITE + "/", "potentialAction": {"@type": "SearchAction",
+          "target": SITE + "/find-my-gym/", "query-input": "required name=query"}}
+    write_page("/", layout(
+        f"{BRAND} - Gyms in Bahrain, GCC & India + Free Fitness Tools",
+        f"Find {len(gyms)} gyms in Bahrain, India, UAE and Saudi Arabia with prices and WhatsApp contact, "
+        f"plus {len(TOOLS)} free fitness calculators and planners.",
+        "/", body, jsonld=ld))
+
+FAQ_ITEMS = [
+ ("Is TheFitBuddies free to use?",
+  "Yes. Browsing gyms, messaging them on WhatsApp and using all smart fitness tools is free. "
+  "Gym owners can list and claim their gym free too."),
+ ("Are the gym prices accurate?",
+  "Prices are shown only where the gym or a cited source published them, with the source labelled "
+  "on each listing. Prices change - always confirm with the gym on WhatsApp before joining. "
+  "Where no price is published we say 'ask on WhatsApp' rather than inventing one."),
+ ("How do I list my gym?",
+  "Use the List Your Gym page. We verify the details and publish your listing, usually within "
+  "a couple of days. If your gym is already listed, claim it to update prices and timings yourself."),
+ ("Which countries does TheFitBuddies cover?",
+  "Bahrain is our home market, with live listings in India (Chennai, Coimbatore), UAE (Dubai) and "
+  "Saudi Arabia (Riyadh). Kuwait, Qatar and Oman are being verified now."),
+ ("Do you take membership payments?",
+  "Not yet. Today we connect you directly with the gym on WhatsApp. Assisted membership sales "
+  "are on our roadmap."),
+ ("Are the fitness tools medical advice?",
+  "No. Tools give general fitness estimates using standard formulas. For medical concerns, "
+  "pregnancy, or eating-disorder history, talk to a doctor or registered dietitian."),
+]
+
+def build_static(data):
+    faqs = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>"
+                   for q, a in FAQ_ITEMS)
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q,
+         "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ_ITEMS]}
+    pages = [
+     ("/about-us/", "About Us",
+      "TheFitBuddies helps people in Bahrain, the GCC and India find the right gym and train smarter.",
+      f"""<div class="prose"><p>TheFitBuddies is a gym-discovery and fitness-tools platform
+      built in Bahrain, covering the GCC and India. We list real gyms with sourced details -
+      areas, timings, published prices and direct WhatsApp contact - and we never invent
+      prices or ratings.</p>
+      <p>Alongside the directory, our {len(TOOLS)} free smart fitness tools (BMI, TDEE, protein,
+      FitPulse timer and more) help you train with numbers, not guesswork.</p>
+      <p>TheFitBuddies is an initiative of <a href="https://www.ashvions.com">Ashvions</a>,
+      founded by Manojj Kasilingam. Talk to us on
+      <a href="https://wa.me/{WHATSAPP}">WhatsApp {WHATSAPP_DISPLAY}</a> or
+      <a href="mailto:{ADMIN_EMAIL}">{ADMIN_EMAIL}</a>.</p></div>"""),
+     ("/faq/", "Frequently Asked Questions",
+      "Answers about listings, prices, claiming your gym and our free tools.",
+      f'<div class="faq">{faqs}</div>'),
+     ("/privacy-policy/", "Privacy Policy",
+      "How TheFitBuddies handles your data.",
+      """<div class="prose"><h2>What we collect</h2>
+      <p>When you send an enquiry, claim a gym or create an owner account, we store the details
+      you provide (name, phone, email, message) in our database (Supabase) so we and the relevant
+      gym can respond. Tool inputs (weight, height, etc.) are calculated in your browser and are
+      not sent to us. FitQuest and consistency check-ins are stored only on your device.</p>
+      <h2>How we use it</h2><p>To respond to enquiries, verify gym ownership, operate owner
+      accounts and improve listings. We do not sell personal data.</p>
+      <h2>Your choices</h2><p>Email manojj@ashvions.com to access, correct or delete your data.
+      Gym owners can update their listing any time from the owner dashboard.</p>
+      <h2>Cookies</h2><p>We use local storage only for sign-in sessions and tool progress -
+      no advertising trackers.</p></div>"""),
+     ("/terms/", "Terms of Use",
+      "The terms for using TheFitBuddies listings and tools.",
+      """<div class="prose"><p>TheFitBuddies provides gym information sourced from gyms and
+      public sources, labelled on each listing. Details such as prices and timings can change;
+      confirm directly with the gym before purchasing a membership. We are not a party to any
+      membership contract between you and a gym.</p>
+      <p>Fitness tools provide general estimates, not medical advice. Train within your ability
+      and consult a professional for personalised guidance.</p>
+      <p>Gym owners are responsible for the accuracy of information they publish through their
+      account. We may remove listings that are inaccurate or misleading.</p></div>"""),
+    ]
+    for path, title, desc, inner in pages:
+        body = f"""
+<section class="page-hero"><div class="inner">{crumbs([("Home", "/"), (title, None)])}
+<h1>{esc(title)}</h1><p>{esc(desc)}</p></div></section>
+<div class="wrap">{inner}</div>"""
+        write_page(path, layout(f"{title} | {BRAND}", desc, path, body,
+                                jsonld=faq_ld if path == "/faq/" else None))
+    # contact
+    body = f"""
+<section class="page-hero"><div class="inner">{crumbs([("Home", "/"), ("Contact", None)])}
+<h1>Contact TheFitBuddies</h1>
+<p>WhatsApp <a href="https://wa.me/{WHATSAPP}" style="color:#ffb03a">{WHATSAPP_DISPLAY}</a>
+&middot; Email <a href="mailto:{ADMIN_EMAIL}" style="color:#ffb03a">{ADMIN_EMAIL}</a></p>
+</div></section>
+<div class="wrap"><div class="detail-grid"><div class="prose">
+<h2>How can we help?</h2>
+<ul><li><b>Looking for a gym?</b> Tell us your area and budget - we will shortlist options.</li>
+<li><b>Gym owner?</b> <a href="/list-your-gym/">List</a> or <a href="/claim-your-gym/">claim</a> your gym.</li>
+<li><b>Wrong details on a listing?</b> Send the correction and we will fix it.</li>
+<li><b>Partnerships &amp; area reps:</b> see the <a href="/area-rep/">area rep portal</a>.</li></ul>
+</div><div>{enquiry_form("", "Send us a message")}</div></div></div>"""
+    write_page("/contact/", layout(f"Contact | {BRAND}",
+        "Contact TheFitBuddies on WhatsApp or email for gym help, listings and corrections.",
+        "/contact/", body))
+
+def build_blog():
+    article_path = "/bahrain-fitness-trends-1/f/how-much-protein-should-you-eat-per-day-complete-guide/"
+    body = f"""
+<section class="page-hero"><div class="inner">
+{crumbs([("Home", "/"), ("Bahrain Fitness Trends", "/bahrain-fitness-trends/"), ("Protein guide", None)])}
+<p class="eyebrow">Nutrition</p>
+<h1>How Much Protein Should You Eat Per Day? (Complete Guide)</h1>
+<p>The number that decides whether your training builds muscle, keeps it while you diet,
+or quietly wastes your effort.</p></div></section>
+<div class="wrap"><article class="prose">
+<p>Protein is the most argued-about number in fitness, and also the simplest once you know
+your goal. Here is the evidence-based range, in grams per kilogram of bodyweight per day:</p>
+<table><tr><th>Goal</th><th>Protein target</th><th>70 kg person</th><th>90 kg person</th></tr>
+<tr><td>General health</td><td>1.2 g/kg</td><td>84 g</td><td>108 g</td></tr>
+<tr><td>Active lifestyle</td><td>1.6 g/kg</td><td>112 g</td><td>144 g</td></tr>
+<tr><td>Build muscle</td><td>1.8-2.2 g/kg</td><td>126-154 g</td><td>162-198 g</td></tr>
+<tr><td>Lose fat, keep muscle</td><td>2.2 g/kg</td><td>154 g</td><td>198 g</td></tr></table>
+<p>Use our <a href="/protein-intake-calculator/">protein intake calculator</a> for your exact number.</p>
+<h2>Why protein matters more in a diet</h2>
+<p>When calories drop, your body looks for fuel - and muscle is on the menu. Higher protein
+(around 2.2 g/kg) plus resistance training is the combination research consistently shows
+protects lean mass while fat comes off. It also keeps you fuller, which makes the diet itself
+easier to stick to.</p>
+<h2>Spread it across the day</h2>
+<p>Muscle protein synthesis responds best to 3-4 protein feedings of roughly 0.4 g/kg each.
+For most people that means 30-50 g at breakfast, lunch, dinner and one snack or shake -
+rather than a tiny breakfast and a mountain of chicken at night.</p>
+<h2>Best protein sources in Bahrain &amp; India</h2>
+<ul><li>Eggs, Greek yogurt / labneh, milk and whey</li>
+<li>Chicken breast, tuna, hamour and other fish, lean beef, shrimp</li>
+<li>Paneer, tofu, soya chunks, dal, chickpeas and edamame for vegetarian diets</li></ul>
+<p>Compare values in our <a href="/food-explorer/">Food Explorer</a> and plan the day with the
+<a href="/meal-planner/">Meal Planner</a>. Need whey or creatine? See
+<a href="/supplements-in-bahrain/">supplement stores in Bahrain</a>.</p>
+<h2>Common mistakes</h2>
+<ul><li>Counting only the shake and forgetting food protein (or the reverse).</li>
+<li>Eating enough protein but too few total calories to build muscle.</li>
+<li>Skipping protein at breakfast, then chasing the target all evening.</li></ul>
+<p><b>Bottom line:</b> pick your row in the table, hit it daily, train progressively, sleep.
+That is 90% of the game. Find a place to train in our
+<a href="/gyms-in-bahrain/">Bahrain gym directory</a>.</p>
+</article></div>"""
+    ld = {"@context": "https://schema.org", "@type": "Article",
+          "headline": "How Much Protein Should You Eat Per Day? (Complete Guide)",
+          "author": {"@type": "Organization", "name": BRAND},
+          "publisher": {"@type": "Organization", "name": BRAND},
+          "mainEntityOfPage": SITE + article_path}
+    write_page(article_path, layout(
+        "How Much Protein Should You Eat Per Day? (Complete Guide) | Bahrain Fitness Trends",
+        "Protein targets by goal in g/kg, meal timing, and the best protein sources in Bahrain and India.",
+        article_path, body, jsonld=ld))
+    body = f"""
+<section class="page-hero"><div class="inner">{crumbs([("Home", "/"), ("Bahrain Fitness Trends", None)])}
+<p class="eyebrow">Blog</p><h1>Bahrain Fitness Trends</h1>
+<p>Gyms, workouts and health insights for Bahrain and the GCC.</p></div></section>
+<div class="wrap"><div class="grid">
+<article class="card tool-card"><div class="tool-ico">🥩</div>
+<h3><a href="{article_path}">How Much Protein Should You Eat Per Day?</a></h3>
+<p>The complete guide: targets by goal, timing, and local protein sources.</p>
+<a class="btn btn-small" href="{article_path}">Read article</a></article>
+<article class="card tool-card"><div class="tool-ico">🏋️</div>
+<h3><a href="/best-gyms-in-bahrain/">Best Gyms in Bahrain</a></h3>
+<p>Our most complete listings, ranked by published detail - never invented ratings.</p>
+<a class="btn btn-small" href="/best-gyms-in-bahrain/">See gyms</a></article>
+<article class="card tool-card"><div class="tool-ico">🧮</div>
+<h3><a href="/smart-fitness-tools/">Smart Fitness Tools</a></h3>
+<p>Calories, protein, body metrics and workout planning - free.</p>
+<a class="btn btn-small" href="/smart-fitness-tools/">Use tools</a></article>
+</div></div>"""
+    write_page("/bahrain-fitness-trends/", layout(
+        f"Bahrain Fitness Trends - Gyms, Workouts & Health Insights | {BRAND}",
+        "Bahrain Fitness Trends blog: protein guides, gym roundups and training insights.",
+        "/bahrain-fitness-trends/", body))
+
+# ---------------------------------------------------------------- portals
+def portal_page(path, title, desc, inner, noindex=False):
+    body = f"""
+<section class="page-hero"><div class="inner">{crumbs([("Home", "/"), (title, None)])}
+<p class="eyebrow">TheFitBuddies portal</p><h1>{esc(title)}</h1><p>{esc(desc)}</p></div></section>
+<div class="wrap">{inner}</div>
+<script src="/assets/portal.js"></script>"""
+    write_page(path, layout(f"{title} | {BRAND}", desc, path, body, noindex=noindex),
+               indexable=not noindex)
+
+def build_portals(data):
+    gym_options = "".join(
+        f'<option value="{esc(g["slug"])}">{esc(g["name"])} - {esc(area_label(g))}, {esc(g["country"])}</option>'
+        for g in sorted(data["gyms"], key=lambda x: x["name"]))
+    # list your gym
+    portal_page("/list-your-gym/", "List Your Gym - Free",
+        "Get your gym in front of people searching in Bahrain, the GCC and India. Free listing, verified by our team.",
+        f"""<div class="detail-grid"><div class="prose">
+        <h2>Why list on TheFitBuddies?</h2>
+        <ul><li><b>Search-ready page</b> for your gym with area, timings and prices.</li>
+        <li><b>Direct WhatsApp enquiries</b> - no commission on leads today.</li>
+        <li><b>You control the details</b> from your owner dashboard after claiming.</li>
+        <li><b>Free</b> while we grow the directory across GCC and India.</li></ul>
+        <p>Already listed? <a href="/claim-your-gym/">Claim your gym</a> instead.
+        Supplement shop? List it here too - mention it in the details.</p></div>
+        <form class="panel form" data-listing-form>
+        <h3>Gym details</h3>
+        <label>Gym / shop name<input name="gym_name" required></label>
+        <div class="row"><label>Country<select name="country">
+        {''.join(f'<option>{c[0]}</option>' for c in COUNTRIES)}</select></label>
+        <label>City / area<input name="area" required></label></div>
+        <label>Address<input name="address"></label>
+        <div class="row"><label>Your name<input name="name" required></label>
+        <label>Phone / WhatsApp<input name="phone" required></label></div>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Membership prices &amp; timings<textarea name="details" rows="4"
+        placeholder="e.g. BHD 20/month, BHD 180/year. Open 5am-11pm. Ladies section available."></textarea></label>
+        <button class="btn" type="submit">Submit free listing</button>
+        <p class="form-status" data-form-status></p></form></div>""")
+    # claim
+    portal_page("/claim-your-gym/", "Claim Your Gym",
+        "Own a listed gym? Claim it to update prices, timings, photos and contact details yourself.",
+        f"""<div class="detail-grid"><div class="prose">
+        <h2>How claiming works</h2>
+        <ol><li>Create a free owner account on the <a href="/owner-login/">owner login</a> page.</li>
+        <li>Submit this claim for your gym.</li>
+        <li>We verify ownership (a quick WhatsApp check) and link the gym to your account.</li>
+        <li>Edit your listing any time from the <a href="/owner-dashboard/">owner dashboard</a> -
+        changes appear on your public page live.</li></ol></div>
+        <form class="panel form" data-claim-form>
+        <h3>Claim form</h3>
+        <label>Your gym<select name="gym_slug" required>
+        <option value="">Select your gym...</option>{gym_options}</select></label>
+        <label>Your name<input name="name" required></label>
+        <div class="row"><label>Phone / WhatsApp<input name="phone" required></label>
+        <label>Email<input name="email" type="email" required></label></div>
+        <label>Proof / message<textarea name="message" rows="3"
+        placeholder="Your role at the gym, business licence, Instagram handle..."></textarea></label>
+        <button class="btn" type="submit">Submit claim</button>
+        <p class="form-status" data-form-status></p></form></div>""")
+    # owner login
+    portal_page("/owner-login/", "Owner Login",
+        "Sign in to manage your gym listing, or create a free owner account.",
+        f"""<div class="detail-grid"><div class="prose">
+        <h2>For gym &amp; shop owners</h2>
+        <p>Your account lets you claim your listing and keep prices, timings and contact
+        details current. Changes show on your public page immediately.</p>
+        <p>Owner accounts are invite-only: claim your gym first; after admin verification you receive an invite link to set your password.</p></div>
+        <form class="panel form" data-login-form>
+        <h3>Sign in</h3>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">Sign in</button>
+        <a class="btn btn-ghost" href="/claim-your-gym/">Claim your gym</a>
+        <p class="form-status" data-form-status></p>
+        <p class="fine">Trouble signing in? WhatsApp <a href="https://wa.me/{WHATSAPP}">{WHATSAPP_DISPLAY}</a>.</p>
+        </form></div>""", noindex=True)
+    # owner dashboard
+    portal_page("/owner-dashboard/", "Owner Dashboard",
+        "Manage your claimed gym listings.",
+        """<div data-owner-dashboard>
+        <p>Signed in as <b id="dash-user">...</b>
+        <button class="btn btn-small btn-ghost" data-signout type="button">Sign out</button></p>
+        <h2 class="section">My gyms</h2><div id="my-gyms"><p>Loading...</p></div>
+        <h2 class="section">My claims</h2>
+        <div class="panel admin-table"><table><tr><th>Gym</th><th>Status</th><th>Submitted</th></tr>
+        <tbody id="my-claims"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+        </div>""", noindex=True)
+    # admin
+    portal_page("/admin/", "Admin",
+        "Review claims, enquiries and user roles. Admin access only.",
+        """<div data-admin>
+        <p>Signed in as <b id="admin-user">...</b>
+        <button class="btn btn-small btn-ghost" data-signout type="button">Sign out</button></p>
+        <h2 class="section">Gym claims</h2>
+        <div class="panel admin-table"><table><tr><th>Gym</th><th>Claimant</th><th>Message</th>
+        <th>Status</th><th>Action</th></tr><tbody id="admin-claims">
+        <tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+        <h2 class="section">Enquiries</h2>
+        <div class="panel admin-table"><table><tr><th>Date</th><th>From</th><th>Gym / page</th>
+        <th>Message</th><th>Status</th></tr><tbody id="admin-enquiries">
+        <tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+        <h2 class="section">Profiles &amp; roles</h2>
+        <div class="panel admin-table"><table><tr><th>User</th><th>Role</th><th>Area</th>
+        <th>Set role</th></tr><tbody id="admin-profiles">
+        <tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+        </div>""", noindex=True)
+    # area rep
+    portal_page("/area-rep/", "Area Rep Portal",
+        "Represent TheFitBuddies in your area: onboard gyms, verify listings, grow the directory.",
+        f"""<div data-area-rep>
+        <div class="panel"><p id="rep-info">Checking sign-in...</p>
+        <button class="btn btn-small btn-ghost" data-signout type="button">Sign out</button></div>
+        <h2 class="section">Gyms in your area</h2>
+        <div class="panel admin-table"><table><tr><th>Gym</th><th>Area</th><th>Status</th></tr>
+        <tbody id="rep-gyms"><tr><td colspan="3">Sign in with an assigned area to see your gyms.</td></tr>
+        </tbody></table></div>
+        <h2 class="section">Apply to become an area rep</h2>
+        <div class="detail-grid"><div class="prose">
+        <p>Area reps onboard local gyms, verify prices and timings, and help owners claim their
+        listings. Tell us your area and local fitness connections.</p></div>
+        <form class="panel form" data-listing-form>
+        <label>Your name<input name="name" required></label>
+        <div class="row"><label>Phone / WhatsApp<input name="phone" required></label>
+        <label>Email<input name="email" type="email" required></label></div>
+        <div class="row"><label>Country<select name="country">
+        {''.join(f'<option>{c[0]}</option>' for c in COUNTRIES)}</select></label>
+        <label>Area you can cover<input name="area" required></label></div>
+        <label>Why you<textarea name="details" rows="3"
+        placeholder="Gyms you know, fitness background, languages..."></textarea></label>
+        <button class="btn" type="submit">Apply</button>
+        <p class="form-status" data-form-status></p></form></div></div>""")
+
+# ---------------------------------------------------------------- redirects + main
+REDIRECTS = {
+ "/fitpulse-workout-partner/": "/fitpulse-timer/",
+ "/bahrain-fitness-trends-1/": "/bahrain-fitness-trends/",
+ "/bahrain-fitness-trends-1/f/": "/bahrain-fitness-trends/",
+ "/supplements-bahrain-page1/": "/supplements-in-bahrain/",
+ "/supplements-bahrain-page2/": "/supplements-in-bahrain/",
+ "/supplements-bahrain-page3/": "/supplements-in-bahrain/",
+ "/muscle-gain-recomposition-planner/": "/muscle-gain-planner/",
+ "/home-workout-planner/": "/home-workout/",
+ "/home-workout-effort-planner/": "/home-workout/",
+ "/tdee-macros-calculator/": "/tdee-calculator/",
+ "/macro-calculator/": "/tdee-calculator/",
+ "/calorie-calculator/": "/tdee-calculator/",
+ "/warm-up-recovery-stretch-planner/": "/warm-up-recovery-planner/",
+ "/workout-exercise-builder/": "/exercise-builder/",
+ "/gym-submission-form/": "/list-your-gym/",
+ "/one-rep-max-calculator/": "/1rm-calculator/",
+ "/gyms/": "/gyms-in-bahrain/",
+ "/about/": "/about-us/",
+}
+
+def build_redirects():
+    for src, dst in REDIRECTS.items():
+        html_doc = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Redirecting | {BRAND}</title>
+<link rel="canonical" href="{SITE}{dst}">
+<meta http-equiv="refresh" content="0; url={dst}">
+<meta name="robots" content="noindex,follow"></head>
+<body><p>This page has moved to <a href="{dst}">{SITE}{dst}</a>.</p>
+<script>location.replace({json.dumps(dst)});</script></body></html>
+"""
+        write_page(src, html_doc, indexable=False)
+
+def main():
+    with open(os.path.join(ROOT, "data", "seed.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    # clean previously generated page dirs (keep build.py, data/, README, .git)
+    keep = {"build.py", "data", "README.md", ".git", ".gitignore"}
+    for entry in os.listdir(ROOT):
+        if entry in keep:
+            continue
+        p = os.path.join(ROOT, entry)
+        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+
+    write_file("assets/style.css", CSS)
+    write_file("assets/config.js",
+        "window.TFB=" + json.dumps({
+            "supabaseUrl": SUPABASE_URL,
+            "supabaseKey": SUPABASE_PUBLISHABLE_KEY,
+            "whatsapp": WHATSAPP, "whatsappDisplay": WHATSAPP_DISPLAY,
+            "adminEmail": ADMIN_EMAIL}) + ";\n")
+    write_file("assets/app.js", APP_JS)
+    write_file("assets/tools.js", TOOLS_JS)
+    write_file("assets/portal.js", PORTAL_JS)
+    gym_index = [{"slug": g["slug"], "name": g["name"], "country": g["country"],
+                  "type": g.get("type") or "",
+                  "place": f"{area_label(g)}, {g.get('city') or ''}, {g['country']}",
+                  "price": (price_text(g) or "")[:110], "url": gym_url(g)}
+                 for g in data["gyms"]]
+    write_file("assets/gyms.json", json.dumps(gym_index, ensure_ascii=False))
+
+    by_country, areas = build_directory(data)
+    build_tools()
+    build_home(data, by_country, areas)
+    build_static(data)
+    build_blog()
+    build_portals(data)
+    build_redirects()
+
+    # 404
+    body = f"""
+<section class="page-hero"><div class="inner"><p class="eyebrow">404</p>
+<h1>That page skipped leg day.</h1>
+<p>It does not exist (yet). Try the directory or the tools.</p></div></section>
+<div class="wrap"><p><a class="btn" href="/gyms-in-bahrain/">Gyms in Bahrain</a>
+<a class="btn btn-amber" href="/smart-fitness-tools/">Smart tools</a>
+<a class="btn btn-ghost" href="/">Home</a></p></div>"""
+    write_page("/404.html", layout(f"Page Not Found | {BRAND}",
+        "Page not found on TheFitBuddies.", "/404.html", body, noindex=True), indexable=False)
+
+    # sitemap / robots / CNAME / .nojekyll
+    urls = sorted({p for p, idx in PAGES if idx})
+    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        prio = "1.0" if u == "/" else "0.8" if u.count("/") <= 2 else "0.6"
+        sitemap.append(f"<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>"
+                       f"<priority>{prio}</priority></url>")
+    sitemap.append("</urlset>")
+    write_file("sitemap.xml", "\n".join(sitemap) + "\n")
+    write_file("robots.txt",
+        f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /owner-dashboard/\n"
+        f"Disallow: /owner-login/\nSitemap: {SITE}/sitemap.xml\n")
+    write_file("CNAME", "thefitbuddies.com\n")
+    write_file(".nojekyll", "")
+    total = len(PAGES)
+    print(f"Generated {total} pages ({len(urls)} indexable in sitemap), "
+          f"{len(data['gyms'])} gyms, {len(data['shops'])} shops, {len(TOOLS)} tools.")
+
+if __name__ == "__main__":
+    main()
