@@ -1939,7 +1939,7 @@ def build_tools():
 <div class="panel">{result}</div></div>
 <div class="prose"><h2>How it works</h2><p>{esc(how)}</p>
 <p>Free forever from TheFitBuddies. Estimates only - for medical concerns, talk to a doctor.
-Training in Bahrain or the GCC? <a href="/gyms-in-bahrain/">Browse gyms near you</a>.</p></div>
+<a href="/">Browse gyms near you</a>.</p></div>
 <h2 class="section">Related tools</h2>
 <div class="grid">{''.join(tool_card(x) for x in related)}</div>
 </div>
