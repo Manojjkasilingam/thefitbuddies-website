@@ -378,7 +378,6 @@ def nearby_gyms(g, all_gyms, limit=3):
          f"More gyms in {district}"),
         (lambda x: bool(state) and _norm_place(india_state(x) or x.get("state")) == _norm_place(state),
          f"More gyms in {state}"),
-        (lambda x: True, f"More gyms in {g['country']}"),
     ]
     picked, seen, heading = [], {g["slug"]}, ""
     for match, head in tiers:
@@ -469,7 +468,7 @@ def gym_card(g, hidden=False):
         media = f'<div class="card-art" aria-hidden="true"><span>{esc(g["name"][:1])}</span></div>'
     sp = short_card_price(g)
     if sp:
-        price_html = (f'<p class="card-price" title="{esc(price_text(g) or "")}">'
+        price_html = (f'<p class="card-price">'
                       f'<b>{esc(sp[0])}</b> <span>{esc(sp[1])}</span></p>')
     else:
         price_html = '<p class="card-price ask"><b>Price on request</b> <span>ask the gym</span></p>'
@@ -1698,7 +1697,7 @@ if(listing&&cards.length){
   rows.forEach(function(g){
    var card=known[g.slug];
    if(card&&g.price_indication){var p=card.querySelector(".card-price");
-    if(p){p.textContent=shortPrice(g.price_indication);p.title=g.price_indication;p.classList.remove("ask");}}
+    if(p){p.textContent=shortPrice(g.price_indication);p.classList.remove("ask");}}
    else if(!card&&grid&&(place===country||g.area===place||g.city===place||g.state===place)){
     var cs=(g.country||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
     var art=document.createElement("article");art.className="card gym-card";
@@ -3838,7 +3837,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
          (area if "multiple" not in area.lower() else city,
           f"/gyms-in-{slugify(area if 'multiple' not in area.lower() else city)}/"),
          (g["name"], None)])}
-<div class="detail-title"><p class="eyebrow">{esc(g.get('type') or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
+<div class="detail-title"><p class="eyebrow">{esc(badge_label(g) or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
 <h1 data-live="name">{esc(g['name'])}</h1>
 <p class="detail-sub">{esc(place)}, {esc(country)}</p></div>
 {gallery}
