@@ -306,13 +306,19 @@ def price_text(g):
 
 def _short_amount(text):
     """First currency amount in text, normalized (INR/Rs -> rupee sign)."""
-    m = re.search(r"(₹|INR|Rs\.?|BHD|BD|AED|SAR|KWD|QAR|OMR)\s*([0-9][0-9,]*(?:\.[0-9]+)?)", str(text or ""), re.I)
-    if not m:
-        return None
-    cur = m.group(1).upper().replace(".", "")
-    cur = "₹" if cur in ("₹", "INR", "RS") else ("BD" if cur == "BHD" else cur)
+    t = str(text or "")
+    m = re.search(r"(₹|INR|Rs\.?|BHD|BD|AED|SAR|KWD|KD|QAR|QR|OMR)\s*([0-9][0-9,]*(?:\.[0-9]+)?)", t, re.I)
+    if m:
+        cur, amt, end = m.group(1), m.group(2), m.end()
+    else:
+        m2 = re.search(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*(BHD|BD|AED|SAR|KWD|KD|QAR|QR|OMR)\b", t, re.I)
+        if not m2:
+            return None
+        amt, cur, end = m2.group(1), m2.group(2), m2.end()
+    cur = cur.upper().replace(".", "")
+    cur = "₹" if cur in ("₹", "INR", "RS") else ("BD" if cur == "BHD" else ("QAR" if cur == "QR" else cur))
     sep = "" if cur == "₹" else " "
-    return f"{cur}{sep}{m.group(2)}", m.end()
+    return f"{cur}{sep}{amt}", end
 
 def _period_label(text):
     t = str(text or "").lower()
