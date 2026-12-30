@@ -246,7 +246,7 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
       <a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div>
   </div>
-  <p class="footer-note">Illustrative gym images via <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> photographers - labelled on each listing, not the actual gym. </p><p class="footer-note">&copy; {date.today().year} TheFitBuddies by Ashvions. Prices and timings are as listed and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
+  <p class="footer-note">&copy; {date.today().year} TheFitBuddies by Ashvions. Prices and timings are as listed and can change - confirm with the gym before you join. Tools give general fitness estimates, not medical advice.</p>
 </footer>
 <nav class="bottom-nav" aria-label="Mobile">
   <a href="/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Explore</a>
@@ -261,10 +261,10 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>Ask</span>
  </button>
  <section class="tfb-assist-panel" id="tfb-assist-panel" role="dialog" aria-modal="false" aria-labelledby="tfb-assist-title" hidden>
-  <div class="tfb-assist-head"><div><h2 id="tfb-assist-title">Ask FitBuddies</h2><p>Gyms, prices, ladies gyms, tools &amp; deals.</p></div>
+  <div class="tfb-assist-head"><div><h2 id="tfb-assist-title">Ask FitBuddies</h2><p>Ask about one topic - I will stay on it.</p></div>
   <button type="button" class="tfb-assist-close" data-assist-close aria-label="Close assistant">&times;</button></div>
   <div class="tfb-assist-log" data-assist-log aria-live="polite" aria-label="Assistant answers"></div>
-  <div class="tfb-assist-chips" aria-label="Quick questions">
+  <div class="tfb-assist-chips" data-assist-chips aria-label="Quick questions">
    <button type="button" data-assist-chip="Gyms near me">Gyms near me</button>
    <button type="button" data-assist-chip="Ladies gyms">Ladies gyms</button>
    <button type="button" data-assist-chip="Prices">Prices</button>
@@ -2209,50 +2209,78 @@ document.querySelectorAll("[data-pills-more]").forEach(function(btn){
   try{var saved=localStorage.getItem("tfb_country_choice");if(saved&&saved!=="global")return saved;}catch(e){}
   return null;}
  function countryName(slug){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i][0]===slug)return COUNTRIES[i][1];return "";}
- function searchLinks(q){
+ var CITIES={"dubai":["Dubai","uae"],"abu dhabi":["Abu Dhabi","uae"],"sharjah":["Sharjah","uae"],"manama":["Manama","bahrain"],"riyadh":["Riyadh","saudi-arabia"],"jeddah":["Jeddah","saudi-arabia"],"doha":["Doha","qatar"],"muscat":["Muscat","oman"],"kuwait city":["Kuwait City","kuwait"],"bangalore":["Bangalore","india"],"bengaluru":["Bangalore","india"],"mumbai":["Mumbai","india"],"chennai":["Chennai","india"],"hyderabad":["Hyderabad","india"],"pune":["Pune","india"],"delhi":["Delhi","india"],"kochi":["Kochi","india"],"coimbatore":["Coimbatore","india"]};
+ var LADIES_CITY={"dubai":1,"doha":1,"riyadh":1,"jeddah":1,"chennai":1};
+ function cityOf(q){for(var k in CITIES)if(q.indexOf(k)>-1)return {slug:k.replace(/ /g,"-"),name:CITIES[k][0],country:CITIES[k][1]};return null;}
+ function setChips(list){
+  var box=root.querySelector("[data-assist-chips]");if(!box)return;box.innerHTML="";
+  (list||[]).forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("data-assist-chip",t);
+   b.addEventListener("click",function(){ask(t);});box.appendChild(b);});}
+ function searchLinks(q,scope){
   if(!window.TFBSearch||!window.TFBSearch.loadIndex)return Promise.resolve([]);
   return window.TFBSearch.loadIndex().then(function(index){
-   return window.TFBSearch.suggest(index,q,null,4).map(function(h){return [h.e.l+" - "+(h.e.s||h.e.k),h.e.u];});
+   var hits=window.TFBSearch.suggest(index,q,null,12);
+   if(scope)hits=hits.filter(function(h){var hay=((h.e.l||"")+" "+(h.e.s||"")+" "+(h.e.u||"")).toLowerCase();return scope.some(function(w){return hay.indexOf(w)>-1;});});
+   return hits.slice(0,4).map(function(h){return [h.e.l+" - "+(h.e.s||h.e.k),h.e.u];});
   }).catch(function(){return[];});}
  function answer(raw){
   var q=" "+String(raw||"").toLowerCase().trim()+" ";
-  var slug=countryOf(q),name=slug?countryName(slug):"";
-  if(/claim|own(er)?\b|list my|add my gym|my gym/.test(q)&&!/near|find/.test(q))
-   return Promise.resolve(add("Own a gym? Claim your listing free to update prices, timings and photos, or list a new gym. We verify owners before giving access.","bot",[["Claim your gym","/claim-your-gym/"],["List your gym free","/list-your-gym/"]]));
-  if(/protein|whey|creatine/.test(q)&&!/deal|buy|price|shop|supplement/.test(q))
-   return Promise.resolve(add("Use our free protein calculator for a daily target, then read the whey & creatine guide before buying. General fitness estimates, not medical advice.","bot",[["Protein calculator","/protein-intake-calculator/"],["Whey & creatine guide","/whey-creatine-buying-guide-india/"],["All tools","/smart-fitness-tools/"]]));
-  if(/supplement|deal|shop|ecommerce|buy|store/.test(q))
-   return Promise.resolve(add("Supplement deals are live for India in Ecommerce, with affiliate disclosure - price is the same for you. Other countries show coming soon until partners are approved; we don't list fake products.","bot",[["Ecommerce deals","/ecommerce/"],["Affiliate disclosure","/affiliate-disclosure/"],["Supplement stores","/supplements-in-bahrain/"]]));
+  var city=cityOf(q), slug=city?city.country:countryOf(q), name=slug?countryName(slug):"";
+  var place=city?city.name:name, scope=city?[city.name.toLowerCase(),name.toLowerCase()]:(slug?[name.toLowerCase(),slug]:null);
+  // Strict scoping: answer ONLY the topic asked, only the place asked.
+  if(/claim|own a gym|gym owner/.test(q)){
+   setChips(["Claim my gym","List my gym"]);
+   return Promise.resolve(add("Claim your gym listing free to update prices, timings and photos. We verify owners before giving access.","bot",[["Claim your gym","/claim-your-gym/"]]));}
+  if(/list my gym|list your gym|list a gym|add my gym|add a gym/.test(q)){
+   setChips(["List my gym","Claim my gym"]);
+   return Promise.resolve(add("List your gym free on TheFitBuddies.","bot",[["List your gym free","/list-your-gym/"]]));}
+  if(/supplement|deal|ecommerce|buy whey|buy creatine|whey price|creatine price|shop/.test(q)){
+   setChips(["Supplement deals"]);
+   return Promise.resolve(add("Supplement deals are live for India in Ecommerce, with affiliate disclosure - price is the same for you.","bot",[["Ecommerce deals","/ecommerce/"]]));}
+  if(/protein calculator|protein intake|how much protein/.test(q)){
+   setChips(["Protein calculator"]);
+   return Promise.resolve(add("Use our free protein calculator for a daily target. General fitness estimate, not medical advice.","bot",[["Protein calculator","/protein-intake-calculator/"]]));}
   if(/ladies|women|female|girls/.test(q)){
-   var links=[];
-   if(slug&&LADIES[slug])links.push(["Ladies gyms in "+name,"/ladies-gyms-in-"+slug+"/"]);
-   links.push(["Ladies gyms in Bahrain","/ladies-gyms-in-bahrain/"],["Ladies gyms in Saudi Arabia","/ladies-gyms-in-saudi-arabia/"],["Ladies gyms in India","/ladies-gyms-in-india/"]);
-   return searchLinks(raw).then(function(hits){
-    add((slug?"Ladies-only gyms and gyms with ladies sections in "+name+" are here. ":"Tell me your city for exact ladies gyms, or start with these. ")+"Confirm ladies timings with the gym before visiting.","bot",links.concat(hits.slice(0,2)));});}
+   if(city&&LADIES_CITY[city.slug]){setChips(["Ladies gyms in "+city.name,"Gym prices in "+name]);
+    return Promise.resolve(add("Ladies-only gyms and gyms with ladies sections in "+city.name+" are here. Confirm ladies timings with the gym before visiting.","bot",[["Ladies gyms in "+city.name,"/ladies-gyms-in-"+city.slug+"/"]]));}
+   if(slug&&LADIES[slug]){setChips(["Ladies gyms in "+name,"Gym prices in "+name]);
+    return Promise.resolve(add("Ladies-only gyms and gyms with ladies sections in "+name+" are here. Confirm ladies timings with the gym before visiting.","bot",[["Ladies gyms in "+name,"/ladies-gyms-in-"+slug+"/"]]));}
+   if(slug){setChips(["Gyms in "+name]);
+    return Promise.resolve(add("We do not have a separate ladies gyms page for "+name+" yet. Browse gyms in "+name+" and check each listing for ladies sections.","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"]]));}
+   setChips([]);
+   return Promise.resolve(add("Which city or country? For example: ladies gyms in Dubai, or ladies gyms in Qatar.","bot",[]));}
   if(/price|cost|membership|fee|charge|how much/.test(q)){
-   var pl=slug?[["Gym prices in "+name,"/gym-membership-prices-"+slug+"/"]]:[];
-   pl.push(["Bahrain prices guide","/gym-membership-prices-bahrain/"],["India prices","/gym-membership-prices-india/"],["Saudi prices","/gym-membership-prices-saudi-arabia/"]);
-   return Promise.resolve(add("We only show published prices - no invented rates. "+(slug?"Here are published prices in "+name+". ":"Pick your country. ")+"Prices can change, confirm with the gym.","bot",pl));}
-  if(/tool|bmi|tdee|calorie|calculator|macro|water|sleep|timer/.test(q))
-   return Promise.resolve(add("22 free smart fitness tools: BMI, protein, TDEE, calories, macros, water, sleep and more.","bot",[["Smart fitness tools","/smart-fitness-tools/"],["BMI calculator","/bmi-calculator/"],["Protein calculator","/protein-intake-calculator/"]]));
-  if(/near me|nearby|close to me/.test(q)&&slug)
-   return Promise.resolve(add("Showing gyms in "+name+". Open your city or area there for the closest listings, prices and timings.","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"],["Best gyms","/best-gyms-in-"+slug+"/"]].filter(function(l){return slug!=="oman"||l[0].indexOf("Best")<0;})));
-  if(/gym|near|find|best|area|city/.test(q)||slug){
-   return searchLinks(raw.replace(/gyms?|near me|find|best|ladies|prices?/gi," ").trim()||raw).then(function(hits){
-    if(hits.length)add("Here are the closest matches on TheFitBuddies:","bot",hits);
-    else if(slug)add("Browse gyms in "+name+" by city and area:","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"]]);
-    else add("Which city or area? Try: gyms in Manama, Dubai, Riyadh, Bangalore - or pick a country:","bot",COUNTRIES.map(function(c){return["Gyms in "+c[1],"/gyms-in-"+c[0]+"/"];}).slice(0,4));
-   });}
-  return searchLinks(raw).then(function(hits){
-   if(hits.length)add("I found these matches:","bot",hits);
-   else add("I don't have a confident answer for that yet. Try a city, ladies gyms, prices, claim my gym, protein calculator or supplement deals - or contact us and we reply by email.","bot",[["Contact us","/contact/"],["FAQ","/faq/"],["Find a gym","/gyms-in-bahrain/"]]);
-  });}
+   if(slug){setChips(["Gym prices in "+name,"Ladies gyms in "+name]);
+    return Promise.resolve(add("Published gym membership prices in "+name+" only - no invented rates. Prices can change, confirm with the gym.","bot",[["Gym prices in "+name,"/gym-membership-prices-"+slug+"/"]]));}
+   setChips([]);
+   return Promise.resolve(add("Prices for which country? For example: Qatar prices, or Bahrain prices.","bot",[]));}
+  if(/bmi/.test(q)){setChips(["BMI calculator"]);
+   return Promise.resolve(add("Use our free BMI calculator. General fitness estimate, not medical advice.","bot",[["BMI calculator","/bmi-calculator/"]]));}
+  if(/tdee|calorie/.test(q)){setChips(["TDEE calculator"]);
+   return Promise.resolve(add("Use our free TDEE calculator. General fitness estimate, not medical advice.","bot",[["TDEE calculator","/tdee-calculator/"]]));}
+  if(/tool|calculator|macro|water|sleep|timer/.test(q)){setChips(["Fitness tools"]);
+   return Promise.resolve(add("22 free smart fitness tools are here.","bot",[["Smart fitness tools","/smart-fitness-tools/"]]));}
+  var BESTCITY={"bangalore":1,"mumbai":1,"hyderabad":1,"riyadh":1,"pune":1,"dubai":1,"doha":1,"chennai":1,"jeddah":1,"muscat":1};
+  if(/best/.test(q)&&((city&&BESTCITY[city.slug])||(!city&&slug))){
+   var bslug=city?city.slug:slug, bname=place;
+   setChips(["Best gyms in "+bname,"Gym prices in "+name]);
+   return Promise.resolve(add("Best gyms in "+bname+" are here.","bot",[["Best gyms in "+bname,"/best-gyms-in-"+bslug+"/"]]));}
+  if(/gym|near|find|area|city/.test(q)||city||slug){
+   if(city){setChips(["Gyms in "+city.name,"Ladies gyms in "+(LADIES_CITY[city.slug]?city.name:name),"Gym prices in "+name]);
+    return Promise.resolve(add("Gyms in "+city.name+" are here, with areas, prices and timings where published.","bot",[["Gyms in "+city.name,"/gyms-in-"+city.slug+"/"]]));}
+   if(slug){setChips(["Gyms in "+name,"Ladies gyms in "+name,"Gym prices in "+name]);
+    return Promise.resolve(add("Gyms in "+name+" are here, by city and area.","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"]]));}
+   setChips([]);
+   return Promise.resolve(add("Which city or country? For example: gyms in Manama, gyms in Dubai, or gyms in Qatar.","bot",[]));}
+  setChips([]);
+  return Promise.resolve(add("I don't have a confident answer for that yet. Ask me about one topic - for example Qatar prices, ladies gyms in Dubai, or claim my gym.","bot",[]));}
+
  function ask(text){
   text=String(text||"").trim();if(!text)return;
   add(text,"user");answer(text);}
  function open(){
   panel.hidden=false;btn.setAttribute("aria-expanded","true");
-  if(!greeted){greeted=true;add("Hi, I'm your FitBuddies assistant. Ask me for gyms near you, ladies gyms, prices, tools or deals.","bot");}
+  if(!greeted){greeted=true;add("Hi, I'm your FitBuddies assistant. Ask about one topic and I will stay on it.","bot");}
   setTimeout(function(){input.focus();},30);}
  function close(){panel.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus();}
  btn.addEventListener("click",function(){panel.hidden?open():close();});
