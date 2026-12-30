@@ -5,7 +5,7 @@
 Base URL: https://thefitbuddies.com/
 
 Key facts for agents:
-- Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. Listings are deepest in Bahrain and India; Kuwait, Qatar and Oman listings are being verified.
+- Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. All seven country directories are live: India, Saudi Arabia, Bahrain, UAE, Kuwait, Qatar and Oman.
 - Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
 - Contact is by web form only; no email address or phone number for TheFitBuddies itself is published. Gyms show their own WhatsApp or phone contact on their listing where available.
 - Search works by city, area or gym name, for example https://thefitbuddies.com/gyms-in-bahrain/?q=Saar or the search form on any page. Category filters include ladies only, 24/7, pool, classes, personal training, budget and premium.
@@ -19,8 +19,10 @@ Key facts for agents:
 - [Gyms in Kuwait](https://thefitbuddies.com/gyms-in-kuwait/): 84 gyms listed. Kuwait City, Salmiya, Hawalli and across Kuwait.
 - [Gyms in Qatar](https://thefitbuddies.com/gyms-in-qatar/): 80 gyms listed. Doha, Lusail, Al Rayyan, Al Wakrah and across Qatar.
 - [Gyms in Oman](https://thefitbuddies.com/gyms-in-oman/): 73 gyms listed. Muscat, Seeb, Salalah and across Oman.
-- [Best gyms in Bahrain](https://thefitbuddies.com/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness.
-- [Ladies gyms in Bahrain](https://thefitbuddies.com/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections.
+- [Best gyms in Bahrain](https://thefitbuddies.com/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness. Best-gyms pages also exist for India, Saudi Arabia, UAE, Kuwait, Qatar, Oman and major cities (Bangalore, Mumbai, Hyderabad, Riyadh, Pune, Dubai, Doha, Chennai, Jeddah, Muscat).
+- [Ladies gyms in Bahrain](https://thefitbuddies.com/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections. Ladies pages also exist for India, Saudi Arabia, UAE, Kuwait, Qatar and major cities (Riyadh, Chennai, Jeddah, Doha, Dubai).
+- Gym membership prices pages list published prices per country: Bahrain, India, Saudi Arabia, UAE, Kuwait, Qatar and Oman at https://thefitbuddies.com/gym-membership-prices-<country>/.
+- [Whey & creatine buying guide India](https://thefitbuddies.com/whey-creatine-buying-guide-india/): Concentrate vs isolate, price-per-serving and label checks; affiliate links disclosed.
 - [Gym membership prices in Bahrain 2027](https://thefitbuddies.com/gym-membership-prices-bahrain/): Quality, fair-priced (BD 25-45/month), premium (BD 50-75) and boutique (BD 80+) gyms with source-labelled published prices, GCC 2027 workout trends, median BD 34.8/month equivalent across 13 standard-plan gyms. Confirm final pricing with the gym.
 - [Supplement stores in Bahrain](https://thefitbuddies.com/supplements-in-bahrain/): Protein, creatine, vitamins and equipment stores.
 - [Ecommerce](https://thefitbuddies.com/ecommerce/): Curated supplement deals (whey, creatine, mass gainer, vitamins, pre-workout, bars). India live via Nutrabay affiliate links; Bahrain, UAE, Saudi Arabia, Kuwait, Qatar and Oman coming soon. Affiliate disclosure at https://thefitbuddies.com/affiliate-disclosure/.
