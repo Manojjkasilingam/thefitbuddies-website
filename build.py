@@ -255,6 +255,30 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
   <a href="/smart-fitness-tools/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Tools</a>
   <a href="/owner-login/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Owner</a>
 </nav>
+
+<div class="tfb-assist" data-assist>
+ <button type="button" class="tfb-assist-btn" data-assist-open aria-haspopup="dialog" aria-expanded="false" aria-controls="tfb-assist-panel" aria-label="Ask FitBuddies assistant">
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>Ask</span>
+ </button>
+ <section class="tfb-assist-panel" id="tfb-assist-panel" role="dialog" aria-modal="false" aria-labelledby="tfb-assist-title" hidden>
+  <div class="tfb-assist-head"><div><h2 id="tfb-assist-title">Ask FitBuddies</h2><p>Gyms, prices, ladies gyms, tools &amp; deals.</p></div>
+  <button type="button" class="tfb-assist-close" data-assist-close aria-label="Close assistant">&times;</button></div>
+  <div class="tfb-assist-log" data-assist-log aria-live="polite" aria-label="Assistant answers"></div>
+  <div class="tfb-assist-chips" aria-label="Quick questions">
+   <button type="button" data-assist-chip="Gyms near me">Gyms near me</button>
+   <button type="button" data-assist-chip="Ladies gyms">Ladies gyms</button>
+   <button type="button" data-assist-chip="Prices">Prices</button>
+   <button type="button" data-assist-chip="Claim my gym">Claim my gym</button>
+   <button type="button" data-assist-chip="Protein calculator">Protein calculator</button>
+   <button type="button" data-assist-chip="Supplement deals">Supplement deals</button>
+  </div>
+  <form class="tfb-assist-form" data-assist-form toolname="ask_fitbuddies" tooldescription="Ask TheFitBuddies assistant about gyms, ladies gyms, prices, claiming a gym, fitness tools or supplement deals in the GCC and India">
+   <label class="sr-only" for="tfb-assist-input">Ask about gyms, prices or tools</label>
+   <input id="tfb-assist-input" name="question" type="text" autocomplete="off" placeholder="e.g. ladies gyms in Riyadh" toolparamdescription="Question about gyms, prices, ladies gyms, tools, claiming a gym or supplement deals">
+   <button type="submit">Ask</button>
+  </form>
+ </section>
+</div>
 <script src="/assets/config.js"></script>
 <script src="/assets/app.js"></script>
 </body>
@@ -1512,6 +1536,31 @@ font-family:"Oswald","Oswald Fallback",sans-serif}
  .ecom-buy .btn{width:100%}
 }
 
+/* Level 1 smart FAQ assistant */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tfb-assist{position:fixed;right:1rem;bottom:1rem;z-index:90;font-family:Quicksand,system-ui,sans-serif}
+.tfb-assist-btn{display:flex;align-items:center;gap:.45rem;min-height:52px;padding:.7rem 1rem;border:1px solid rgba(198,231,62,.65);border-radius:999px;background:linear-gradient(135deg,#0b1d38,#07101f);color:#eaffb0;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.45);cursor:pointer}
+.tfb-assist-btn svg{width:23px;height:23px}.tfb-assist-btn:hover,.tfb-assist-btn:focus-visible{outline:3px solid rgba(198,231,62,.55);outline-offset:2px}
+.tfb-assist-panel{position:absolute;right:0;bottom:64px;width:min(380px,calc(100vw - 2rem));max-height:min(620px,calc(100vh - 6rem));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(198,231,62,.35);border-radius:22px;background:linear-gradient(180deg,#0c2142,#07101f);color:#e7f0fb;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.tfb-assist-panel[hidden]{display:none}
+.tfb-assist-head{display:flex;justify-content:space-between;gap:1rem;padding:1rem 1rem .7rem;border-bottom:1px solid rgba(255,255,255,.12)}
+.tfb-assist-head h2{margin:0;font-family:Oswald,sans-serif;font-size:1.25rem;color:#fff}.tfb-assist-head p{margin:.15rem 0 0;color:#a9bccd;font-size:.88rem}
+.tfb-assist-close{width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;font-size:1.4rem;cursor:pointer}
+.tfb-assist-log{overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.65rem;min-height:120px}
+.tfb-assist-msg{max-width:92%;padding:.7rem .85rem;border-radius:16px;line-height:1.45;font-size:.94rem}
+.tfb-assist-msg.user{align-self:flex-end;background:#c6e73e;color:#07101f;font-weight:700;border-bottom-right-radius:5px}
+.tfb-assist-msg.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-bottom-left-radius:5px}
+.tfb-assist-msg a{color:#c6e73e;font-weight:700;text-decoration:underline}
+.tfb-assist-links{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.tfb-assist-links a{padding:.35rem .6rem;border:1px solid rgba(198,231,62,.5);border-radius:999px;text-decoration:none;font-size:.85rem}
+.tfb-assist-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.65rem 1rem;border-top:1px solid rgba(255,255,255,.1)}
+.tfb-assist-chips button{padding:.42rem .65rem;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);color:#e7f0fb;cursor:pointer;font:inherit;font-size:.85rem;font-weight:700}
+.tfb-assist-chips button:hover,.tfb-assist-chips button:focus-visible{border-color:#c6e73e;color:#eaffb0}
+.tfb-assist-form{display:flex;gap:.5rem;padding:.75rem 1rem 1rem}
+.tfb-assist-form input{flex:1;min-width:0;min-height:48px;padding:.65rem .8rem;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:#fff;color:#07101f;font:inherit}
+.tfb-assist-form button{min-height:48px;padding:.65rem 1rem;border:0;border-radius:14px;background:#c6e73e;color:#07101f;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:820px){.tfb-assist{right:.8rem;bottom:calc(82px + env(safe-area-inset-bottom))}.tfb-assist-panel{bottom:62px;max-height:calc(100vh - 170px)}}
+
 """
 
 APP_JS = r"""
@@ -2136,6 +2185,95 @@ document.querySelectorAll("[data-pills-more]").forEach(function(btn){
   var nav=btn.closest(".country-pills"),open=nav.classList.toggle("expanded");
   btn.textContent=open?"Less":"More";
   btn.setAttribute("aria-expanded",open?"true":"false");});});
+
+// ---- Level 1 smart FAQ assistant (rule-based, site data only) ----
+(function(){
+ var root=document.querySelector("[data-assist]");if(!root)return;
+ var btn=root.querySelector("[data-assist-open]"),panel=root.querySelector(".tfb-assist-panel"),
+     closeBtn=root.querySelector("[data-assist-close]"),log=root.querySelector("[data-assist-log]"),
+     form=root.querySelector("[data-assist-form]"),input=root.querySelector("#tfb-assist-input"),greeted=false;
+ var COUNTRIES=[["bahrain","Bahrain"],["uae","UAE"],["saudi-arabia","Saudi Arabia"],["india","India"],["kuwait","Kuwait"],["qatar","Qatar"],["oman","Oman"]];
+ var LADIES={"bahrain":1,"india":1,"saudi-arabia":1,"uae":1,"kuwait":1,"qatar":1};
+ var ALIAS={"saudi":"saudi-arabia","ksa":"saudi-arabia","emirates":"uae","dubai":"uae","abu dhabi":"uae","sharjah":"uae","manama":"bahrain","riyadh":"saudi-arabia","jeddah":"saudi-arabia","doha":"qatar","muscat":"oman","kuwait city":"kuwait","bangalore":"india","bengaluru":"india","mumbai":"india","chennai":"india","hyderabad":"india","pune":"india","delhi":"india","kochi":"india","coimbatore":"india","madras":"india","kovai":"india"};
+ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ function add(text,who,links){
+  var d=document.createElement("div");d.className="tfb-assist-msg "+who;
+  d.innerHTML=esc(text).replace(/\n/g,"<br>");
+  if(links&&links.length){var w=document.createElement("div");w.className="tfb-assist-links";
+   links.forEach(function(l){var a=document.createElement("a");a.href=l[1];a.textContent=l[0];w.appendChild(a);});
+   d.appendChild(w);}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+ function countryOf(q){
+  for(var k in ALIAS)if(q.indexOf(k)>-1)return ALIAS[k];
+  for(var i=0;i<COUNTRIES.length;i++)if(q.indexOf(COUNTRIES[i][1].toLowerCase())>-1||q.indexOf(COUNTRIES[i][0])>-1)return COUNTRIES[i][0];
+  try{var saved=localStorage.getItem("tfb_country_choice");if(saved&&saved!=="global")return saved;}catch(e){}
+  return null;}
+ function countryName(slug){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i][0]===slug)return COUNTRIES[i][1];return "";}
+ function searchLinks(q){
+  if(!window.TFBSearch||!window.TFBSearch.loadIndex)return Promise.resolve([]);
+  return window.TFBSearch.loadIndex().then(function(index){
+   return window.TFBSearch.suggest(index,q,null,4).map(function(h){return [h.e.l+" - "+(h.e.s||h.e.k),h.e.u];});
+  }).catch(function(){return[];});}
+ function answer(raw){
+  var q=" "+String(raw||"").toLowerCase().trim()+" ";
+  var slug=countryOf(q),name=slug?countryName(slug):"";
+  if(/claim|own(er)?\b|list my|add my gym|my gym/.test(q)&&!/near|find/.test(q))
+   return Promise.resolve(add("Own a gym? Claim your listing free to update prices, timings and photos, or list a new gym. We verify owners before giving access.","bot",[["Claim your gym","/claim-your-gym/"],["List your gym free","/list-your-gym/"]]));
+  if(/protein|whey|creatine/.test(q)&&!/deal|buy|price|shop|supplement/.test(q))
+   return Promise.resolve(add("Use our free protein calculator for a daily target, then read the whey & creatine guide before buying. General fitness estimates, not medical advice.","bot",[["Protein calculator","/protein-intake-calculator/"],["Whey & creatine guide","/whey-creatine-buying-guide-india/"],["All tools","/smart-fitness-tools/"]]));
+  if(/supplement|deal|shop|ecommerce|buy|store/.test(q))
+   return Promise.resolve(add("Supplement deals are live for India in Ecommerce, with affiliate disclosure - price is the same for you. Other countries show coming soon until partners are approved; we don't list fake products.","bot",[["Ecommerce deals","/ecommerce/"],["Affiliate disclosure","/affiliate-disclosure/"],["Supplement stores","/supplements-in-bahrain/"]]));
+  if(/ladies|women|female|girls/.test(q)){
+   var links=[];
+   if(slug&&LADIES[slug])links.push(["Ladies gyms in "+name,"/ladies-gyms-in-"+slug+"/"]);
+   links.push(["Ladies gyms in Bahrain","/ladies-gyms-in-bahrain/"],["Ladies gyms in Saudi Arabia","/ladies-gyms-in-saudi-arabia/"],["Ladies gyms in India","/ladies-gyms-in-india/"]);
+   return searchLinks(raw).then(function(hits){
+    add((slug?"Ladies-only gyms and gyms with ladies sections in "+name+" are here. ":"Tell me your city for exact ladies gyms, or start with these. ")+"Confirm ladies timings with the gym before visiting.","bot",links.concat(hits.slice(0,2)));});}
+  if(/price|cost|membership|fee|charge|how much/.test(q)){
+   var pl=slug?[["Gym prices in "+name,"/gym-membership-prices-"+slug+"/"]]:[];
+   pl.push(["Bahrain prices guide","/gym-membership-prices-bahrain/"],["India prices","/gym-membership-prices-india/"],["Saudi prices","/gym-membership-prices-saudi-arabia/"]);
+   return Promise.resolve(add("We only show published prices - no invented rates. "+(slug?"Here are published prices in "+name+". ":"Pick your country. ")+"Prices can change, confirm with the gym.","bot",pl));}
+  if(/tool|bmi|tdee|calorie|calculator|macro|water|sleep|timer/.test(q))
+   return Promise.resolve(add("22 free smart fitness tools: BMI, protein, TDEE, calories, macros, water, sleep and more.","bot",[["Smart fitness tools","/smart-fitness-tools/"],["BMI calculator","/bmi-calculator/"],["Protein calculator","/protein-intake-calculator/"]]));
+  if(/near me|nearby|close to me/.test(q)&&slug)
+   return Promise.resolve(add("Showing gyms in "+name+". Open your city or area there for the closest listings, prices and timings.","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"],["Best gyms","/best-gyms-in-"+slug+"/"]].filter(function(l){return slug!=="oman"||l[0].indexOf("Best")<0;})));
+  if(/gym|near|find|best|area|city/.test(q)||slug){
+   return searchLinks(raw.replace(/gyms?|near me|find|best|ladies|prices?/gi," ").trim()||raw).then(function(hits){
+    if(hits.length)add("Here are the closest matches on TheFitBuddies:","bot",hits);
+    else if(slug)add("Browse gyms in "+name+" by city and area:","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"]]);
+    else add("Which city or area? Try: gyms in Manama, Dubai, Riyadh, Bangalore - or pick a country:","bot",COUNTRIES.map(function(c){return["Gyms in "+c[1],"/gyms-in-"+c[0]+"/"];}).slice(0,4));
+   });}
+  return searchLinks(raw).then(function(hits){
+   if(hits.length)add("I found these matches:","bot",hits);
+   else add("I don't have a confident answer for that yet. Try a city, ladies gyms, prices, claim my gym, protein calculator or supplement deals - or contact us and we reply by email.","bot",[["Contact us","/contact/"],["FAQ","/faq/"],["Find a gym","/gyms-in-bahrain/"]]);
+  });}
+ function ask(text){
+  text=String(text||"").trim();if(!text)return;
+  add(text,"user");answer(text);}
+ function open(){
+  panel.hidden=false;btn.setAttribute("aria-expanded","true");
+  if(!greeted){greeted=true;add("Hi, I'm your FitBuddies assistant. Ask me for gyms near you, ladies gyms, prices, tools or deals.","bot");}
+  setTimeout(function(){input.focus();},30);}
+ function close(){panel.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus();}
+ btn.addEventListener("click",function(){panel.hidden?open():close();});
+ closeBtn.addEventListener("click",close);
+ root.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden)close();});
+ form.addEventListener("submit",function(e){e.preventDefault();var v=input.value;input.value="";ask(v);});
+ root.querySelectorAll("[data-assist-chip]").forEach(function(c){
+  c.addEventListener("click",function(){ask(c.getAttribute("data-assist-chip"));});});
+ window.TFBAssistant={ask:ask,open:open};
+ // WebMCP ask_fitbuddies (progressive enhancement)
+ var mc=(typeof document!=="undefined"&&document.modelContext)||(typeof navigator!=="undefined"&&navigator.modelContext);
+ if(mc&&typeof mc.registerTool==="function"){try{
+  var p=mc.registerTool({name:"ask_fitbuddies",title:"Ask FitBuddies assistant",
+   description:"Ask TheFitBuddies rule-based assistant about gyms, ladies gyms, prices, claiming a gym, tools or supplement deals. Opens the assistant and answers from site data.",
+   inputSchema:{type:"object",properties:{question:{type:"string",description:"Question, for example ladies gyms in Riyadh"}},required:["question"]},
+   annotations:{readOnlyHint:true},
+   execute:function(input){var q=String((input&&input.question)||"").trim();if(!q)return Promise.resolve("Provide a question.");open();ask(q);return Promise.resolve("Answered in the Ask FitBuddies assistant panel.");}});
+  if(p&&typeof p.catch==="function")p.catch(function(){});
+ }catch(e){}}
+})();
+
 window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
  suggest:acSuggest,categories:AC_CATS,scope:acScope,loadIndex:acLoadIndex};
 // WebMCP imperative tool (progressive enhancement; declarative form tools

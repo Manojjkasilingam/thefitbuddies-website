@@ -620,6 +620,95 @@ document.querySelectorAll("[data-pills-more]").forEach(function(btn){
   var nav=btn.closest(".country-pills"),open=nav.classList.toggle("expanded");
   btn.textContent=open?"Less":"More";
   btn.setAttribute("aria-expanded",open?"true":"false");});});
+
+// ---- Level 1 smart FAQ assistant (rule-based, site data only) ----
+(function(){
+ var root=document.querySelector("[data-assist]");if(!root)return;
+ var btn=root.querySelector("[data-assist-open]"),panel=root.querySelector(".tfb-assist-panel"),
+     closeBtn=root.querySelector("[data-assist-close]"),log=root.querySelector("[data-assist-log]"),
+     form=root.querySelector("[data-assist-form]"),input=root.querySelector("#tfb-assist-input"),greeted=false;
+ var COUNTRIES=[["bahrain","Bahrain"],["uae","UAE"],["saudi-arabia","Saudi Arabia"],["india","India"],["kuwait","Kuwait"],["qatar","Qatar"],["oman","Oman"]];
+ var LADIES={"bahrain":1,"india":1,"saudi-arabia":1,"uae":1,"kuwait":1,"qatar":1};
+ var ALIAS={"saudi":"saudi-arabia","ksa":"saudi-arabia","emirates":"uae","dubai":"uae","abu dhabi":"uae","sharjah":"uae","manama":"bahrain","riyadh":"saudi-arabia","jeddah":"saudi-arabia","doha":"qatar","muscat":"oman","kuwait city":"kuwait","bangalore":"india","bengaluru":"india","mumbai":"india","chennai":"india","hyderabad":"india","pune":"india","delhi":"india","kochi":"india","coimbatore":"india","madras":"india","kovai":"india"};
+ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ function add(text,who,links){
+  var d=document.createElement("div");d.className="tfb-assist-msg "+who;
+  d.innerHTML=esc(text).replace(/\n/g,"<br>");
+  if(links&&links.length){var w=document.createElement("div");w.className="tfb-assist-links";
+   links.forEach(function(l){var a=document.createElement("a");a.href=l[1];a.textContent=l[0];w.appendChild(a);});
+   d.appendChild(w);}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+ function countryOf(q){
+  for(var k in ALIAS)if(q.indexOf(k)>-1)return ALIAS[k];
+  for(var i=0;i<COUNTRIES.length;i++)if(q.indexOf(COUNTRIES[i][1].toLowerCase())>-1||q.indexOf(COUNTRIES[i][0])>-1)return COUNTRIES[i][0];
+  try{var saved=localStorage.getItem("tfb_country_choice");if(saved&&saved!=="global")return saved;}catch(e){}
+  return null;}
+ function countryName(slug){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i][0]===slug)return COUNTRIES[i][1];return "";}
+ function searchLinks(q){
+  if(!window.TFBSearch||!window.TFBSearch.loadIndex)return Promise.resolve([]);
+  return window.TFBSearch.loadIndex().then(function(index){
+   return window.TFBSearch.suggest(index,q,null,4).map(function(h){return [h.e.l+" - "+(h.e.s||h.e.k),h.e.u];});
+  }).catch(function(){return[];});}
+ function answer(raw){
+  var q=" "+String(raw||"").toLowerCase().trim()+" ";
+  var slug=countryOf(q),name=slug?countryName(slug):"";
+  if(/claim|own(er)?\b|list my|add my gym|my gym/.test(q)&&!/near|find/.test(q))
+   return Promise.resolve(add("Own a gym? Claim your listing free to update prices, timings and photos, or list a new gym. We verify owners before giving access.","bot",[["Claim your gym","/claim-your-gym/"],["List your gym free","/list-your-gym/"]]));
+  if(/protein|whey|creatine/.test(q)&&!/deal|buy|price|shop|supplement/.test(q))
+   return Promise.resolve(add("Use our free protein calculator for a daily target, then read the whey & creatine guide before buying. General fitness estimates, not medical advice.","bot",[["Protein calculator","/protein-intake-calculator/"],["Whey & creatine guide","/whey-creatine-buying-guide-india/"],["All tools","/smart-fitness-tools/"]]));
+  if(/supplement|deal|shop|ecommerce|buy|store/.test(q))
+   return Promise.resolve(add("Supplement deals are live for India in Ecommerce, with affiliate disclosure - price is the same for you. Other countries show coming soon until partners are approved; we don't list fake products.","bot",[["Ecommerce deals","/ecommerce/"],["Affiliate disclosure","/affiliate-disclosure/"],["Supplement stores","/supplements-in-bahrain/"]]));
+  if(/ladies|women|female|girls/.test(q)){
+   var links=[];
+   if(slug&&LADIES[slug])links.push(["Ladies gyms in "+name,"/ladies-gyms-in-"+slug+"/"]);
+   links.push(["Ladies gyms in Bahrain","/ladies-gyms-in-bahrain/"],["Ladies gyms in Saudi Arabia","/ladies-gyms-in-saudi-arabia/"],["Ladies gyms in India","/ladies-gyms-in-india/"]);
+   return searchLinks(raw).then(function(hits){
+    add((slug?"Ladies-only gyms and gyms with ladies sections in "+name+" are here. ":"Tell me your city for exact ladies gyms, or start with these. ")+"Confirm ladies timings with the gym before visiting.","bot",links.concat(hits.slice(0,2)));});}
+  if(/price|cost|membership|fee|charge|how much/.test(q)){
+   var pl=slug?[["Gym prices in "+name,"/gym-membership-prices-"+slug+"/"]]:[];
+   pl.push(["Bahrain prices guide","/gym-membership-prices-bahrain/"],["India prices","/gym-membership-prices-india/"],["Saudi prices","/gym-membership-prices-saudi-arabia/"]);
+   return Promise.resolve(add("We only show published prices - no invented rates. "+(slug?"Here are published prices in "+name+". ":"Pick your country. ")+"Prices can change, confirm with the gym.","bot",pl));}
+  if(/tool|bmi|tdee|calorie|calculator|macro|water|sleep|timer/.test(q))
+   return Promise.resolve(add("22 free smart fitness tools: BMI, protein, TDEE, calories, macros, water, sleep and more.","bot",[["Smart fitness tools","/smart-fitness-tools/"],["BMI calculator","/bmi-calculator/"],["Protein calculator","/protein-intake-calculator/"]]));
+  if(/near me|nearby|close to me/.test(q)&&slug)
+   return Promise.resolve(add("Showing gyms in "+name+". Open your city or area there for the closest listings, prices and timings.","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"],["Best gyms","/best-gyms-in-"+slug+"/"]].filter(function(l){return slug!=="oman"||l[0].indexOf("Best")<0;})));
+  if(/gym|near|find|best|area|city/.test(q)||slug){
+   return searchLinks(raw.replace(/gyms?|near me|find|best|ladies|prices?/gi," ").trim()||raw).then(function(hits){
+    if(hits.length)add("Here are the closest matches on TheFitBuddies:","bot",hits);
+    else if(slug)add("Browse gyms in "+name+" by city and area:","bot",[["Gyms in "+name,"/gyms-in-"+slug+"/"]]);
+    else add("Which city or area? Try: gyms in Manama, Dubai, Riyadh, Bangalore - or pick a country:","bot",COUNTRIES.map(function(c){return["Gyms in "+c[1],"/gyms-in-"+c[0]+"/"];}).slice(0,4));
+   });}
+  return searchLinks(raw).then(function(hits){
+   if(hits.length)add("I found these matches:","bot",hits);
+   else add("I don't have a confident answer for that yet. Try a city, ladies gyms, prices, claim my gym, protein calculator or supplement deals - or contact us and we reply by email.","bot",[["Contact us","/contact/"],["FAQ","/faq/"],["Find a gym","/gyms-in-bahrain/"]]);
+  });}
+ function ask(text){
+  text=String(text||"").trim();if(!text)return;
+  add(text,"user");answer(text);}
+ function open(){
+  panel.hidden=false;btn.setAttribute("aria-expanded","true");
+  if(!greeted){greeted=true;add("Hi, I'm your FitBuddies assistant. Ask me for gyms near you, ladies gyms, prices, tools or deals.","bot");}
+  setTimeout(function(){input.focus();},30);}
+ function close(){panel.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus();}
+ btn.addEventListener("click",function(){panel.hidden?open():close();});
+ closeBtn.addEventListener("click",close);
+ root.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden)close();});
+ form.addEventListener("submit",function(e){e.preventDefault();var v=input.value;input.value="";ask(v);});
+ root.querySelectorAll("[data-assist-chip]").forEach(function(c){
+  c.addEventListener("click",function(){ask(c.getAttribute("data-assist-chip"));});});
+ window.TFBAssistant={ask:ask,open:open};
+ // WebMCP ask_fitbuddies (progressive enhancement)
+ var mc=(typeof document!=="undefined"&&document.modelContext)||(typeof navigator!=="undefined"&&navigator.modelContext);
+ if(mc&&typeof mc.registerTool==="function"){try{
+  var p=mc.registerTool({name:"ask_fitbuddies",title:"Ask FitBuddies assistant",
+   description:"Ask TheFitBuddies rule-based assistant about gyms, ladies gyms, prices, claiming a gym, tools or supplement deals. Opens the assistant and answers from site data.",
+   inputSchema:{type:"object",properties:{question:{type:"string",description:"Question, for example ladies gyms in Riyadh"}},required:["question"]},
+   annotations:{readOnlyHint:true},
+   execute:function(input){var q=String((input&&input.question)||"").trim();if(!q)return Promise.resolve("Provide a question.");open();ask(q);return Promise.resolve("Answered in the Ask FitBuddies assistant panel.");}});
+  if(p&&typeof p.catch==="function")p.catch(function(){});
+ }catch(e){}}
+})();
+
 window.TFBSearch={normalize:acNorm,fuzzy:acFuzzy,score:acScore,
  suggest:acSuggest,categories:AC_CATS,scope:acScope,loadIndex:acLoadIndex};
 // WebMCP imperative tool (progressive enhancement; declarative form tools
