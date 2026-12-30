@@ -3553,7 +3553,7 @@ def listing_faq(place, gyms):
 def itemlist_ld(place, path, gyms):
     return {"@context": "https://schema.org", "@type": "ItemList",
             "name": f"Gyms in {place}", "url": SITE + path,
-            "numberOfItems": len(gyms),
+            "numberOfItems": min(len(gyms), 50),
             "itemListElement": [{"@type": "ListItem", "position": i + 1,
                                  "name": g["name"], "url": SITE + gym_url(g)}
                                 for i, g in enumerate(gyms[:50])]}
@@ -3887,11 +3887,11 @@ def build_gym_detail(g, all_gyms, gym_offers):
     if g.get("address"):
         contact_rows += f'<dt>Address</dt><dd data-live="address">{esc(g["address"])}</dd>'
     extra_links = ""
-    if g.get("instagram"):
+    if (g.get("instagram") or "").startswith("http"):
         extra_links += f'<a class="btn btn-ghost" href="{esc(g["instagram"])}" target="_blank" rel="noopener">Instagram</a> '
-    if g.get("website"):
+    if (g.get("website") or "").startswith("http"):
         extra_links += f'<a class="btn btn-ghost" href="{esc(g["website"])}" target="_blank" rel="noopener">Website</a> '
-    if g.get("maps_url"):
+    if (g.get("maps_url") or "").startswith("http"):
         extra_links += f'<a class="btn btn-ghost" href="{esc(g["maps_url"])}" target="_blank" rel="noopener">Directions</a>'
     source_html = ""  # sources kept internal (seed/admin), never public
     similar, similar_heading = nearby_gyms(g, all_gyms)
@@ -3949,7 +3949,7 @@ Claim it free to update photos, prices, hours and offers.</p>
         ld["telephone"] = str(g["phone"])
     if photos:
         ld["image"] = photos[0]
-    if g.get("website"):
+    if (g.get("website") or "").startswith("http"):
         ld["sameAs"] = [g["website"]] + ([g["instagram"]] if g.get("instagram") else [])
     # Duplicate listing (same name+area, slug suffix -2): canonicalize to primary, keep out of sitemap
     dup_of = None
@@ -4338,7 +4338,7 @@ def build_ecommerce():
 <div class="ecom-info"><span class="ecom-brand">{esc(brand)} &middot; {esc(cat)}</span>
 <h3>{esc(name)}</h3><p class="ecom-meta">Sold by {esc(retailer)} &middot; India delivery</p></div>
 <div class="ecom-buy">{price_html}<a class="btn" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">Buy on {esc(retailer)}</a></div></article>"""
-    cats = ["All","Whey","Creatine","Mass Gainer","Vitamins","Pre-workout","Bars"]
+    cats = ["All","Whey","Creatine","Mass Gainer","Vitamins","Pre-workout"]
     chips = "".join(f'<button type="button" class="ecom-chip{" active" if c=="All" else ""}" data-ecom-chip="{esc(c)}">{esc(c)}</button>' for c in cats)
     options = "".join(f'<option value="{slug}">{name}</option>' for slug, name, _st, _msg in ECOM_COUNTRIES)
     country_js = json.dumps({slug: {"name": name, "status": st, "msg": msg} for slug, name, st, msg in ECOM_COUNTRIES})
@@ -4427,8 +4427,7 @@ nutrabay.com on 29 December 2026 and can change; the retailer's page shows the f
     ]
     write_page("/ecommerce/", layout(
         f"Ecommerce - Supplement Deals in India & GCC | {BRAND}",
-        "Curated whey, creatine, mass gainer, vitamins, pre-workout and protein bar deals. "
-        "India live with Nutrabay; Bahrain, UAE, Saudi Arabia, Kuwait, Qatar and Oman coming soon. Affiliate links disclosed.",
+        "Whey, creatine, mass gainer, vitamins and pre-workout deals in India via Nutrabay. GCC coming soon. Affiliate links disclosed.",
         "/ecommerce/", body, jsonld=ld))
     disc = """
 <section class="page-hero"><div class="inner"><p class="eyebrow">Transparency</p>
@@ -5258,8 +5257,7 @@ def main():
     sitemap.append("</urlset>")
     write_file("sitemap.xml", "\n".join(sitemap) + "\n")
     write_file("robots.txt",
-        f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /owner-dashboard/\n"
-        f"Disallow: /owner-login/\nDisallow: /area-rep/\nSitemap: {SITE}/sitemap.xml\n")
+        f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     write_file(INDEXNOW_KEY + ".txt", INDEXNOW_KEY + "\n")
     # llms.txt: machine-readable site map for AI agents (llmstxt.org format)
     _by_country = {}
