@@ -26,12 +26,12 @@ INDEXNOW_KEY = "7f3a9c1e4b8d42a6a5f0c9d2e6b81347"  # public IndexNow key, hosted
 COUNTRIES = [
     # name, slug, currency, blurb
     ("Bahrain", "bahrain", "BHD", "Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom."),
-    ("UAE", "uae", "AED", "Dubai first, Abu Dhabi and Sharjah next."),
-    ("Saudi Arabia", "saudi-arabia", "SAR", "Riyadh first, Jeddah, Dammam and Khobar next."),
+    ("UAE", "uae", "AED", "Dubai, Abu Dhabi, Sharjah and across the Emirates."),
+    ("Saudi Arabia", "saudi-arabia", "SAR", "Riyadh, Jeddah, Dammam, Khobar and across the Kingdom."),
     ("India", "india", "INR", "Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi."),
-    ("Kuwait", "kuwait", "KWD", "Kuwait City listings are being verified now."),
-    ("Qatar", "qatar", "QAR", "Doha listings are being verified now."),
-    ("Oman", "oman", "OMR", "Muscat listings are being verified now."),
+    ("Kuwait", "kuwait", "KWD", "Kuwait City, Salmiya, Hawalli and across Kuwait."),
+    ("Qatar", "qatar", "QAR", "Doha, Lusail, Al Rayyan, Al Wakrah and across Qatar."),
+    ("Oman", "oman", "OMR", "Muscat, Seeb, Salalah and across Oman."),
 ]
 COUNTRY_SLUG = {c[0]: c[1] for c in COUNTRIES}
 INDIA_STATE_BY_CITY = {
@@ -80,9 +80,6 @@ COMING_SOON_CITIES = [
     ("Hyderabad", "India"), ("Kochi", "India"), ("Pune", "India"),
     ("Kolkata", "India"), ("Jaipur", "India"), ("Lucknow", "India"),
     ("Ahmedabad", "India"),
-    ("Abu Dhabi", "UAE"), ("Sharjah", "UAE"),
-    ("Jeddah", "Saudi Arabia"), ("Dammam", "Saudi Arabia"), ("Khobar", "Saudi Arabia"),
-    ("Kuwait City", "Kuwait"), ("Doha", "Qatar"), ("Muscat", "Oman"),
 ]
 
 def slugify(s):
@@ -4232,7 +4229,7 @@ FAQ_ITEMS = [
   "a couple of days. If your gym is already listed, claim it to update prices and timings yourself."),
  ("Which countries does TheFitBuddies cover?",
   "Live listings across the GCC (Bahrain, UAE and Saudi Arabia) and India (Bangalore, Mumbai, "
-  "Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi). Kuwait, Qatar and Oman are being verified now."),
+  "Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi). Kuwait, Qatar and Oman included."),
  ("Do you take membership payments?",
   "Not yet. Today we connect you directly with the gym on WhatsApp. Assisted membership sales "
   "are on our roadmap."),
