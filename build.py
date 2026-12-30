@@ -222,7 +222,8 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
   <div class="footer-grid">
     <div>{logo_html()}
     <p>Gym discovery and free smart fitness tools for the GCC and India. An Ashvions initiative.</p>
-    <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p></div>
+    <p>Questions? <a href="/contact/">Contact us</a> - we reply by email.</p>
+    <p class="footer-social"><a href="https://instagram.com/thefitbuddiesofficial" target="_blank" rel="noopener" aria-label="TheFitBuddies on Instagram"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" stroke="none"/></svg><span>@thefitbuddiesofficial</span></a></p></div>
     <div><h2 class="footer-heading">Find a gym</h2>
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
@@ -1412,6 +1413,10 @@ img{height:auto}
 .form-status.err{color:#fca5a5}
 .timer-phase{color:var(--gold)}
 .footer-note{color:#a9bccd}
+.site-footer .footer-social{margin:.8rem 0 0}
+.site-footer .footer-social a{display:inline-flex;align-items:center;gap:.5rem;margin:0;padding:.45rem .8rem;border:1px solid rgba(198,231,62,.45);border-radius:999px;color:#e8f3c8;font-weight:600}
+.site-footer .footer-social a:hover{color:var(--gold);border-color:var(--gold)}
+.site-footer .footer-social svg{width:20px;height:20px;flex:none}
 .geo-mini{min-height:58px}
 [data-featured-grid]{min-height:420px}
 @media(max-width:820px){[data-featured-grid]{min-height:640px}}
