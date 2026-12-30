@@ -1,6 +1,6 @@
 # TheFitBuddies
 
-> TheFitBuddies is a gym discovery directory for the GCC and India with 901 gyms, 47 supplement stores and 22 free fitness tools. Fitness is a habit woven into your DNA; the right company protects it. Gym owners can list and claim their gym free.
+> TheFitBuddies is a gym discovery directory for the GCC and India with 1060 gyms, 47 supplement stores and 22 free fitness tools. Fitness is a habit woven into your DNA; the right company protects it. Gym owners can list and claim their gym free.
 
 Base URL: https://thefitbuddies.com/
 
@@ -15,7 +15,7 @@ Key facts for agents:
 - [Gyms in Bahrain](https://thefitbuddies.com/gyms-in-bahrain/): 120 gyms listed. Manama, Seef, Juffair, Riffa, Saar and every corner of the Kingdom.
 - [Gyms in UAE](https://thefitbuddies.com/gyms-in-uae/): 12 gyms listed. Dubai first, Abu Dhabi and Sharjah next.
 - [Gyms in Saudi Arabia](https://thefitbuddies.com/gyms-in-saudi-arabia/): 12 gyms listed. Riyadh first, Jeddah, Dammam and Khobar next.
-- [Gyms in India](https://thefitbuddies.com/gyms-in-india/): 757 gyms listed. Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi.
+- [Gyms in India](https://thefitbuddies.com/gyms-in-india/): 916 gyms listed. Bangalore, Mumbai, Delhi, Hyderabad, Chennai, Pune, Coimbatore and Kochi.
 - [Gyms in Kuwait](https://thefitbuddies.com/gyms-in-kuwait/): 0 gyms listed. Kuwait City listings are being verified now.
 - [Gyms in Qatar](https://thefitbuddies.com/gyms-in-qatar/): 0 gyms listed. Doha listings are being verified now.
 - [Gyms in Oman](https://thefitbuddies.com/gyms-in-oman/): 0 gyms listed. Muscat listings are being verified now.
