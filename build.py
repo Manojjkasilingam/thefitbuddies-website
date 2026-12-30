@@ -227,6 +227,9 @@ def layout(title, desc, path, body, jsonld=None, noindex=False, extra_head="", c
       <a href="/gyms-in-bahrain/">Gyms in Bahrain</a><a href="/best-gyms-in-bahrain/">Best gyms in Bahrain</a>
       <a href="/ladies-gyms-in-bahrain/">Ladies gyms in Bahrain</a><a href="/gyms-in-india/">Gyms in India</a>
       <a href="/gyms-in-uae/">Gyms in UAE</a><a href="/gyms-in-dubai/">Gyms in Dubai</a><a href="/gyms-in-saudi-arabia/">Gyms in Saudi Arabia</a>
+      <a href="/gyms-in-kuwait/">Gyms in Kuwait</a><a href="/gyms-in-qatar/">Gyms in Qatar</a><a href="/gyms-in-oman/">Gyms in Oman</a>
+      <a href="/ladies-gyms-in-saudi-arabia/">Ladies gyms in Saudi Arabia</a><a href="/best-gyms-in-uae/">Best gyms in UAE</a>
+      <a href="/gym-membership-prices-saudi-arabia/">Gym prices in Saudi Arabia</a><a href="/whey-creatine-buying-guide-india/">Whey &amp; creatine guide India</a>
       <a href="/gyms-in-bahrain/?saved=1">Saved Gyms</a>
       <a href="/supplements-in-bahrain/?saved=1">Saved Stores</a></div>
     <div><h2 class="footer-heading">Tools</h2>
@@ -3631,6 +3634,14 @@ def build_directory(data):
                 "Compare areas, check prices where listed, and message gyms directly on WhatsApp.",
                 cg, [("Home", "/"), (f"Gyms in {name}", None)], listing_country=name, faq_place=name, listing_place=name,
                 guide_html=prices_guide_html() if name == "Bahrain" else "")
+            _lad = sum(1 for g in cg if "ladies" in (g.get("type") or "").lower())
+            _priced = sum(1 for g in cg if g.get("prices") or g.get("price_indication"))
+            _kw = [f'<a class="chip" href="/best-gyms-in-{slug}/">Best gyms in {esc(name)}</a>']
+            if _lad >= 15:
+                _kw.append(f'<a class="chip" href="/ladies-gyms-in-{slug}/">Ladies gyms in {esc(name)} ({_lad})</a>')
+            if name == "Bahrain" or _priced >= 18:
+                _kw.append(f'<a class="chip" href="/gym-membership-prices-{slug}/">Gym membership prices in {esc(name)} ({_priced} priced)</a>')
+            browse_html += '<h2 class="section">Popular searches</h2><div class="chips">' + "".join(_kw) + '</div>'
             body = body.replace('<div class="cta-band">',
                 browse_html + '<div class="cta-band">')
             write_page(path, layout(f"Gyms in {name} - {len(cg)} Listings, Prices & WhatsApp | {BRAND}",
@@ -3661,6 +3672,15 @@ def build_directory(data):
             "Prices shown where the gym or source published them - otherwise ask on WhatsApp.",
             gs, [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (label, None)],
             listing_country=country, faq_place=f"{label}, {country}", listing_place=label)
+        _city_gs = [g for g in gs if (g.get("city") or "") == label]
+        if len(_city_gs) >= 40:
+            _kwc = [f'<a class="chip" href="/best-gyms-in-{s}/">Best gyms in {esc(label)}</a>']
+            _ladc = sum(1 for g in _city_gs if "ladies" in (g.get("type") or "").lower())
+            if _ladc >= 8:
+                _kwc.append(f'<a class="chip" href="/ladies-gyms-in-{s}/">Ladies gyms in {esc(label)} ({_ladc})</a>')
+            _kwc.append(f'<a class="chip" href="/gyms-in-{cslug}/">All gyms in {esc(country)}</a>')
+            body = body.replace('<div class="cta-band">',
+                '<h2 class="section">Popular searches</h2><div class="chips">' + "".join(_kwc) + '</div><div class="cta-band">')
         write_page(path, layout(f"Gyms in {label}, {country} - Prices & WhatsApp | {BRAND}",
             f"{len(gs)} gyms in {label}, {country} with timings, prices where listed and direct WhatsApp contact.",
             path, body, jsonld=[breadcrumb_ld(
@@ -3715,49 +3735,82 @@ contact, so you can confirm details with the gym before you visit.</p></div>
                 [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"), (city, path)])),
             indexable=False)
 
-    # ladies + best (Bahrain)
-    ladies = [g for g in by_country["Bahrain"] if "ladies" in (g.get("type") or "").lower()]
-    write_page("/ladies-gyms-in-bahrain/", layout(
-        f"Ladies Gyms in Bahrain - {len(ladies)} Ladies-Only & Ladies Sections | {BRAND}",
-        "Ladies-only gyms and gyms with ladies sections across Bahrain, with areas and WhatsApp contact.",
-        "/ladies-gyms-in-bahrain/",
-        listing_body("Ladies Gyms in Bahrain",
-            f"{len(ladies)} ladies-only gyms and mixed gyms with ladies sections in Bahrain.",
-            ladies, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Ladies gyms", None)],
-            listing_country="Bahrain", listing_place="Bahrain", faq_place="Bahrain (ladies gyms)", guide_html=prices_guide_html())))
-    best = sorted(by_country["Bahrain"], key=lambda x: -completeness(x))[:24]
-    write_page("/best-gyms-in-bahrain/", layout(
-        f"Best Gyms in Bahrain - Most Complete Listings | {BRAND}",
-        "Our most complete Bahrain gym listings: prices, timings, photos and direct contact, ranked by listing completeness - never invented ratings.",
-        "/best-gyms-in-bahrain/",
-        listing_body("Best Gyms in Bahrain",
-            "Ranked by listing completeness (prices, timings, photos, contact details published) - "
-            "we never invent ratings. The gyms that tell you the most, first.",
-            best, [("Home", "/"), ("Gyms in Bahrain", "/gyms-in-bahrain/"), ("Best gyms", None)],
-            listing_country="Bahrain", listing_place="Bahrain", faq_place="Bahrain", guide_html=prices_guide_html())))
-
-    # ladies + best (India)
-    ladies_in = [g for g in by_country["India"] if "ladies" in (g.get("type") or "").lower()]
-    if ladies_in:
-        write_page("/ladies-gyms-in-india/", layout(
-            f"Ladies Gyms in India - {len(ladies_in)} Ladies-Only Gyms | {BRAND}",
-            "Ladies-only gyms across India - Mumbai, Bangalore, Hyderabad, Pune, Chennai, Coimbatore, Kochi and Goa - with areas, timings and contact details.",
-            "/ladies-gyms-in-india/",
-            listing_body("Ladies Gyms in India",
-                f"{len(ladies_in)} ladies-only gyms listed across India.",
-                diverse_order(sorted(ladies_in, key=lambda x: -completeness(x))),
-                [("Home", "/"), ("Gyms in India", "/gyms-in-india/"), ("Ladies gyms", None)],
-                listing_country="India", listing_place="India", faq_place="India (ladies gyms)")))
-    best_in = diverse_order(sorted(by_country["India"], key=lambda x: -completeness(x)))[:24]
-    write_page("/best-gyms-in-india/", layout(
-        f"Best Gyms in India - Most Complete Listings | {BRAND}",
-        "Our most complete India gym listings across Mumbai, Bangalore, Hyderabad, Pune, Chennai, Coimbatore, Kochi and Goa, ranked by listing completeness - never invented ratings.",
-        "/best-gyms-in-india/",
-        listing_body("Best Gyms in India",
-            "Ranked by listing completeness (prices, timings, contact details published) across major Indian cities - "
-            "we never invent ratings. The gyms that tell you the most, first.",
-            best_in, [("Home", "/"), ("Gyms in India", "/gyms-in-india/"), ("Best gyms", None)],
-            listing_country="India", listing_place="India", faq_place="India")))
+    # keyword pages: ladies / best / prices per country + major cities (data thresholds)
+    def _kw_page(path, title, desc, heading, intro, gyms_list, crumb_items, country, faq_place, guide_html=""):
+        write_page(path, layout(title, desc, path,
+            listing_body(heading, intro, gyms_list, crumb_items,
+                listing_country=country, listing_place=faq_place.split(" (")[0],
+                faq_place=faq_place, guide_html=guide_html),
+            jsonld=[breadcrumb_ld([(l, u or path) for l, u in crumb_items]),
+                    itemlist_ld(heading, path, gyms_list),
+                    listing_faq(faq_place, gyms_list)[1]]))
+    for name, slug, currency, _blurb in COUNTRIES:
+        cg = by_country.get(name, [])
+        if not cg:
+            continue
+        ladies = [g for g in cg if "ladies" in (g.get("type") or "").lower()]
+        if len(ladies) >= 15:
+            _kw_page(f"/ladies-gyms-in-{slug}/",
+                f"Ladies Gyms in {name} - {len(ladies)} Ladies-Only & Ladies Sections | {BRAND}",
+                f"Ladies-only gyms and gyms with ladies sections across {name}, with areas, timings, prices where listed and WhatsApp contact.",
+                f"Ladies Gyms in {name}",
+                f"{len(ladies)} ladies-only gyms and gyms with ladies sections in {name}. Compare areas and timings, and message the gym directly to confirm ladies hours.",
+                diverse_order(sorted(ladies, key=lambda x: -completeness(x))) if name == "India" else sorted(ladies, key=lambda x: -completeness(x)),
+                [("Home", "/"), (f"Gyms in {name}", f"/gyms-in-{slug}/"), ("Ladies gyms", None)],
+                name, f"{name} (ladies gyms)",
+                guide_html=prices_guide_html() if name == "Bahrain" else "")
+        if len(cg) >= 50:
+            best = (diverse_order(sorted(cg, key=lambda x: -completeness(x))) if name == "India"
+                    else sorted(cg, key=lambda x: -completeness(x)))[:24]
+            _kw_page(f"/best-gyms-in-{slug}/",
+                f"Best Gyms in {name} - Most Complete Listings | {BRAND}",
+                f"Our most complete {name} gym listings: prices, timings and direct contact where published, ranked by listing completeness - never invented ratings.",
+                f"Best Gyms in {name}",
+                "Ranked by listing completeness (prices, timings, contact details published) - "
+                "we never invent ratings. The gyms that tell you the most, first.",
+                best, [("Home", "/"), (f"Gyms in {name}", f"/gyms-in-{slug}/"), ("Best gyms", None)],
+                name, name, guide_html=prices_guide_html() if name == "Bahrain" else "")
+        priced = [g for g in cg if g.get("prices") or g.get("price_indication")]
+        if name != "Bahrain" and len(priced) >= 18:
+            _kw_page(f"/gym-membership-prices-{slug}/",
+                f"Gym Membership Prices in {name} 2027 - {len(priced)} Gyms With Published Prices | {BRAND}",
+                f"Published gym membership prices in {name} ({currency}): {len(priced)} of {len(cg)} listed gyms show prices. Confirm current fees, joining fees and taxes with the gym before joining.",
+                f"Gym Membership Prices in {name}",
+                f"{len(priced)} of the {len(cg)} gyms we list in {name} publish membership prices ({currency}). "
+                "Prices and offers change, and some exclude joining fees or taxes - confirm the final price with the gym on WhatsApp before you visit. "
+                "Gyms that do not publish prices are on the main directory page.",
+                sorted(priced, key=lambda x: -completeness(x)),
+                [("Home", "/"), (f"Gyms in {name}", f"/gyms-in-{slug}/"), ("Membership prices", None)],
+                name, f"{name} (gym prices)")
+    # major-city best / ladies
+    _by_city = defaultdict(list)
+    for g in gyms:
+        if g.get("city"):
+            _by_city[(g["country"], g["city"])].append(g)
+    for (country, city), cg in sorted(_by_city.items()):
+        if len(cg) < 40:
+            continue
+        cslug, slug = COUNTRY_SLUG[country], slugify(city)
+        best = sorted(cg, key=lambda x: -completeness(x))[:24]
+        _kw_page(f"/best-gyms-in-{slug}/",
+            f"Best Gyms in {city}, {country} - Most Complete Listings | {BRAND}",
+            f"Our most complete gym listings in {city}, {country}: timings, prices where published and direct WhatsApp contact, ranked by listing completeness - never invented ratings.",
+            f"Best Gyms in {city}",
+            f"From {len(cg)} gyms listed in {city}, ranked by listing completeness (prices, timings, contact details published) - we never invent ratings.",
+            best, [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"),
+                   (f"Gyms in {city}", f"/gyms-in-{slug}/"), ("Best gyms", None)],
+            country, city)
+        ladies = [g for g in cg if "ladies" in (g.get("type") or "").lower()]
+        if len(ladies) >= 8:
+            _kw_page(f"/ladies-gyms-in-{slug}/",
+                f"Ladies Gyms in {city}, {country} - {len(ladies)} Ladies-Only Gyms | {BRAND}",
+                f"Ladies-only gyms and gyms with ladies sections in {city}, {country}, with areas, timings and WhatsApp contact.",
+                f"Ladies Gyms in {city}",
+                f"{len(ladies)} ladies-only gyms and gyms with ladies sections in {city}. Message the gym to confirm ladies hours before visiting.",
+                sorted(ladies, key=lambda x: -completeness(x)),
+                [("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"),
+                 (f"Gyms in {city}", f"/gyms-in-{slug}/"), ("Ladies gyms", None)],
+                country, f"{city} (ladies gyms)")
 
     # gym detail pages
     offers_by_gym = defaultdict(list)
@@ -3857,10 +3910,10 @@ def build_gym_detail(g, all_gyms, gym_offers):
               if gym_wa else "")
     body = f"""
 <div class="wrap narrow" data-gym-detail="{esc(g['slug'])}">
-{crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/"),
-         (area if "multiple" not in area.lower() else city,
-          f"/gyms-in-{slugify(area if 'multiple' not in area.lower() else city)}/"),
-         (g["name"], None)])}
+{crumbs([("Home", "/"), (f"Gyms in {country}", f"/gyms-in-{cslug}/")]
+         + ([(city, f"/gyms-in-{slugify(city)}/")] if city and slugify(city) != cslug else [])
+         + ([(area, f"/gyms-in-{slugify(area)}/")] if area and area != city and "multiple" not in area.lower() else [])
+         + [(g["name"], None)])}
 <div class="detail-title"><p class="eyebrow">{esc(badge_label(g) or 'Gym')} &middot; {esc(place)}, {esc(country)}</p>
 <h1 data-live="name">{esc(g['name'])}</h1>
 <p class="detail-sub">{esc(place)}, {esc(country)}</p></div>
@@ -3868,7 +3921,7 @@ def build_gym_detail(g, all_gyms, gym_offers):
 <div class="detail-grid"><div>
 <div class="detail-section"><h2>Membership prices</h2>{prices_html}
 <p class="fine">Prices as published by the gym or cited source - confirm before you join. We never invent prices or ratings.</p>
-{('<p>See how this compares in our <a href="/gym-membership-prices-bahrain/">Bahrain gym membership prices guide for 2027</a> - fair, premium and boutique bands with sourced prices.</p>' if country == "Bahrain" and (g.get("prices") or g.get("price_indication")) else "")}</div>
+{(f'<p>Compare published prices: <a href="/gym-membership-prices-{cslug}/">gym membership prices in {esc(country)}</a>. Training supplements: <a href="/ecommerce/">shop Ecommerce deals</a> or read the <a href="/whey-creatine-buying-guide-india/">whey &amp; creatine guide</a>.</p>')}</div>
 {offers_html}{amen_html}{timings_html}
 <div class="detail-section"><h2>Meet your host</h2>
 <div class="host-row"><div class="host-avatar">{esc(g['name'][:1])}</div><div>
@@ -4316,7 +4369,7 @@ def build_ecommerce():
 <a class="btn" href="/protein-intake-calculator/">Protein calculator</a></p></div>
 <p class="sub" style="margin-top:1.4rem">Curated bestsellers only - no fake discounts, no invented ratings.
 Need help choosing? Start with the <a href="/protein-intake-calculator/">protein calculator</a> and our
-<a href="/supplements/">supplements guide</a>.</p>
+<a href="/supplements/">supplements guide</a> and our <a href="/whey-creatine-buying-guide-india/">whey &amp; creatine buying guide for India</a>.</p>
 <h2 class="section">Ecommerce FAQ</h2>{faq_html}
 <div class="ecom-disclosure-full"><b>Affiliate disclosure:</b> links on this page are affiliate links.
 If you buy through them we may earn a commission from the retailer (currently Nutrabay in India) at no extra cost to you.
@@ -4350,10 +4403,24 @@ nutrabay.com on 29 December 2026 and can change; the retailer's page shows the f
  apply();
 }})();
 </script>"""
+    def _price_num(p):
+        m = re.search(r"[\d,]+", p or "")
+        return m.group(0).replace(",", "") if m else None
+    _products_ld = []
+    for _c, _b, _n, _r, _p, _u, _img in ECOM_PRODUCTS:
+        _pn = _price_num(_p)
+        _prod = {"@type": "Product", "name": f"{_b} {_n}", "category": _c,
+                 "brand": {"@type": "Brand", "name": _b},
+                 "image": SITE + _img}
+        if _pn:
+            _prod["offers"] = {"@type": "Offer", "url": _u, "priceCurrency": "INR",
+                               "price": _pn, "seller": {"@type": "Organization", "name": _r}}
+        _products_ld.append(_prod)
     ld = [
      {"@context":"https://schema.org","@type":"ItemList","name":"Best supplement deals in India",
-      "itemListElement":[{"@type":"ListItem","position":i+1,"name":f"{b} {n}","url":u}
-       for i,(_c,b,n,_r,_p,u,_img) in enumerate(ECOM_PRODUCTS)]},
+      "numberOfItems": len(ECOM_PRODUCTS),
+      "itemListElement":[{"@type":"ListItem","position":i+1,"item":_products_ld[i]}
+       for i in range(len(ECOM_PRODUCTS))]},
      {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
        {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]},
      breadcrumb_ld([("Home","/"),("Ecommerce","/ecommerce/")]),
@@ -4387,6 +4454,65 @@ optional: food, sleep and consistent training come first, and nothing here is me
         "such as Nutrabay at no extra cost to you. Prices checked and dated, no invented discounts.",
         "/affiliate-disclosure/", disc,
         jsonld=breadcrumb_ld([("Home","/"),("Affiliate disclosure","/affiliate-disclosure/")])))
+
+
+    _guide_faqs = [
+     ("How much whey protein do I need per day?",
+      "It depends on your body weight, training and total food intake. Use our protein calculator for a daily target, then cover the gap food cannot - whey is a convenience, not a requirement."),
+     ("Is creatine monohydrate worth it?",
+      "Creatine monohydrate is the most studied form and usually the cheapest per serving. Micronized versions mix more easily. It is optional: consistent training, enough protein and sleep matter more."),
+     ("Whey concentrate or isolate - which should I buy?",
+      "Concentrate is usually better value per gram of protein. Isolate has less lactose and fat per serving and costs more; choose it if concentrate upsets your stomach or you want the leaner option."),
+     ("How do I compare supplement prices fairly?",
+      "Compare price per serving and protein per serving on the label, not tub size alone. Check the final price, delivery charge and expiry date on the retailer page before paying."),
+    ]
+    _guide_body = f"""
+<section class="page-hero"><div class="inner">{crumbs([("Home","/"),("Ecommerce","/ecommerce/"),("Whey & creatine guide",None)])}
+<p class="eyebrow">Supplement guide · India</p>
+<h1>Whey &amp; creatine buying guide for India</h1>
+<p>How to choose whey protein and creatine in India without overpaying - label checks, price-per-serving maths, and the products we currently list. No medical claims: supplements are optional, food and training come first.</p></div></section>
+<div class="wrap narrow"><div class="prose">
+<h2>Start with your protein target</h2>
+<p>Before buying anything, work out your daily protein target with our <a href="/protein-intake-calculator/">protein intake calculator</a>.
+Most lifters land somewhere around 1.6-2.2 g of protein per kg of body weight per day from all food.
+Whey only needs to cover the gap your meals leave - often one scoop, sometimes none.</p>
+<h2>Whey concentrate vs isolate</h2>
+<p><b>Concentrate</b> is the value pick: typically 70-80% protein by weight, with small amounts of lactose and fat.
+<b>Isolate</b> is filtered further (around 90% protein, very low lactose) and costs noticeably more per gram of protein.
+Buy isolate if concentrate bothers your digestion or you are cutting hard; otherwise concentrate does the same job for less.
+Check the label for protein per serving, serving size, and added sugar - and compare <b>price per 25 g of protein</b>, not price per tub.</p>
+<h2>Creatine: keep it simple</h2>
+<p>Creatine monohydrate is the standard form; micronized powder dissolves better in water or a shake.
+A typical serving is 3-5 g daily, any time of day, with or without food. Flavoured versions cost more for taste only.
+If a label hides its blend behind a proprietary mix, or promises drug-like results, skip it.</p>
+<h2>Label and seller checks before you pay</h2>
+<ul><li>Protein/creatine per serving and servings per pack - do the per-serving maths.</li>
+<li>Expiry date, batch number, FSSAI licence and manufacturer/importer details on the pack.</li>
+<li>Final price including delivery on the retailer page - prices on our Ecommerce page are checked and dated, and can change.</li>
+<li>Return policy for damaged or wrong items, confirmed on the retailer site.</li></ul>
+<h2>What we list right now</h2>
+<p>Our <a href="/ecommerce/">Ecommerce page</a> lists curated Nutrabay whey, creatine, mass gainer, vitamin and pre-workout
+products for India with checked prices and real product images. Links there are affiliate links - we may earn commission
+at no extra cost to you; see the <a href="/affiliate-disclosure/">affiliate disclosure</a>.
+Training in Bahrain instead? Browse <a href="/supplements-in-bahrain/">supplement stores in Bahrain</a> and our
+<a href="/supplements/">supplements guide</a>.</p>
+<h2>Frequently asked questions</h2>
+{''.join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in _guide_faqs)}
+<p>Supplements are optional and this guide is general information, not medical advice. If you have a medical condition,
+are pregnant, or take medication, talk to a doctor before using supplements.</p>
+</div></div>"""
+    write_page("/whey-creatine-buying-guide-india/", layout(
+        f"Whey & Creatine Buying Guide India - Prices & Label Checks | {BRAND}",
+        "How to choose whey protein and creatine in India: concentrate vs isolate, price per serving, label and seller checks, linked to our protein calculator and curated Ecommerce deals. Affiliate links disclosed.",
+        "/whey-creatine-buying-guide-india/", _guide_body, og_type="article",
+        jsonld=[{"@context":"https://schema.org","@type":"Article",
+                 "headline":"Whey & creatine buying guide for India",
+                 "author":{"@type":"Organization","name":BRAND},
+                 "publisher":{"@type":"Organization","name":BRAND},
+                 "mainEntityOfPage":SITE+"/whey-creatine-buying-guide-india/"},
+                {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+                 {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in _guide_faqs]},
+                breadcrumb_ld([("Home","/"),("Ecommerce","/ecommerce/"),("Whey & creatine guide","/whey-creatine-buying-guide-india/")])]))
 
 
 def build_static(data):
@@ -4866,6 +4992,7 @@ def build_portals(data):
         <li><b>Direct WhatsApp enquiries</b> - no commission on leads today.</li>
         <li><b>You control the details</b> from your owner dashboard after claiming.</li>
         <li><b>Free</b> while we grow the directory across GCC and India.</li></ul>
+        <p>Join {len(data["gyms"]):,} gyms already listed across the GCC and India.</p>
         <p>Already listed? <a href="/claim-your-gym/">Claim your gym</a> instead.
         Supplement shop? List it here too - mention it in the details.</p>
         <h2>Add your gym in your country</h2>
@@ -4876,8 +5003,7 @@ def build_portals(data):
         <a href="/gyms-in-saudi-arabia/">gym directory Saudi Arabia</a> &middot;
         <a href="/gyms-in-india/">gym directory India</a> &middot;
         <a href="/gyms-in-kuwait/">Kuwait</a> &middot; <a href="/gyms-in-qatar/">Qatar</a> &middot;
-        <a href="/gyms-in-oman/">Oman</a>. Early listings in Kuwait, Qatar and Oman are featured
-        from day one while those directories fill.</p>
+        <a href="/gyms-in-oman/">Oman</a>. Kuwait, Qatar and Oman directories are live and growing - early listings stand out while they fill.</p>
         <h2>How it works for gym owners</h2>
         <ol><li>Submit the form - two minutes, no payment.</li>
         <li>We verify your gym through its official phone, Instagram or email.</li>
@@ -4910,7 +5036,7 @@ def build_portals(data):
         <p class="form-status" data-form-status role="status" aria-live="polite"></p></form></div>""")
     # claim
     portal_page("/claim-your-gym/", "Claim Your Gym Listing - Gym Owners",
-        "Gym and supplement store owners in Bahrain, UAE, Saudi Arabia and India: claim your TheFitBuddies listing free to update prices, timings, photos and WhatsApp contact yourself.",
+        f"Gym and supplement store owners across the GCC and India: claim your listing free - join {len(data['gyms']):,} listed gyms and update prices, timings, photos and WhatsApp contact yourself.",
         f"""<div class="detail-grid"><div class="panel">
         <h2>How claiming works</h2>
         <ol class="steps">
@@ -5151,7 +5277,7 @@ def main():
 Base URL: {SITE}/
 
 Key facts for agents:
-- Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. Listings are deepest in Bahrain and India; Kuwait, Qatar and Oman listings are being verified.
+- Countries: Bahrain, UAE, Saudi Arabia, Kuwait, Qatar, Oman (GCC) and India. All seven country directories are live: India, Saudi Arabia, Bahrain, UAE, Kuwait, Qatar and Oman.
 - Each gym page lists area, city, type (mixed, ladies, men only), timings, amenities and membership prices where published. Prices and timings change: confirm directly with the facility before joining. No invented ratings are published.
 - Contact is by web form only; no email address or phone number for TheFitBuddies itself is published. Gyms show their own WhatsApp or phone contact on their listing where available.
 - Search works by city, area or gym name, for example {SITE}/gyms-in-bahrain/?q=Saar or the search form on any page. Category filters include ladies only, 24/7, pool, classes, personal training, budget and premium.
@@ -5159,8 +5285,10 @@ Key facts for agents:
 
 ## Find a gym
 {_country_links}
-- [Best gyms in Bahrain]({SITE}/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness.
-- [Ladies gyms in Bahrain]({SITE}/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections.
+- [Best gyms in Bahrain]({SITE}/best-gyms-in-bahrain/): Most complete Bahrain listings, ranked by listing completeness. Best-gyms pages also exist for India, Saudi Arabia, UAE, Kuwait, Qatar, Oman and major cities (Bangalore, Mumbai, Hyderabad, Riyadh, Pune, Dubai, Doha, Chennai, Jeddah, Muscat).
+- [Ladies gyms in Bahrain]({SITE}/ladies-gyms-in-bahrain/): Ladies-only gyms and gyms with ladies sections. Ladies pages also exist for India, Saudi Arabia, UAE, Kuwait, Qatar and major cities (Riyadh, Chennai, Jeddah, Doha, Dubai).
+- Gym membership prices pages list published prices per country: Bahrain, India, Saudi Arabia, UAE, Kuwait, Qatar and Oman at {SITE}/gym-membership-prices-<country>/.
+- [Whey & creatine buying guide India]({SITE}/whey-creatine-buying-guide-india/): Concentrate vs isolate, price-per-serving and label checks; affiliate links disclosed.
 - [Gym membership prices in Bahrain 2027]({SITE}/gym-membership-prices-bahrain/): Quality, fair-priced (BD 25-45/month), premium (BD 50-75) and boutique (BD 80+) gyms with source-labelled published prices, GCC 2027 workout trends, median BD 34.8/month equivalent across 13 standard-plan gyms. Confirm final pricing with the gym.
 - [Supplement stores in Bahrain]({SITE}/supplements-in-bahrain/): Protein, creatine, vitamins and equipment stores.
 - [Ecommerce]({SITE}/ecommerce/): Curated supplement deals (whey, creatine, mass gainer, vitamins, pre-workout, bars). India live via Nutrabay affiliate links; Bahrain, UAE, Saudi Arabia, Kuwait, Qatar and Oman coming soon. Affiliate disclosure at {SITE}/affiliate-disclosure/.
